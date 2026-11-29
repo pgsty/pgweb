@@ -1,0 +1,426 @@
+{
+  "date": "2026-11-28",
+  "origin": "PGSQL.CC 主动编辑采集；PostgreSQL.org / Planet / PGNexus #330–343；截稿 2026-11-29 07:25:59 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "GiST 多范围漏行问题已合入修复",
+      "summary": "八月已报告的 GiST 多范围漏行问题现已合入修复。索引将多范围压成一个覆盖所有区间的范围；当索引值和查询都存在间隙时，旧检查可能在回表重检前丢弃实际匹配的行。新实现先比较双方覆盖范围的包含关系，避免用有损索引键作过严判断，并增加回归测试。修复已进入主干及 PostgreSQL 15–19 稳定分支，这是此前缺陷的修复进展；使用多范围包含查询的团队可据此回归漏行案例，并跟踪包含该提交的后续维护版本。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=9b0d1a3539796582fd97b0855bb9afce5b0ad97d",
+      "author": "Andrey Borodin",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "GiST",
+        "索引",
+        "正确性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "pg_receivewal 补验 LZ4 帧完整性",
+      "summary": "pg_receivewal 选择恢复流接收的起始位置时，会解压已有的 LZ4 日志段。此前只核对解压后的长度，轻微截断的文件或由外部工具生成、内容校验异常的压缩段仍可能被当作有效日志。新修复同时检查压缩帧是否完整，遇到不完整文件便告警并跳过，提前发现原本可能到回放时才暴露的问题。补丁已回补至 PostgreSQL 15–19，针对的是接收工具的起点判断，与此前压缩收尾资源泄漏、时间线文件写入失败的修复不同。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=e87b024bfb8dd55e3049b1b6e6ab4e810cf1abc8",
+      "author": "Raja Sai Pranav",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "WAL",
+        "备份",
+        "完整性"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "btree_gist 续修 numeric 惩罚值溢出",
+      "summary": "继 11 月 23 日日期、浮点与时间戳距离处理修复后，btree_gist 又补上 numeric 操作符类的独立缺陷：计算插入惩罚值时，两个合法极大数值相减仍可能超出 numeric 的表示范围，导致索引操作报错。新实现改用可捕获溢出的减法，将无法表示的区间宽度作为无穷值处理，并明确区分无穷与 NaN，补充极端数值插入及查询测试。这次修改针对数值类型的惩罚计算，已回补至 PostgreSQL 15–19 稳定分支。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=3ee29a60253c9d68ebe057fc154f54f9cddeb51c",
+      "author": "Ewan Young",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "btree_gist",
+        "numeric",
+        "修复"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "pgBackRest 2.60.1 修复跨仓库注释覆盖",
+      "summary": "pgBackRest 2.60.1 修复了一项多仓库备份风险：未指定仓库时，annotate 可能在非默认仓库找到备份，却把更新后的 backup.info 写回默认仓库，覆盖原有元数据；默认仓库加密时，还会丢失读取其备份所需的密钥，导致无法恢复。此版同时修复 SFTP 块增量恢复的文件句柄泄漏与重连后访问已释放内存，并减少高并发进程的缓冲区滞留。维护者应核对多仓库注释操作与恢复演练，升级本身不会找回已经被覆盖的密钥。",
+      "url": "https://pgbackrest.org/release.html#2.60.1",
+      "author": "pgBackRest 项目组",
+      "source": "pgBackRest",
+      "source_date": "2026-11-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "pgBackRest",
+        "备份",
+        "恢复"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Dolt 复盘行序列化与事务提交的累计优化",
+      "summary": "厂商称，Dolt 在 v1.59.12 与 v2.7.6 的自有基准比较中，读延迟汇总下降约 41%，写延迟下降约 54%，TPC-C 吞吐从每秒 36 笔增至约 72 笔。作者把改进拆到具体路径：大型结构体改传指针，行读取、序列化和发送分别流水执行，并用 ValueRow 减少接口装箱；事务提交前则暂缓生成持久表状态，让读取先访问内存映射。这是一年多优化的累计复盘，测试覆盖读写与事务路径，实际收益仍取决于查询形态和负载。",
+      "url": "https://www.dolthub.com/blog/2026-11-24-thankful-for-dolt-performance/",
+      "author": "James Cor",
+      "source": "DoltHub",
+      "source_date": "2026-11-24",
+      "image": "https://static.dolthub.com/blogimages/thankful_feat_img.png/eb19f875baf1d01ea8fc2caadd25f30b8a0695d82e7788fc67fdacf12c805e68.webp",
+      "domain": "db",
+      "tags": [
+        "Dolt",
+        "性能",
+        "事务"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "OpenSearch 可将观测索引发布到 S3 Tables",
+      "summary": "OpenSearch 3.9 观测优化引擎新增发布策略，可把仅追加索引的 Parquet 文件复制到 S3 Tables，形成 Iceberg v3 表供外部工具分析，无需重新编码文档，也不增加域内查询负载。生命周期策略须等全部分片发布且表快照提交成功，才会删除域内副本；失败时保留原索引并重试。外部表只读，域内查询不会回读已迁出的数据，启用后不能撤销，删除域也不会删除表，存储与查询费用仍需单独核算。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-opensearch-service-publish-s3-tables/",
+      "author": "Amazon Web Services",
+      "source": "AWS",
+      "source_date": "2026-11-25",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "OpenSearch",
+        "Iceberg",
+        "数据湖"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "崩溃取证开关可能截断转储并延迟恢复",
+      "summary": "PG 18.6 实验中，只替换首轮信号会被后续强杀截断转储；同时替换强杀信号又可能让停住的进程阻碍重启。",
+      "url": "https://thebuild.com/blog/all-your-gucs-in-a-row-send_abort_for_crash-and-send_abort_for_kill/",
+      "author": "Christophe Pettus",
+      "source": "The Build",
+      "source_date": "2026-11-27",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "崩溃",
+        "诊断"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "Aurora 补丁修复副本回放停滞与残留提交日志",
+      "summary": "18.6.2 等五条分支补丁修复查询冲突阻塞副本应用日志及陈旧提交日志导致不可用，并更新扩展和时区数据。",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/AuroraPostgreSQL.Updates.html#aurorapostgresql-versions-version186x-1862",
+      "author": "Amazon Web Services",
+      "source": "AWS",
+      "source_date": "2026-11-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Aurora",
+        "复制",
+        "修复"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "FreshPorts 完成七库历史乱码修复与验证",
+      "summary": "继首篇修正写入路径后，此次按预计行数核验事务修复，复杂日文旧消息改从原仓库重建，并先比对未变的 ASCII 字节。",
+      "url": "https://news.freshports.org/2026/11/26/galene-part-2-tests-passed-old-data-repaired/",
+      "author": "Dan Langille",
+      "source": "FreshPorts News",
+      "source_date": "2026-11-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "数据修复",
+        "编码"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "QuestDB 用数据库组件实测六类流处理负载",
+      "summary": "实验以物化视图、窗口函数和 ASOF JOIN 处理流数据，客户端仍需轮询；Kafka 副本配置不同，延迟不能直接横比。",
+      "url": "https://questdb.com/blog/questdb-streaming-workloads-without-spark-or-flink/",
+      "author": "Javier Ramirez",
+      "source": "QuestDB",
+      "source_date": "2026-11-25",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "QuestDB",
+        "流处理"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Turso Sync 让 SQLite 本地读写后显式同步",
+      "summary": "引擎通过 CDC 复制行变化，由应用调用 push 与 pull；同一行冲突由最后推送覆盖，离线修改仍需应用设计合并规则。",
+      "url": "https://turso.tech/blog/turso-sync-local-first-sqlite-with-push-and-pull",
+      "author": "Jeff Olson",
+      "source": "Turso",
+      "source_date": "2026-11-16",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SQLite",
+        "同步"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Redpanda 26.3 为灾备切换补上旧主隔离",
+      "summary": "整条影子复制链可统一提升并阻止旧主继续写入，分层存储支持原地迁移，减少灾备切换与存储调整的操作负担。",
+      "url": "https://www.redpanda.com/blog/redpanda-streaming-26-3",
+      "author": "Peter Corless",
+      "source": "Redpanda",
+      "source_date": "2026-11-20",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Redpanda",
+        "灾备"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Google Ads 在既有关系表上运行反欺诈图查询",
+      "summary": "团队直接在 Spanner 表上定义属性图，用 GQL 取代离线多跳连接，省去独立图库与额外同步副本。",
+      "url": "https://cloud.google.com/blog/products/databases/how-spanner-graph-detects-google-ads-fraud-and-abuse",
+      "author": "Pramod Doguparty、Deepak Tiwari",
+      "source": "Google Cloud",
+      "source_date": "2026-11-20",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Spanner",
+        "图查询"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "littlefs 重命名后继续写入可出现静默丢失",
+      "summary": "研究者复现写入和关闭均成功、重开却为空的序列，定位到重命名后未重绑定的句柄，并提出相应修复方案。",
+      "url": "https://research.schematic.tech/littlefs-lost-writes/",
+      "author": "Stephen Catsamas、Zoe Schwerkolt",
+      "source": "Schematic Research",
+      "source_date": "2026-11-20",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "文件系统",
+        "持久性"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "开发版 libpq 不再保留去转义后的密码尾部残留",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=7622c7db525377a924e7b7fce2b9c74bda7c9856",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "libpq"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "配置比较工具加入 PG15 至 PG19 的增删清单",
+      "summary": "",
+      "url": "https://blog.rustprooflabs.com/2026/11/postgres-19-upgrade-from-postgres-15",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "升级"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "Azure 东亚 PG19 预览支持需停机的大版本升级",
+      "summary": "",
+      "url": "https://techcommunity.microsoft.com/blog/adforpostgresql/postgresql-19-on-day-one-new-capabilities-a-managed-path-forward/4572732",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-19",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Azure",
+        "预览"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "QuestDB 企业版新增 WAL 提交刷盘模式与权限审计",
+      "summary": "",
+      "url": "https://questdb.com/blog/questdb-enterprise-4-2-1-release/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-18",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "QuestDB",
+        "持久性"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "PMM 3.11.0 将 TCP 累计计数改为速率显示",
+      "summary": "",
+      "url": "https://percona.community/blog/2026/11/27/netstat-tcp-counters-rate/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-27",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "PMM",
+        "监控"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "BigQuery 趋势、周期与相关性统计函数正式可用",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/release-notes#79d38046",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-24",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "BigQuery",
+        "统计"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "AWS Quick 直查模式可沿用数据源用户权限",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-quick-snowflake-databricks-3lo-end-user-permissions/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "权限",
+        "查询"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Ops Agent 2.72.0 切换日志管线可能重复采集",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/release-notes#778cfa61",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "日志"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "GKE 部分集群应用层加密仍只覆盖 Secret",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/release-notes#25318e1b",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kubernetes",
+        "加密"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Google 应用与代理网络负载均衡预览纯 IPv6 后端",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/release-notes#640dc522",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "IPv6",
+        "预览"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Cloud Run 预览无需 Dockerfile 的静态站点部署",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/release-notes#e0d8c949",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Cloud Run",
+        "预览"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "BigQuery 预览模型 TabFM 1.1 扩大训练行列上限",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/release-notes#060fd56d",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "BigQuery",
+        "预览"
+      ],
+      "position": 26
+    }
+  ]
+}
