@@ -1,0 +1,419 @@
+{
+  "date": "2026-11-29",
+  "origin": "PGSQL.CC 主动编辑采集；PostgreSQL.org / Planet / PGNexus #331–344；截稿 2026-11-30 07:35:29 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "btree_gist 修复时间间隔距离计算溢出",
+      "summary": "PostgreSQL 已合入 btree_gist 时间间隔距离计算的修复。此前先做 interval 相减，再取绝对值，遇到无穷值或极大的有限值可能报溢出错误，导致索引查询失败。新实现直接计算距离，避开这两条路径，并补充回归测试。修复回补至引入无穷时间间隔的 PostgreSQL 17；更老分支仅涉及极端有限值，未一并回补。这次处理的是 interval，与近期日期距离及 numeric 惩罚值修复不同，尚需等待后续维护版发布。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=c1dd701fb5f866fbab78dcd33b184e2fb7a4782d",
+      "author": "Raja Sai Pranav、Tom Lane",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "索引",
+        "正确性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "串行化事务变慢，可能卡在 SSI 缓存",
+      "summary": "长时间未结束的可串行化事务会迫使 PostgreSQL 将旧冲突信息归档到 pg_serial。Christophe Pettus 实测发现，读取这些记录时持有全局排他锁，缓存未命中会拖慢其他可串行化事务。在其 PG 18.7 测试中，把缓存从 32 页增至 4096 页，旧事务扫描从 2.2 秒降至 0.65 秒，文件读取归零。文章也核对了子事务缓存与谓词锁容量；增大缓存只能缓解争用，首先仍应查找长事务和未完成的预备事务。",
+      "url": "https://thebuild.com/blog/all-your-gucs-in-a-row-serializable_buffers/",
+      "author": "Christophe Pettus",
+      "source": "The Build",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "事务",
+        "性能",
+        "调优"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "实测无变化 UPSERT 的写放大与分区取舍",
+      "summary": "Hollis Varden 在 PostgreSQL 18.6 上公开了单机会话实验。五万次内容不变的 UPSERT 仍产生约 16.2 MB WAL；加入差异判断后降至约 4.6 MB，耗时从 107 毫秒降至 40 毫秒，但写入开销没有消失。分区测试则显示，整分区删除能大幅减少日志，而跨全部分区扫描反而更慢，分区过多还会增加规划时间。结果限于作者的 M5 笔记本与具体负载，适合用来设计回归测试，不能将分区或冲突更新本身视为性能保证。",
+      "url": "https://explainmeasured.com/posts/upserts-partitions-string-matching-pg18/",
+      "author": "Hollis Varden",
+      "source": "Explain Measured",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "UPSERT",
+        "WAL",
+        "分区"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Peat 为自建 PG 云补上本地缓存与在线调内存",
+      "summary": "Peat 延续 Neon 的存算分离架构，支持 PostgreSQL 18、19，并用 Kubernetes 操作器管理数据库。其 11 月 29 日 .1 版本默认增加每库 1 GiB 本地页缓存，开始实际应用单库内存配置；在支持的 Kubernetes 版本上可在线调整资源并保留连接。发布还加入监控与逐组件变更检查。项目仍处于 Alpha，缓存要等数据库下次启动才建立，也需预留本地磁盘；升级须先应用新安装清单以补齐调整资源所需权限。",
+      "url": "https://github.com/Zabaca/peat/releases/tag/release-2026-11-29.1",
+      "author": "Zabaca",
+      "source": "Peat",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "存算分离",
+        "Kubernetes",
+        "缓存"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "DuckDB 的 ADBC 扫描器支持并行读取远端分片",
+      "summary": "Query.Farm 为 DuckDB 2.0.1 发布 ADBC 扫描器更新：远端查询只执行一次，再把驱动返回的结果分片交给多个线程并行读取 Arrow 数据流。它适用于只读挂载、显式事务之外的表扫描，可与整条查询下推配合。目前支持的驱动包括 Flight SQL、DataFusion、Redis 和 Kinetica；PostgreSQL 等驱动尚不提供所需分片，仍走单流。并行度沿用 DuckDB 线程预算，也会增加远端连接数。",
+      "url": "https://query.farm/blog/automatic-parallel-adbc-scans/",
+      "author": "Query Farm Team",
+      "source": "Query.Farm",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "DuckDB",
+        "ADBC",
+        "并行查询"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Google 湖仓为 Iceberg 表提供行列级权限",
+      "summary": "Google Cloud 将湖仓运行目录中 Iceberg 表的行级安全、列级权限和动态脱敏列为正式能力。管理员可在 BigQuery 用 SQL 配置策略，按调用者身份筛选行或遮蔽敏感列。直接文件访问有明确边界：使用凭据发放模式的 Spark、Trino 等引擎，只有获得全部受保护列的原文权限及不受限的行访问权，才能取得存储凭据；受限用户需经 BigQuery 查询。这能阻止绕过查询策略读取底层文件，但不代表所有引擎都会执行脱敏规则。",
+      "url": "https://docs.cloud.google.com/lakehouse/docs/fine-grained-access-control",
+      "author": "Google Cloud",
+      "source": "Google Cloud",
+      "source_date": "2026-11-18",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Iceberg",
+        "权限",
+        "数据脱敏"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "Unicode 函数为 ASCII 文本增加快速路径",
+      "summary": "主干已合入 SIMD 前缀扫描；纯 ASCII 输入可直接返回，混合文本保留必要边界以正确处理组合字符。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=04475b6cf82c3a2ec2f16f964d1b21edf3657cb2",
+      "author": "",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "Unicode"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "并行查询退出时先等待工作进程再释放共享段",
+      "summary": "已合入并回补至 PG 15 的修复避免主进程失败后过早分离共享段，让仍在启动的工作进程误报共享内存不存在。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=f836f25b6f095f3b23762026831d2fab6117087c",
+      "author": "",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "并行查询",
+        "故障诊断"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "Lua 查询原型把闭包转为关系表达式",
+      "summary": "Remy Wang 用 Lua 组织查询语法，再将表达式交给 Rust 引擎执行，避免逐行调用解释器；实现仍是原型。",
+      "url": "https://remy.wang/blog/lua-ql.html",
+      "author": "Remy Wang",
+      "source": "Remy Wang",
+      "source_date": "2026-11-28",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "查询语言"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "BigQuery 预览迁移后的模式与逐行数据校验",
+      "summary": "新服务比较字段类型、聚合指标与行值，可全表核验或按键采样；数据校验会将原始行值暂存到用户的云存储桶。",
+      "url": "https://docs.cloud.google.com/bigquery/docs/migration/migration-validation",
+      "author": "",
+      "source": "Google Cloud",
+      "source_date": "2026-11-19",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "迁移",
+        "数据校验"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "GKE 预览按命名空间分配专用出口地址",
+      "summary": "Granular NAT 可用资源声明为不同命名空间选择公网出口 IP 或私网地址范围，无需自行维护代理实例。",
+      "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-granular-nat",
+      "author": "",
+      "source": "Google Cloud",
+      "source_date": "2026-11-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Kubernetes",
+        "网络"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Lambda 根据调用特征估算托管实例配置收益",
+      "summary": "Trusted Advisor 模拟调用时长与资源需求，推荐实例类型及内存、CPU 配比；费用估计采用公开按需价格。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-cost-optimization-recommendations/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-11-20",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Lambda",
+        "资源配置"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "AlloyDB Omni 可通过 SQL 调用本地模型",
+      "summary": "官方示例将模型端点接入数据库，在自有环境完成推理与向量处理，适合评估数据驻留和本地算力边界。",
+      "url": "https://cloud.google.com/blog/products/databases/alloydb-omni-integration-with-local-models",
+      "author": "Rob Yavitch",
+      "source": "Google Cloud",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "AlloyDB",
+        "本地推理"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Cloud SQL 预览在克隆实例上评估配置变更",
+      "summary": "Database Center 用合成基准比较机型、版本档位和缓存配置，完成后删除克隆；结果并非生产负载回放。",
+      "url": "https://cloud.google.com/blog/products/databases/database-center-assessments-for-cloud-sql-for-postgresql",
+      "author": "Isabella Lubin、Apoorv Shrivastava",
+      "source": "Google Cloud",
+      "source_date": "2026-11-18",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "PostgreSQL",
+        "性能评估"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "Peer 认证排障：重载成功不等于 HBA 规则生效",
+      "summary": "",
+      "url": "https://now-next.nl/en/insights/postgresql-peer-authentication-failed/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "认证",
+        "排障"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "PGConf.dev 2027 开放技术征稿至 1 月 12 日",
+      "summary": "",
+      "url": "https://2027.pgconf.dev/program",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "开发者",
+        "会议"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "BigQuery 正式开放跨区域副本配置的 REST 接口",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/bigquery/docs/data-replication",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "复制",
+        "API"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "BigQuery Studio 的目录式 Git 集成正式可用",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/bigquery/docs/git-repositories",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-18",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Git"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "Cloud Storage 可递归删除层次命名空间的非空目录",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/storage/docs/json_api/v1/folders/deleteRecursive",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-20",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "对象存储"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Cloud Run 工作池预览按 CPU 使用率自动扩缩",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/run/docs/configuring/workerpools/cpu-autoscaling",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "自动扩缩"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Google 集成服务可隐藏执行日志中的配置变量",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/application-integration/docs/mask-sensitive-data-logs",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "日志",
+        "数据脱敏"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "AWS 开发工具登录时长可由管理员设为最长 90 天",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/configurable-aws-sign-in-duration/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "身份认证"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Device Farm 新增 Android 与 iOS 虚拟设备",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/device-farm-virtual-devices/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-25",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "移动测试"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Rust 新 trait 求解器优化缓存与不透明类型依赖",
+      "summary": "",
+      "url": "https://donsz.nl/blog/optimizing-rustcs-next-trait-solver",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-25",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Rust",
+        "编译器"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "BigQuery 内置 embeddinggemma-300m 转正",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-embed",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-24",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "向量检索"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "HyperPod 可关联 Kubernetes 故障与受影响训练任务",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-sagemaker-hyperpod-k8s-monitoring-agent/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "训练监控"
+      ],
+      "position": 26
+    }
+  ]
+}
