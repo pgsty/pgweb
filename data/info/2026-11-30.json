@@ -1,0 +1,406 @@
+{
+  "date": "2026-11-30",
+  "origin": "PGSQL.CC 主动采集；PostgreSQL 官方新闻/Planet/提交记录；PGNexus #332–345；Google Search/News、Hacker News 与项目原文；截稿 2026-12-01 07:30:28 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "逻辑解码续修启用竞态，避免历史快照失真",
+      "summary": "PostgreSQL 已提交逻辑解码启用过程中的另一处竞态修复，并标注回补至 PG19。写入运行中事务的 WAL 记录时，旧代码可能在解码尚未标为启用的窗口提前释放锁，让记录中的事务先行提交，进而生成错误的历史快照。新实现改查共享的逻辑 WAL 开关，并将锁保持到记录写入完成。与此前修正备库复制槽起始 LSN 不同，本次保护的是快照记录与事务提交的先后关系；这是已合入的修复，尚不能等同于已发布小版本。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=ce10389d6378c98875fb5b3c8160085c83b64716",
+      "author": "Zhijie Hou",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑解码",
+        "一致性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "BRIN 回放修复缺失页面导致的崩溃恢复失败",
+      "summary": "PostgreSQL 修复了 BRIN 索引的一条 WAL 回放路径，并标注回补至 PG15。关闭 full_page_writes 时，若后续操作已截断索引，恢复可能重放指向文件末尾之外页面的插入记录；旧实现从无效缓冲区读取块号，导致崩溃恢复失败。修复改为直接从 WAL 记录取得块号，避免依赖不存在的页面。问题报告涉及 DROP INDEX；采用这类配置的团队应关注后续包含修复的发行版本，并验证崩溃恢复流程。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=9526a195492ce907c8813b85ddc9c0588bd27d6c",
+      "author": "Shihao Zhong",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "BRIN",
+        "恢复"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "混合编码集群可能通过升级检查却无法迁移",
+      "summary": "Christophe Pettus 实测发现，server_encoding 描述当前数据库，集群可以混用编码，而角色名、日志和活动视图却跨库共享。LATIN1 下创建的非 ASCII 角色名，可能让 UTF8 连接读取失败；从 PG18.7 升到 PG19.0 时，兼容性检查虽通过，导出全局对象仍会报错。直接修改系统目录只会改编码标签而不转换数据。迁移前应盘点各库编码、共享对象名称及监控客户端的解码行为，提前验证全局对象导出。",
+      "url": "https://thebuild.com/blog/all-your-gucs-in-a-row-server_encoding/",
+      "author": "Christophe Pettus",
+      "source": "The Build",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "编码",
+        "升级"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "CNPG 扩展目录提供百余镜像与可审计依赖清单",
+      "summary": "CNPG Extensions Catalog 为 CloudNativePG 提供百余个扩展镜像、SBOM 依赖清单及经过测试的自动更新流程，支持 PostgreSQL 18、19 与两种 Debian 基础镜像。用户可固定镜像摘要，先验证再升级。作者提醒扩展 SQL 版本须与共享库匹配，部分升级会改变库文件名或函数接口。此前的 SBOM 实验由此形成可安装目录；切换基础镜像时仍需核查排序规则变化，回滚也要兼顾已写入的数据。",
+      "url": "https://ardentperf.com/2026/11/30/introducing-cnpg-extensions-catalog/",
+      "author": "Jeremy Schneider",
+      "source": "Ardent Performance Computing",
+      "source_date": "2026-11-30",
+      "image": "https://img.youtube.com/vi/aU2gEFwVvn4/0.jpg",
+      "domain": "pg",
+      "tags": [
+        "CloudNativePG",
+        "扩展"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Flink 写入案例展示 COPY 减少往返与解析开销",
+      "summary": "Stormatics 分享了将客户 Flink 管道从 INSERT 改为 COPY 的实践，厂商称写入吞吐量约翻倍。关键在于建立一次连续数据流，让服务端持续接收记录，减少逐条语句解析、规划和网络往返；批量越大、连接延迟越高，这类开销越值得检查。COPY TO 也能让应用边接收边处理结果，降低一次性缓存整个结果集的需求。代价是客户端必须处理格式转换与流中的错误，COPY 也不提供 UPDATE 的直接替代；小批量操作仍需权衡实现复杂度。",
+      "url": "https://stormatics.tech/blogs/postgresql-copy",
+      "author": "Chris Travers",
+      "source": "Stormatics",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "COPY",
+        "性能"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Linux USB 存储扫描漏洞的攻击研究公开",
+      "summary": "Drivesec 公布 CVE-2026-98232 的研究细节：Linux 自动扫描特制 USB 存储设备时，SCSI 核心未充分校验返回长度，可泄露内核栈并越界写入一个字节，研究团队在真实硬件上实现了 root 命令执行。攻击需要接触 USB 端口，无需用户挂载设备。受影响范围始于 Linux 6.5，修复已进入稳定分支，发行版也可能另行回补。管理终端、工业设备和可接触物理端口的服务器应核对厂商补丁与 USB 存储准入策略。",
+      "url": "https://usb2shell.com/",
+      "author": "Drivesec",
+      "source": "Drivesec 安全研究",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Linux",
+        "安全"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "布尔域类型的扩展统计修复查询报错",
+      "summary": "MCV 匹配补齐类型包装处理，避免布尔域条件触发“统计对象中找不到表达式”；修复标注回补至 PG15。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=88771ce3c6a7af5d93c2d7865e4738c24689be4a",
+      "author": "",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "统计信息"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "新增外键先检查空表，减少升级时的规划开销",
+      "summary": "开发分支先尝试从引用表取一行；空表可直接完成校验，省去对分区被引用表执行 SPI 查询的启动成本。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=00f270198828c57b764f60465c439a56cbd6e33a",
+      "author": "",
+      "source": "PostgreSQL 提交记录",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "外键",
+        "升级"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "arcodash 0.2 在仪表盘卡片展示数据时效与检查状态",
+      "summary": "卡片标明结果新鲜度、校验状态与已验证查询，可直接打开监控或探查数据；仍为早期测试版。",
+      "url": "https://github.com/arcodash/arcodash/releases/tag/v0.2.0",
+      "author": "",
+      "source": "arcodash",
+      "source_date": "2026-11-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "监控"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "S3 Tables 新增直接写入 Iceberg 行的接口",
+      "summary": "PutRows 接收 JSON 或 Avro，自动校验模式、转为 Parquet 并压实；官方称数据约一分钟后可查询。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-tables-direct-streaming-ingestion/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Iceberg"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Glue 6.1 默认采用 Graviton，并扩大增量视图能力",
+      "summary": "升级至 Spark 4.1.3 与 Python 3.14，自动采集血缘，Iceberg 物化视图可增量刷新连接和聚合。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-61-lower-costs-lineage-iceberg/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Spark",
+        "湖仓"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "AWS Backup 将备份策略扩展到本地与自管负载",
+      "summary": "通过 Cohesity 技术的虚拟设备保护物理机、NAS、VMware 及 Oracle、SQL Server，并可复制到隔离备份库。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-backup-on-premises-self-managed-workloads/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "备份"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "CloudFormation 新增资源仍在使用时的删除预检",
+      "summary": "新增 88 项托管控制；数据保护检查默认只警告，需切到 Fail 模式才会在资源变更前阻止部署。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/cloudformation-cdk-proactive-controls/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "部署",
+        "数据保护"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "CDN77 定位全局指标看不到的 TCP 限速",
+      "summary": "内存回收效率可触发 cgroup 套接字压力；Linux 6.19 新增 sock_throttled 计数，便于识别这条限速路径。",
+      "url": "https://www.cdn77.com/blog/debugging-nginx-linux-contribution",
+      "author": "",
+      "source": "CDN77",
+      "source_date": "2026-11-25",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Linux",
+        "排障"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "pg_upgrade 开始保留订阅 OID，为冲突日志迁移打基础",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=ea39d58e4b8242ec5da211364b20ffd3d4000a51",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "Db2 迁入 PG 前须明确超过六位的时间戳精度处理",
+      "summary": "",
+      "url": "https://www.postgresql.fastware.com/blog/db2-to-postgresql-migration-an-enterprise-guide",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "迁移"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "pgDay Paris 2027 开放演讲征集至 1 月 10 日",
+      "summary": "",
+      "url": "https://2027.pgday.paris/callforpapers/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "活动"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "Glue 目录可同步 Snowflake 与 Databricks 元数据",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-data-catalog-third-party-catalog-integrations/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "数据目录"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "S3 支持在分段上传完成前读取已到达的数据段",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-supports-reading-parts-multipart-uploads/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "对象存储"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "S3 存储桶可将智能分层设为未指定类别上传的默认值",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-intelligent-tiering-default-storage-class/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "对象存储"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "S3 Storage Lens 新增 Iceberg 表布局与增长指标",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-storage-lens-supports-s3-tables-metrics/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "监控"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "EC2 U8inh 为内存数据库提供最高 48 TB 内存",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ec2-high-memory-u8inh-instances/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "内存数据库"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "VPC SSE connect 将安全访问接入云网络骨干",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-vpc-sse-connect-ga/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "ECR Public 付费容器支持漏洞扫描与私有仓库拉取缓存",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ecr-public-premium-content/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "容器"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "IAM Credential Broker 预览统一外部系统令牌获取",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-iam-credential-broker-preview/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "身份认证"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "CloudWatch 预览原生 OTel 性能剖析与火焰图",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-profiles-preview/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "可观测性"
+      ],
+      "position": 26
+    }
+  ]
+}
