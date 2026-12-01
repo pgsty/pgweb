@@ -1,0 +1,404 @@
+{
+  "date": "2026-12-01",
+  "origin": "PGSQL.CC 主动采集；截稿 2026-12-02 07:29:06 Asia/Shanghai；官方新闻、Planet、pgnexus #333–346、厂商原文、Git 与搜索核验",
+  "items": [
+    {
+      "tier": 1,
+      "title": "窗口聚合修复落盘后误报数据结束",
+      "summary": "PostgreSQL 已提交窗口聚合执行器修复，解决部分前向窗口在数据量增大后突然失败的问题。采用从后续若干行直到分区末尾的窗口时，临时元组存储一旦溢出到文件，旧代码可能错误跟踪读取位置，报出意外结束。补丁改为记录并定位绝对行号，统一内存与文件模式下的移动语义，同时修正新增读取指针的位置初始化。提交注明回补至 PG15。对大分区分析查询，这一变化针对执行正确性；小样本不落盘的测试可能无法暴露原来的故障。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=b7822f9992216f9aa85422337c15f1e7a8d6db72",
+      "author": "Henson Choi、Tom Lane",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "窗口函数"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "pg_dump 避免读取并锁住未导出的序列",
+      "summary": "为减少逐个查询序列的开销，pg_dump 曾改用单条查询收集序列数据，却也访问了筛选范围之外的序列。即使用参数只导出部分表或模式，工具仍会打开、加锁并读取全库序列，导致耗时增加，甚至被无关序列上的锁阻塞。新提交把读取限制为本次确实需要导出数据的序列，保留批量查询方式，同时恢复选择性备份应有的范围。补丁注明回补至 PG18。维护大型共享数据库的团队，可据此排查部分导出任务为何等待不在备份清单中的对象。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=458c77d74d2bab2014e97f01df19dc805dc7b42a",
+      "author": "Andrew Krylosov、César García Naranjo",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "锁"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "Neon 新项目停止安装两款 DuckDB 分析扩展",
+      "summary": "Neon 弃用平台上的 pg_mooncake 与 pg_duckdb：既有项目继续运行，新项目不再允许安装。团队复盘了以 CDC 将事务表复制到列式存储的局限，指出频繁覆盖小表会放大摄取、索引查找与合并开销。后续方向是把行列转换放到 Lakebase 存储层，让事务引擎读页面、分析引擎读列，减少独立复制链路。该 LTAP 能力仍待进入 Neon；公告也表示 pg_mooncake 已更新并开放社区贡献，平台停用与开源维护需分别看待。",
+      "url": "https://neon.com/blog/pg-mooncake-is-gone-long-live-mooncake",
+      "author": "Zhou Sun、Pranav Aurora、Cheng Chen",
+      "source": "Neon",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "分析"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "40 TB 迁移复盘：最大单表决定切换日期",
+      "summary": "Stormatics 复盘了一家支付企业超过 40 TB 数据的 PostgreSQL 迁移：最终切换只用一夜，前期同步与演练却持续数周。关键瓶颈是 8.6 TB 和 4.5 TB 两张大表，团队把回填拆成并行任务，按实测进度调整日期，推迟四次。源库继续服务，等待时间用于追赶变更；切换窗口只处理剩余差距。作者强调，应按最大表规划同步时间和源端 WAL 空间，并把切换后一周的复制、归档和故障切换监测纳入项目，而不能只用总库大小估算停机。",
+      "url": "https://stormatics.tech/blogs/40-tb-postgresql-cutover",
+      "author": "Umair Shahid",
+      "source": "Stormatics",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "迁移",
+        "运维"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Atlan 将元数据处理迁至 DuckDB 与对象存储",
+      "summary": "Atlan 公开元数据平台迁移实践：原先由 Spark 承担的任务改为在 Python 进程中运行 DuckDB，直接读写 S3 上的 Parquet 与 Iceberg；任务仍由 Kubernetes 和 Temporal 调度。团队随后以临时实例上的 DuckDB 服务替换 StarRocks，为租户提供独立实例，厂商称这部分成本下降约 40%。案例展示了如何按负载拆解集群依赖；替换 ClickHouse 追踪存储的工作仍在推进。",
+      "url": "https://duckdb.org/2026/12/01/atlan-metadata-platform-duckdb",
+      "author": "Mustafa Khan、Geertjan Wielenga、Tim Cox",
+      "source": "DuckDB",
+      "source_date": "2026-12-01",
+      "image": "https://duckdb.org/images/blog/thumbs/atlan.png",
+      "domain": "db",
+      "tags": [
+        "架构",
+        "对象存储"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Athena 预览 DuckDB 引擎与 Arrow 流式结果",
+      "summary": "Amazon Athena 开放基于 DuckDB 的查询引擎预览，可把一次查询分摊到多个节点，支持 Iceberg v3。新增 Arrow 流式接口与 ADBC 驱动，让结果直接进入分析工具；开源 DuckDB 扩展则允许在本地编写 SQL，再提交给 Athena 执行。厂商称，大数据集查询相比 Athena v3 最多快两倍、成本最多降低一半。预览覆盖东京等五个区域。本地分析与云端扩展因此可共用接口，目前仍为预览。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/",
+      "author": "AWS",
+      "source": "AWS",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "分析",
+        "DuckDB"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "逻辑复制续修备库确认的丢失唤醒",
+      "summary": "此次修复针对故障切换槽等待物理备库确认的竞态，入队后再次检查日志位置，并回补至 PG17；不同于此前普通 WAL 到达通知的修复。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=93f5e9d405f84079f429c61d1e0f2d7dc5476765",
+      "author": "Rajesh Kumar Thandapani",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "分区索引挂接在取锁后重新核对父级",
+      "summary": "并发挂接可能让建索引使用过时状态并报错；补丁取锁后复查，同时保留取锁前检查以避开无关等待，回补至 PG15。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=c5a0f8332ecd415182ae0db13615db56e29326f8",
+      "author": "Rafia Sabih、Ayush Tiwari",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "索引"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "SIMILAR TO 修复多字节转义导致的错误结果",
+      "summary": "字符类中的多字节慢路径漏更新位置，可能生成错误匹配表达式；修复统一快慢路径的计数，并回补至 PG15。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=cb94cb4124c1284092b53564894cbf372787989d",
+      "author": "Laurenz Albe",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "升级后新连接仍可能读到连接池缓存的旧版本",
+      "summary": "实测 PgBouncer 重放旧握手版本，RELOAD 未清除缓存，RECONNECT 可刷新；关键判断应查询后端实际版本号。",
+      "url": "https://thebuild.com/blog/all-your-gucs-in-a-row-server_version-and-server_version_num/",
+      "author": "Christophe Pettus",
+      "source": "The Build",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "连接池"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Percona PG Operator 3.1.1 支持 PG19",
+      "summary": "新版本加入 PG19 镜像，修复 PgBouncer 1.26 下暂停与恢复操作失败，并更新带安全修复的组件镜像。",
+      "url": "https://docs.percona.com/new/2026/12/01/percona-operator-for-postgresql-311-has-been-released/",
+      "author": "Percona",
+      "source": "Percona",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Kubernetes"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "五家托管 PostgreSQL 实测揭示并发扩展差异",
+      "summary": "Percona 用同为 4 vCPU、16 GB 的方案跑 HammerDB：多数服务随并发增加吞吐趋平，大数据集降低吞吐但未导致崩溃。",
+      "url": "https://www.percona.com/blog/dbaas-beyond-the-hyperscalers-part-2-postgresql-performance/",
+      "author": "Bogdan Degtyariov",
+      "source": "Percona",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "性能"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "ClickHouse 26.11 默认启用新连接优化器",
+      "summary": "版本还加入 Vortex 读写、INSERT RETURNING 和按性能事件限额，并把实验性列缓存扩展到 Parquet。",
+      "url": "https://clickhouse.com/blog/clickhouse-release-26-11",
+      "author": "ClickHouse",
+      "source": "ClickHouse",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "发布"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "EBS 多可用区卷同步复制到第二可用区",
+      "summary": "gp3 与 io2 可指定备用可用区，并由用户调用 API 发起切换；存储同步不等于应用已完成自动故障恢复。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-multi-az-volumes/",
+      "author": "AWS",
+      "source": "AWS",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "存储",
+        "高可用"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "WAIT FOR LSN 超时须按结果未知处理",
+      "summary": "",
+      "url": "https://www.percona.com/blog/stop-fighting-synchronous-replication-meet-wait-for-lsn-part-1/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "复制"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "PG19 非空优化不等同于普通 CHECK 校验",
+      "summary": "",
+      "url": "https://tapoueh.org/blog/2026/12/what-changes-for-sql-in-postgresql-19/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "优化器"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "Bagisto 案例用逻辑导出迁移至 MariaDB 11.8",
+      "summary": "",
+      "url": "https://mariadb.org/from-mysql-8-0-to-mariadb-11-8-lts-the-bagisto-experience/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "迁移"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "Redshift 扩展把远端查询结果交给 DuckDB 联接",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-redshift-duckdb-extension/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "分析"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "EBS 自适应卷按实际存储量与独立性能计费",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-adaptive-volumes/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "存储"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "EMR 将 Spark 作业历史开放为 Iceberg 系统表",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-emr-system-tables/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "可观测性"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Private CA 新模式限制单一服务的证书签发",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/private-ca-service-affiliated-mode/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "证书"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "AWS 预览用主机密钥库加密保管凭据",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-credential-daemon/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "身份认证"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "AT&T 正式接入 AWS 托管专线末端连接",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/interconnect-last-mile-ga-att/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Systems Manager 扩展在本地缓存云服务调用",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/systems-manager-cloud-extensions-ga/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "运维"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "S2 合并多条低流量日志以减少对象存储写请求",
+      "summary": "",
+      "url": "https://s2.dev/blog/segment-packing",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-27",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "日志",
+        "对象存储"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "S3 Files 允许同区域代理从 VPC 外挂载",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-files-mount-agents-outside-vpc/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "文件存储"
+      ],
+      "position": 26
+    }
+  ]
+}
