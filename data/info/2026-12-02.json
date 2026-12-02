@@ -1,0 +1,378 @@
+{
+  "date": "2026-12-02",
+  "origin": "PGSQL.CC 主动采集；截稿 2026-12-03 07:26:19 Asia/Shanghai；PostgreSQL.org、Planet、PGNexus #334–347、Google Search/News 与一手项目来源；回看 2026-11-19 至截稿",
+  "items": [
+    {
+      "tier": 1,
+      "title": "复制槽拷贝修复源槽被并发删除的竞态",
+      "summary": "PostgreSQL 已提交复制槽拷贝的竞态修复，并标注回补至 PG15。旧代码创建目标槽后再次读取源槽，却未确认源槽是否仍在使用；如果另一进程此时删除源槽，拷贝仍可能成功，但所需 WAL 或系统目录旧行已失去保留保障，得到无法正常工作的槽。PG19 动态逻辑解码还可能因此从失效的起点解码。新检查会拒绝已删除的源槽，并提前禁止同名自拷贝，为依赖复制槽迁移或克隆的工具补上并发保护。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=fc2e4dcafc4352e7ac841c846428d58473bff47b",
+      "author": "Zhijie Hou",
+      "source": "PostgreSQL 提交",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "复制",
+        "可靠性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "备库启动槽同步进程时的 PANIC 已有修复",
+      "summary": "开启复制槽同步的备库，在回放逻辑解码状态变化时可能触发主控进程 PANIC。原因是主控进程准备启动槽同步工作进程时调用了需要加锁的状态检查，而主控进程本身不能等待这把锁；启动进程恰好独占该锁便会出错。已提交的修复让主控进程直接读取状态标志，其他调用者仍按原方式加锁。提交标注回补至引入动态逻辑解码的 PG19，解决的是进程启动的锁等待问题，与此前历史快照生成竞态不同。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=c9f03305f3be7b9fad22332d985b6f99585691fe",
+      "author": "Adesh Thakare",
+      "source": "PostgreSQL 提交",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "高可用"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "并发 REPACK 修复排斥约束索引构建顺序",
+      "summary": "PostgreSQL 已提交并发 REPACK 的排斥约束修复，标注回补至 PG19。重写期间，旧代码在复制约束元数据前就开始构建新索引；一旦启动并行工作进程，它们会看到索引属于排斥约束，却找不到临时表上对应的约束记录，随后报错中止操作。新流程先创建索引定义并复制约束，再真正构建索引，消除并行路径上的可见性缺口。此次针对的是带排斥约束表的重写失败，不能与普通的最终切换锁等待混为一谈。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=dcf5347acf1dc6bb2051da58586664f816afb47c",
+      "author": "Zhijie Hou",
+      "source": "PostgreSQL 提交",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "REPACK",
+        "索引"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "GIN 清理测试显示大索引更受益于 PG19",
+      "summary": "Richard Yen 在三组配置匹配的 Azure 实例上比较 PG18 与 PG19，观察 GIN 索引超过共享缓冲区后的清理耗时。共享缓冲区为 16 GiB 时，26.62 GiB 索引的三次运行中位数从 25.19 秒降至 11.43 秒，而小索引只省下毫秒级时间。测试隔离了新建索引的清理读取路径，没有覆盖高更新负载的完整自动清理周期，也不能单独归因于流式读取补丁。实际升级评估仍需记录索引读取、缓存历史和并发负载。",
+      "url": "https://richyen.com/postgres/2026/12/02/postgresql_gin_vacuum.html",
+      "author": "Richard Yen",
+      "source": "Richard Yen",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "性能",
+        "GIN"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "ltree 修复可选路径层级导致的索引漏行",
+      "summary": "ltree 的路径查询允许某一层出现零次，例如可选标签并不要求路径实际含有该标签。但此前 GiST 索引内部页的签名检查仍要求标签存在，可能提前跳过本应继续搜索的页面，导致符合条件的行没有返回。新提交同时修复 ltree 与 ltree 数组的两套检查逻辑，并增加回归用例，标注回补至 PG15。使用可选层级或允许零次匹配的路径检索应关注这项正确性修复，不能仅凭查询顺利完成判断结果完整。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=a1fddfa783cc52c91a19c89645ed6f82c01f7291",
+      "author": "Aman Ganapathy",
+      "source": "PostgreSQL 提交",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "ltree",
+        "正确性"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "系统补丁让 pgBackRest 两端版本错位",
+      "summary": "Stormatics 复盘了一次数据库正常运行、定时备份却中断的事故。生产主机的 PGDG 软件仓库在维护后保持启用，常规系统补丁把 pgBackRest 从 2.55.1 升至 2.59.3，备份服务器却仍运行旧版；两端握手校验因此失败，后续报出的找不到主库只是连带现象。团队对齐备份端版本并手动完成备份后恢复服务。案例说明备份工具也需要纳入补丁编排，维护后应检查两端版本并实际验证备份，不能以数据库仍可连接作为验收。",
+      "url": "https://stormatics.tech/blogs/os-patch-pgbackrest-version-mismatch",
+      "author": "Semab Tariq",
+      "source": "Stormatics",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "运维"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "dblink 修复 COPY 死循环与出错后的残留结果",
+      "summary": "两项已提交修复让不受支持的 COPY 正常报错，并在远端错误降为 NOTICE 时清空已收集的行；均标注回补至 PG15。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=cc6fb7a1172fca1c7fae5465c1410ac40eacd126",
+      "author": "",
+      "source": "PostgreSQL 提交",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "dblink"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "开发版升级开始保留冲突日志表及其数据",
+      "summary": "继保留订阅 OID 后，pg_upgrade 现在可迁移冲突日志表、已有记录与目标配置；普通逻辑导出仍不会携带这些日志表。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=5799e77a0084ceb4a47a706e5b322d4a459b8762",
+      "author": "",
+      "source": "PostgreSQL 提交",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "升级"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "会话预加载配置错误可能延迟暴露为登录失败",
+      "summary": "已有连接和流复制可能继续正常，pg_isready 也可能报健康；修改后应以目标角色新建连接，并在大版本升级前核对依赖库。",
+      "url": "https://thebuild.com/blog/all-your-gucs-in-a-row-session_preload_libraries/",
+      "author": "",
+      "source": "The Build",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "运维"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "Aurora PostgreSQL 预览独立计算的数据库分支",
+      "summary": "PG17 及以上可创建写时复制分支，独立无服务器计算可缩至零，分支可设过期删除并继承加密与访问控制。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "分支"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Aurora 数据组预览按租户加密与独立恢复",
+      "summary": "共享集群中的租户可使用独立 KMS 密钥并单独恢复；预览仍基于俄亥俄测试环境的 PG19 beta 4，不能视为正式版本能力。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-aurora-data-groups/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "多租户"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Aurora PostgreSQL 预览持续写入 S3 Tables",
+      "summary": "托管同步把选定表写成 Iceberg，初始同步后继续复制增删改与模式变化，并支持在源端用列过滤排除敏感数据。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-s3-tables-preview/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "湖仓"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Google 预览单虚拟机的跨可用区接管",
+      "summary": "控制器在备用可用区挂载区域磁盘、启动同配置虚拟机并调整流量；仅驻留内存的数据不受保护，也不检测应用自身崩溃。",
+      "url": "https://docs.cloud.google.com/compute/docs/instances/about-ha-controllers",
+      "author": "",
+      "source": "Google Cloud",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "高可用"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Cloud Service Mesh 默认启用混合后量子交换",
+      "summary": "集群内 1.32 版默认在 TLS 1.3 使用 X25519MLKEM768；不兼容的对端会回退到传统交换或 TLS 1.2。",
+      "url": "https://docs.cloud.google.com/service-mesh/docs/security/security-overview#post-quantum-key-exchange",
+      "author": "",
+      "source": "Google Cloud",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "TLS"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "备库启动进度计时器修复重载后的无效唤醒",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=d0da329e952eae1b0bd70843cfe22e68b2355f0c",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "逻辑解码断言检查移出事务锁，消除潜在死锁",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=a1b679076f8488f810bdc1aac3c0afadb5afab3d",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "EXPLAIN 建表路径补验预备语句必须为查询",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=6c35328c9762a9af747dfc8d7379739005420c4d",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "开发版 pg_dumpall 补验互斥选项",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=c32af0353b6955cbba3b22b1aa0cda520af0fde0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "Seqora 免费网页可在本地解析执行计划",
+      "summary": "",
+      "url": "https://seqora.dev/explain/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "CERN PGDay 2027 公布七场演讲议程",
+      "summary": "",
+      "url": "https://pgsql.cc/about/news/cern-pgday-2027-3459/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Aurora MySQL 集群组预览统一路由与跨库迁移",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/announcing-database-cluster-groups-amazon-aurora-mysql-preview/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Redshift 新区域端点无需预设计算即可查询湖表",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/redshift-serverless-express-configuration/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "BigQuery 可撤销向 SAP BDC 发布的数据共享",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/lakehouse/docs/publish-data-to-sap-bdc#unpublish",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "EBS 全卷型支持 TRIM，删除块不再进入新快照",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-trim-command-all-volume-types/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "EC2 I9ge 提供最高 120 TB 本地 NVMe 存储",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-i9g-and-i9ge-instances/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloud CDN 图片变换可保留并重签 C2PA 凭证",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/cdn/docs/imageoptimization",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 26
+    }
+  ]
+}
