@@ -1,0 +1,385 @@
+{
+  "date": "2026-12-04",
+  "origin": "PGSQL.CC 主动采集；PostgreSQL.org / Planet；PGNexus #336–349；截至 2026-12-05 07:30:20 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "压缩 WAL 重收时的残留尾部数据已有修复",
+      "summary": "pg_receivewal 在重启后会从未完成段的开头重新接收并压缩 WAL，旧实现却没有先截断文件。若新压缩流比上次短，遗留尾部数据就会留在已完成段中，后续启动读取 LZ4 文件时可能报错。新提交改为写入前清空压缩文件，避免旧数据混入新流，并注明回补至 PostgreSQL 15。依赖压缩 WAL 流接收做归档的团队，应关注后续修复版本，并检查反复重启后留下的归档段是否可读。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=307f3edfb7ec5554397472e403a062ac924b8152",
+      "author": "Ayush Tiwari；Fujii Masao",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "WAL",
+        "修复"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "postgres_fdw 补验远端结果形状，避免本地崩溃",
+      "summary": "postgres_fdw 过去直接读取远端 EXPLAIN 和模式导入查询的返回值，没有先确认结果集的行列数量。遇到缺行、缺列的异常响应，越界取值可能返回空指针，并使本地后端崩溃。新提交要求 EXPLAIN 至少一行且恰好一列，模式导入的目录查询恰好八列，不符合要求时先报错。修复注明回补至 PostgreSQL 15；连接兼容服务或异常远端的用户，可以据此区分远端协议问题与本地查询执行问题。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=9084a08a20539f7c8f9ab70121cff4fc17b1be02",
+      "author": "Ayush Tiwari；Fujii Masao",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "外部数据",
+        "稳定性"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "ORDER BY 配合 LIMIT 的排序内存泄漏已修复",
+      "summary": "只保留前 N 行的有界排序会先建立一个堆，再用后续输入替换堆顶。旧代码释放了直接淘汰的新行，却遗漏了被替换下来的旧堆顶，因此 ORDER BY 配合 LIMIT 的查询可能持续积累本应释放的内存，逆序输入时尤其明显。新提交补齐这条释放路径，并注明回补至 PostgreSQL 15。这类查询即使最终只返回少量记录，也可能承受大量输入带来的内存压力；排障时不能只按结果行数估算排序成本。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=64ec87dec52474015645f693e7461d49c0b88e38",
+      "author": "John Naylor",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内存",
+        "排序",
+        "修复"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "pg_kpart 2.0 可禁止高峰时段创建分区",
+      "summary": "pg_kpart 2.0 为分区管理新增时段限制，允许按一天中的多个时间窗口禁止创建分区，避免繁忙分区表在高峰期争用锁。窗口支持跨午夜，并明确包含起点、不包含终点；另一个新参数可阻止普通角色修改扩展配置。该版同时支持 PostgreSQL 19，并补充说明原有检查发生在规划阶段、部分设置默认允许用户自行调整。运维团队可以将建分区安排与业务高峰错开，但应先核对权限配置和检查边界。",
+      "url": "https://github.com/HexaCluster/pg_kpart/releases/tag/v2.0",
+      "author": "HexaCluster",
+      "source": "pg_kpart 发布说明",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "分区",
+        "扩展",
+        "运维"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "共享缓冲区未命中，不等于发生磁盘读取",
+      "summary": "Christophe Pettus 用 PostgreSQL 19 实测解释共享缓冲区的时钟扫描、访问计数和批量扫描环，并纠正旧文章对后台写入统计的描述。数据库缓存未命中后，数据仍可能由操作系统页缓存提供；仅看缓存命中率，无法区分微秒级的内存复制与真正的存储读取。文章结合页缓存驻留量与 I/O 计时展示双重缓存的成本，提示调参时同时观察读取耗时、工作集和内核缓存，而不是直接把内存的固定比例当作答案。",
+      "url": "https://thebuild.com/blog/all-your-gucs-in-a-row-shared_buffers-part-1/",
+      "author": "Christophe Pettus",
+      "source": "thebuild.com",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "缓存",
+        "性能",
+        "调优"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Redis 8.12.1 修复高连接数下的 TLS 握手挂起",
+      "summary": "Redis 8.12.1 将本次更新标为高紧急度，修复启用 TLS 时影响部分用户的连接问题。服务器连接数超过 1024 后，事件循环中的越界读取可能让新客户端卡在 TLS 握手阶段，连接仍留在客户端列表中。这样的现象容易被误判成网络延迟或客户端连接池不足，单纯增加重试也无法修正服务器端缺陷。使用 TLS 且连接数较高的实例应核对部署版本，结合握手停滞和客户端列表检查影响，再安排升级验证。",
+      "url": "https://github.com/redis/redis/releases/tag/8.12.1",
+      "author": "Redis 项目组",
+      "source": "Redis 发布说明",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "TLS",
+        "连接",
+        "修复"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "RDS Proxy 会话绑定会让空闲客户端占住后端",
+      "summary": "排障需区分会话 SET、SQL PREPARE 与协议级预备语句，并结合绑定连接数和借用延迟核对复用效果。",
+      "url": "https://walstack.io/insights/rds-proxy-postgresql-session-pinning",
+      "author": "",
+      "source": "WalStack",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "连接池"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "Databasus 3.75 修正物理备份上传误判",
+      "summary": "存储分段上传不再被误报为网络停滞，并拒绝把含 DocumentDB 集合的数据库当普通 PostgreSQL 备份。",
+      "url": "https://github.com/databasus/databasus/releases/tag/v3.75.0",
+      "author": "",
+      "source": "Databasus",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "Supabase 说明各连接路径的后量子保护边界",
+      "summary": "API 边缘已支持混合密钥交换，直连 PostgreSQL 与连接池仍在评估；现有 AES-256 存储加密无需重做。",
+      "url": "https://supabase.com/blog/post-quantum-cryptography-and-your-supabase-project",
+      "author": "",
+      "source": "Supabase",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "MariaDB 实例分析基数误估与优化器提示的取舍",
+      "summary": "文章用查询案例说明：统计信息更新后仍可能误估相关数据，使用提示前应定位错误估算，并比较实际执行计划。",
+      "url": "https://mariadb.org/when-you-might-want-to-use-optimizer-hints/",
+      "author": "",
+      "source": "MariaDB Foundation",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "优化器"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "OpenSearch 新向量存储方案让温层数据保持可检索",
+      "summary": "热数据留在热层，其余向量存入可写温层，结合一位编码、重评分和按需加载索引；部署需要 3.9 版与 OI2 实例。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/opensearch-trillion-scale-vectors/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "向量",
+        "存储"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "WireGuard 作者说明预共享密钥防护与 v2 规划",
+      "summary": "现有协议可使用安全分发的 256 位预共享密钥；作者已着手研究下一代协议，尚未公布可部署的 v2 版本。",
+      "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
+      "author": "",
+      "source": "WireGuard 邮件列表",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络",
+        "安全"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Neon 用持久化流保存并续传代理运行输出",
+      "summary": "追加先提交至 PostgreSQL，旧片段转存对象存储，读端按偏移续传，写端以生产者标识和序号避免重试重复。",
+      "url": "https://neon.com/blog/rethinking-streaming-for-agents",
+      "author": "",
+      "source": "Neon",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "流处理"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "MCP Toolbox 1.19 收紧数据库工具的只读边界",
+      "summary": "CockroachDB 只读模式落实到会话，部分图查询工具默认标记为可破坏数据，并修复 PG18 自动清理配置查询。",
+      "url": "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.19.0",
+      "author": "",
+      "source": "Google",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "权限"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "PG19 的 last_value 忽略空值仍受窗口帧约束",
+      "summary": "",
+      "url": "https://databaserookies.wordpress.com/2026/12/04/exploring-postgresql-19-part-3-ignore-nulls-window-functions/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "PostgreSQL 贡献统计改为每日更新并展示审阅贡献",
+      "summary": "",
+      "url": "https://rhaas.dev/blog/2026/12/new-blog-new-contribution-statistics/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "一月内核工作坊将讨论 PostgreSQL 尚缺的能力",
+      "summary": "",
+      "url": "https://rhaas.dev/blog/2026/12/hacking-workshop-for-january-2027/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "Dataform 可为 BigQuery 查询作业附加成本归属标签",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/dataform/docs/label-bigquery-jobs",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "AWS 将 20 项服务元数据开放为百余张 Iceberg 表",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-expands-system-tables-20-services/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Google 预览按成员项目自动同步监控指标范围",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/monitoring/settings/metrics-scope-for-management-projects",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "托管 Airflow 在五个区域停止新建第二代环境",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/composer/docs/release-notes#December_04_2026",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "EC2 X9g 与 X9gd 正式提供最高 3 TiB 内存",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/memory-optimized-ec2-x9g-x9gd-instances/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "EC2 C9gn 预览最高 600 Gbps 网络带宽",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-c9gn-instances-preview/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "CodeDeploy 2.1.2 起可统一部署 macOS 主机",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-codedeploy-agent-now-supports-macos/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "pg-cve-mcp 将 PG 漏洞与升级路径查询开放给代理",
+      "summary": "",
+      "url": "https://pypi.org/project/pg-cve-mcp/2.0.1/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "ai",
+      "tags": [],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "IAM 预览以 SPIFFE 身份区分同角色下的工作负载",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "ai",
+      "tags": [],
+      "position": 26
+    }
+  ]
+}
