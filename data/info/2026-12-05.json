@@ -1,0 +1,384 @@
+{
+  "date": "2026-12-05",
+  "origin": "PGSQL.CC 主动采编；截稿 2026-12-06 07:26:35 Asia/Shanghai；PostgreSQL.org、Planet、PGNexus #337–350、Google Search/News、项目原文与官方发布说明；回看 2026-11-22 起",
+  "items": [
+    {
+      "tier": 1,
+      "title": "全文短语检索修复长文档中的位置回绕误匹配",
+      "summary": "PostgreSQL 已提交全文检索正确性修复：当词位达到 16383 上限，短语查询再组合 AND、NOT 运算时，中间计算的偏移可能回绕到文档开头，把本不相邻的词误判为匹配。补丁对短语执行阶段产生的位置统一截断，补入三组回归案例，并标记回补至 PG15。此前长文档中超限词位会集中在上限处，因此问题并不限于人工构造的向量。此次处理消除的是位置回绕，尚未放宽全文索引本身的词位上限。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=8d90516d76dc0e0ab570096936f0b7083cf76346",
+      "author": "Shihao Zhong、Tom Lane",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-05",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "全文检索",
+        "正确性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "共享缓冲区调到一半内存，可能落入缓存低谷",
+      "summary": "Christophe Pettus 用 PG19 实测共享缓冲区容量，解释固定内存百分比背后的条件：缓冲区不足以容纳工作集，却挤掉内核页缓存时，两层缓存可能重复保存数据，反而增加磁盘读取。在 6 GB 内存、3.7 GB 数据的只读测试中，分配一半内存比四分之一更慢，而能装下完整工作集的配置表现更好。文章同时分析页表、重启预热、清表和检查点成本，强调先测工作集及其他内存需求，再决定容量，不能将单机结果当成通用比例。",
+      "url": "https://thebuild.com/blog/all-your-gucs-in-a-row-shared_buffers-part-2-with-shared_memory_size-shared_memory_size_in_huge_pages-and-shared_memory_type/",
+      "author": "Christophe Pettus",
+      "source": "The Build",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "性能",
+        "内存",
+        "运维"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "IvorySQL 6.0 基于 PG19 扩展 Oracle 兼容能力",
+      "summary": "IvorySQL 6.0 将内核升级至 PostgreSQL 19.0，新增对象类型、带类型的引用、自治事务与更多 Oracle 风格 SQL 和内置包。对象引用的行标识可随转储恢复保留，调度包也有明确的预加载和数据库配置。分析侧整合 DuckDB 与 Mooncake，通过逻辑复制维护 Iceberg 列式镜像，让事务表接入分析查询。此次更新覆盖语法、过程语言、数据字典和分析组件，迁移团队需按使用的兼容功能与恢复链路安排验证。",
+      "url": "https://github.com/IvorySQL/IvorySQL/releases/tag/IvorySQL_6.0",
+      "author": "IvorySQL 开发团队",
+      "source": "IvorySQL",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "兼容性",
+        "迁移",
+        "发布"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "pgBadger 13.4 补齐云日志解析与连接峰值视图",
+      "summary": "pgBadger 13.4 增加按客户端主机统计的连接数时间序列，便于定位连接突增，并让查询与会话时长直方图按实际日志范围展示。新版可直接解析 Google Cloud Logging 导出的 AlloyDB、Cloud SQL 日志，以及 Azure 归档的 PostgreSQL JSON Lines 日志，减少预处理。时长统计保留三位小数，避免亚毫秒查询全部显示为零；查询和错误条目也增加永久链接，便于在排障记录中引用证据。",
+      "url": "https://github.com/darold/pgbadger/releases/tag/v13.4",
+      "author": "Gilles Darold",
+      "source": "pgBadger",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "日志",
+        "可观测性",
+        "发布"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "PgDog 0.1.67 扩展跨分片聚合并修正路由边界",
+      "summary": "PgDog 0.1.67 加入跨分片去重、去重计数和按聚合结果排序，修复平均值合并精度、未列出列名的 COPY 及部分偏移查询处理。连接侧纠正多数据库场景的 RDS IAM 令牌校验，并支持按标签选择副本；指定 LSN 的查询可配置等待副本追平或直接失败。关闭进程时会立即释放空闲连接，缓解滚动更新占满数据库连接的问题。发布说明将在线重分片的崩溃安全仍列为进行中，不能把它视为本版已完成的保障。",
+      "url": "https://github.com/pgdogdev/pgdog/releases/tag/v0.1.67",
+      "author": "PgDog 团队",
+      "source": "PgDog",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "分片",
+        "连接池",
+        "发布"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Redis 分片误载快照后，直接删键可能删到正确节点",
+      "summary": "Percona 复盘 Redis 集群节点误载其他分片 RDB 文件后的处理。旧版本会保留不属于本节点的键，并将相关槽置于导入状态；正常读写仍可能被重定向到真正的槽拥有者。因而直接执行删除命令，可能误删正确节点上的数据。文章区分尚无新写入时恢复正确快照，以及已有新写入时按槽核实、在目标连接逐次使用 ASKING 清理错放键两条路径，并说明 Redis 8.6 起、Valkey 8.0 起已会自动清理这类错放数据。",
+      "url": "https://www.percona.com/blog/fixing-redis-cluster-shard-importing-the-wrong-rdb/",
+      "author": "Hieu Nguyen",
+      "source": "Percona",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "恢复",
+        "集群",
+        "数据完整性"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "btree_gist 再修时间间隔距离与索引排序不一致",
+      "summary": "新补丁补足先前溢出修复：可表示的有限距离不再直接变成无穷，并修正无穷间隔的索引边界；标记回补至 PG17。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=2e66cb5bdfe61c3950a9b526c4157539c5356531",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-05",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "正确性"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "pg_dbms_job 2.1 修复调度器终止后永久停工",
+      "summary": "收到 SIGTERM 后改用非零状态退出，让仍在运行的服务器按重启间隔恢复调度器，避免作业一直停到整库重启。",
+      "url": "https://github.com/HexaCluster/pg_dbms_job/releases/tag/v2.1",
+      "author": "",
+      "source": "HexaCluster",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "调度"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "DBackup 用 WAL 块跟踪缩小 PostgreSQL 增量扫描",
+      "summary": "8.0.96337 通过解析 WAL 生成变更块摘要，并调整 Patroni 归档配置入口，避免集群重写配置后丢失归档命令。",
+      "url": "https://www.scutech.com/?p=24233",
+      "author": "",
+      "source": "鼎甲",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "pt-schema-diff 同时报告 MySQL 结构差异与改表风险",
+      "summary": "工具生成迁移 SQL 并提示数据损失及写阻塞风险；可在空白副本验证脚本，但仍需另查实际数据中的重复值和空值。",
+      "url": "https://www.percona.com/blog/know-before-you-alter-comparing-mysql-schemas-with-pt-schema-diff/",
+      "author": "",
+      "source": "Percona",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "迁移"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Basin Catalog 权限可收紧到单个表与视图",
+      "summary": "对象级授权只覆盖目录元数据操作，读取或写入表数据仍需对应 R2 存储桶权限，便于分离分析与采集角色。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-03-basin-catalog-object-rbac/",
+      "author": "",
+      "source": "Cloudflare",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "权限"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "R2 默认带宽上限按账户计算，上传下载分别计量",
+      "summary": "默认双向各最高 100 Gbps，超限会节流；并发请求过多时新请求可收到 429，已有高流量账户可能有更高额度。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-01-r2-bandwidth-limit/",
+      "author": "",
+      "source": "Cloudflare",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "对象存储"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "AWS 预览安装前拦截恶意软件包与 MCP 服务",
+      "summary": "Continuum 供应链检查进入公共预览，可接入开发机和构建流水线；另提供精简运行时容器镜像的邀请预览。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-software-supply-chain-preview/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "供应链安全"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "AI Gateway 可按用户与团队同时限制模型和预算",
+      "summary": "策略利用身份信息或自定义元数据限制调用；旧支出规则继续有效，预算按 UTC 周期重置，可先测试策略再用于流量。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-04-policies/",
+      "author": "",
+      "source": "Cloudflare",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "访问控制"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "Basin SQL 将 JSON 文档上限从 2000 字节提至 16 MiB",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-03-json-document-size-limit-increase/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "K2 优化流内定位阶段，缩短积压消息消费延迟",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-04-consume-latency/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "S3 Metadata 取消十亿对象以上存储桶的清单月费",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-metadata-removes-monthly-fee-live-inventory-tables/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "ACM 新套餐可跨账户统一查看和操作证书",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-certificate-manager-essentials-pro-plans/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "SES 可跨区域选择有发送历史的共享 IP 投递邮件",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ses-global-shared-delivery/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Megaport 正式接入 AWS 托管专线末端连接",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/interconnect-last-mile-ga-megaport/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "EC2 M9i 预览采用下一代 Xeon 通用实例",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/ec2-m9i-instances-preview/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "EC2 C9a 预览采用第六代 EPYC 计算实例",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/ec2-c9a-instances-preview/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 轮换泄露隧道令牌时可同时断开旧副本",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-03-disconnect-replicas-dashboard/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare WAN 可关闭向 BGP 邻居分发静态路由",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-02-static-route-redistribution/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-02",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "krel 0.24 校验签名构建来源并发布新版证明文件",
+      "summary": "",
+      "url": "https://github.com/kubernetes/release/releases/tag/v0.24.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Workers 原生提供 Temporal 日期时间 API",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-01-temporal-api/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 26
+    }
+  ]
+}
