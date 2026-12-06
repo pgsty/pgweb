@@ -1,0 +1,379 @@
+{
+  "date": "2026-12-06",
+  "origin": "PGSQL.CC 主动采集；PostgreSQL.org / Planet；PGNexus #338–351；Google Search / News；项目发布说明与技术文章；截稿 2026-12-07 07:31:48 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "pgJDBC 42.7.15 修复多条 SQL 注入路径",
+      "summary": "pgJDBC 42.7.15 修复驱动与服务器解析规则不一致导致的安全问题。旧版可能把 JDBC 转义、美元引号或转义字符串中的内容误当 SQL；简单查询模式下，字符串设置变化还可能使参数脱离原有引号边界。新版统一解析和转义规则，并在请求被异常打断时关闭不安全连接。公告列出的相关问题影响到 42.7.14，使用简单查询模式、批处理或流式参数的应用尤其需要核对升级与回归测试。",
+      "url": "https://github.com/pgjdbc/pgjdbc/releases/tag/REL42.7.15",
+      "author": "PostgreSQL JDBC 团队",
+      "source": "PostgreSQL JDBC",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "驱动"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "Patroni 故障实验：升主很快，客户端仍等二十余秒",
+      "summary": "Sajish Krishnan 在单机三节点环境对主库执行 30 次强制终止，同时杀死 PostgreSQL 与 Patroni 进程。默认配置下，客户端写入中断的中位数为 22.38 秒，大部分时间消耗在等待主节点租约过期，升主和重连本身约需十分之一秒；异步复制还在两次实验中各丢失一笔已确认写入。测试显示，评估高可用不能只看服务器升主时间，还应核对客户端恢复、确认写入是否保留，以及故障到底终止了哪些进程。",
+      "url": "https://sajish85.github.io/2026/12/06/i-killed-the-primary-30-times.html",
+      "author": "Sajish Krishnan",
+      "source": "Sajish Krishnan",
+      "source_date": "2026-12-06",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "高可用",
+        "复制"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "LogIndex 让共享存储只读节点按页回放 WAL",
+      "summary": "Awide 团队剖析 PolarDB 的 LogIndex 及其 PostgreSQL 17 分支优化。它为数据页建立对应的 WAL 位置索引，只读节点先接收变更元数据，真正访问页面时才从共享存储读取日志并在自身内存回放，减少无用读写并分散串行回放压力。文章进一步说明多页修改的可见性协调，以及把队列空间等待移出锁内来解除循环死锁的改造。收益来自回放与存储架构的共同变化，不能直接套用到原生物理副本。",
+      "url": "https://awide.tech/blog/logindex-decoded",
+      "author": "Semyon Binev",
+      "source": "Awide",
+      "source_date": "2026-12-06",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "存储",
+        "WAL"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "PostgreSQL 在线分支不能只复制数据库文件",
+      "summary": "Radim Marek 通过实验解释，绕过创建数据库时的会话检查并不能得到安全的在线分支。单库文件复制仍与源库共享事务提交状态，逐文件克隆也可能把堆和索引固定在不同时刻，校验和无法发现所有这类不一致。静止模板适合快速创建测试库；持续写入的源则需要携带独立事务状态与 WAL 的整集群快照，并完成恢复。分支还会继承表空间链接、归档命令和真实数据，隔离与脱敏必须纳入生命周期管理。",
+      "url": "https://boringsql.com/posts/how-postgresql-branching/",
+      "author": "Radim Marek",
+      "source": "boringSQL",
+      "source_date": "2026-12-06",
+      "image": "https://boringsql.com/og-images/how-postgresql-branching-og.jpg",
+      "domain": "pg",
+      "tags": [
+        "分支",
+        "一致性"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "HikariCP 连接超时需区分连接池与服务器瓶颈",
+      "summary": "Chris van Eijk 在 PostgreSQL 17、18 上复现连接泄漏、未结束事务、锁等待、长查询和服务器连接耗尽等情形。同一句连接不可用提示，既可能来自池中连接全被借出，也可能源于服务器拒绝新连接；实验中的 SQLState 与底层异常能帮助区分。连接池的 active 不等于数据库正在执行查询，服务器显示 idle 也不能单独证明泄漏。排障应把池指标、借用栈和数据库活动对应起来，再决定是否调整容量。",
+      "url": "https://now-next.nl/en/insights/hikari-connection-not-available-postgresql/",
+      "author": "Chris van Eijk",
+      "source": "Now-Next",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "连接池",
+        "排障"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "AlloyDB 在 ScaNN 建索引时压缩向量表示",
+      "summary": "Google 介绍 AlloyDB 如何把降维和量化放进 ScaNN 索引构建流程。系统评估主成分分析能否在保持较高召回率的前提下降维，不适合时跳过；默认的八位量化进一步缩小索引向量，表中仍保留全精度数据用于重排。文章举例将 1536 维浮点向量变为 256 维八位表示，向量载荷缩小到二十四分之一。这一比例是示例中的载荷变化，整体索引开销与实际收益仍取决于数据和检索参数。",
+      "url": "https://cloud.google.com/blog/products/databases/alloydb-scann-index-automatic-vector-compression",
+      "author": "Yunchao Hou、Bin Song",
+      "source": "Google Cloud",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "向量",
+        "索引"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "Databasus 新增 PostgreSQL 物理备份验证",
+      "summary": "3.76 增加物理备份验证，并让恢复验证容器断网运行，同时支持通过 SSH 备份 SQLite 数据库。",
+      "url": "https://github.com/databasus/databasus/releases/tag/v3.76.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "DBeaver 修复 PostgreSQL 授权 DDL 导出",
+      "summary": "26.3 修正函数与表授权中授权选项的丢失，并为原生备份增加每条 INSERT 的行数设置。",
+      "url": "https://github.com/dbeaver/dbeaver/releases/tag/26.3.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "工具"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "Qdrant 修复快照迁移与 WAL 恢复丢更新",
+      "summary": "1.20.3 防止已删数据在快照传输后复活，修正副本恢复跳过更新，并限制恶意快照与嵌套请求的资源风险。",
+      "url": "https://github.com/qdrant/qdrant/releases/tag/v1.20.3",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "恢复",
+        "安全"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "EC2 边缘预览开放自定义路由与网络实例",
+      "summary": "受邀预览覆盖四个地点，提供 M8iden-edge 实例及 BGP、ECMP、BFD，面向自建边缘网络。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/announces-amazon-ec2-at-the-edge-preview/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-29",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "containerd 修正镜像解包被误判为拉取停滞",
+      "summary": "2.4.3 同时修复仓库鉴权失败时推送永久挂起，并在默认 AppArmor 配置中收紧两类套接字访问。",
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.4.3",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "容器"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Traefik 3.8 扩充 Gateway API 路由能力",
+      "summary": "新增监听器集合、路由重试与后端 TLS 策略支持，同时停止兼容 Gateway API 1.5 系列。",
+      "url": "https://github.com/traefik/traefik/releases/tag/v3.8.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "OpenTofu 修正 SSH 跳板机主机密钥校验",
+      "summary": "1.13.11 改为使用 bastion_host_key；此前误用 host_key，依赖旧行为的配置需显式补齐。",
+      "url": "https://github.com/opentofu/opentofu/releases/tag/v1.13.11",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "ClickHouse 私测表结构优化顾问",
+      "summary": "确定性测试生成建议，模型规划步骤，持久工作流在人工批准后执行；当前不支持持续摄入表或大表的完整重建部署。",
+      "url": "https://clickhouse.com/blog/how-we-built-an-ai-agent-you-can-trust-with-your-production-tables",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "数据库工具"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "PGlite 0.6 升级至 PostgreSQL 19.0",
+      "summary": "",
+      "url": "https://github.com/electric-sql/pglite/releases/tag/%40electric-sql%2Fpglite%400.6.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "Neon 付费计划超额出站流量降至每 GB 0.09 美元",
+      "summary": "",
+      "url": "https://neon.com/blog/were-lowering-egress-prices",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-01",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "RisingWave 3.1.2 修复备份与历史查询的回收引用",
+      "summary": "",
+      "url": "https://github.com/risingwavelabs/risingwave/releases/tag/v3.1.2",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "Petra 用 ClickHouse 物化视图在写入时固定检测信号",
+      "summary": "",
+      "url": "https://clickhouse.com/blog/petra-security-real-time-threat-detection-clickhouse-cloud",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "Google SecOps 公测调查与案件操作的细粒度权限",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/chronicle/docs/secops/release-notes#December_06_2026",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-06",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Prometheus 3.13.6 修补重定向与遥测依赖漏洞",
+      "summary": "",
+      "url": "https://github.com/prometheus/prometheus/releases/tag/v3.13.6",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "runc 1.6 正式版限制用户文件解析的资源开销",
+      "summary": "",
+      "url": "https://github.com/opencontainers/runc/releases/tag/v1.6.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-27",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Cilium 1.21 预发布版加入实验性网络 QoS API",
+      "summary": "",
+      "url": "https://github.com/cilium/cilium/releases/tag/v1.21.0-pre.5",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "cert-manager 1.22 测试版修正证书过期仍就绪",
+      "summary": "",
+      "url": "https://github.com/cert-manager/cert-manager/releases/tag/v1.22.0-alpha.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-24",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Loki 3.7.11 修复压实失败时的文件描述符泄漏",
+      "summary": "",
+      "url": "https://github.com/grafana/loki/releases/tag/v3.7.11",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-27",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "gRPC 1.86 修复 Python 关闭通道时的 GIL 死锁",
+      "summary": "",
+      "url": "https://github.com/grpc/grpc/releases/tag/v1.86.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "OTel Collector 0.166 隐去禁用配置中的密钥",
+      "summary": "",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector/releases/tag/v0.166.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-23",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 26
+    }
+  ]
+}
