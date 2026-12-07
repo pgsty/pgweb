@@ -1,0 +1,380 @@
+{
+  "date": "2026-12-07",
+  "origin": "PGSQL.CC 主动采集；PostgreSQL.org / Planet；PGNexus #339–352；Google Search / News；项目发布说明与技术文章；截稿 2026-12-08 07:33:18 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "REPACK 新基准揭示最终切换的停顿风险",
+      "summary": "PostgresAI 公布 PostgreSQL 19.0 的 35 次验证实验。厂商称，在 13.02 GiB 表、每秒 5000 笔事务的负载下，并发 REPACK 用时 47.7 秒，快于 pg_repack 的 85.2 秒，但最终追赶持有排他锁时仍出现 5 秒零吞吐。另一项长查询实验中，等待切换锁使业务停顿 57 秒。结果表明，压缩速度与业务可用性必须分别评估；限制锁等待也不能限制拿到锁后的持有时间。",
+      "url": "https://postgres.ai/blog/20261207-pg19-repack-concurrently",
+      "author": "Nikolay Samokhvalov",
+      "source": "PostgresAI",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "性能",
+        "锁"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "HypoPG 1.4.6 修补受保护数据泄露",
+      "summary": "HypoPG 允许在不实际建立索引的情况下评估查询计划，但假想索引同样需要遵守数据访问边界。1.4.6 修复了假想索引可能暴露受保护数据的问题，并纠正估算索引大小时访问已关闭对象的缺陷。会话清理也有变化：执行 DISCARD ALL 时，现在会删除所有假想索引，避免分析状态继续残留。使用该扩展做索引建议或查询调优的环境，应把权限隔离、大小估算和连接复用后的状态清理一并纳入升级核验。",
+      "url": "https://github.com/HypoPG/hypopg/releases/tag/1.4.6",
+      "author": "Julien Rouhaud",
+      "source": "HypoPG",
+      "source_date": "2026-12-06",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "索引"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "Pgpool-II 4.8 测试版扩展写后读路由",
+      "summary": "Pgpool-II 4.8 beta1 新增跨会话的自适应读写路由。代理记录近期修改过的表，再结合复制延迟决定相关查询是否暂时留在主库，减少应用换连接后立即读到旧数据的机会。新版还允许用外部命令测量复制延迟，通过重新加载配置更新新连接使用的 TLS 证书，并同步 PostgreSQL 19 的解析器。该版本目前仍处于测试阶段；评估路由策略时需要同时检查延迟阈值、主库负载与跨会话读写行为。",
+      "url": "https://www.pgpool.net/docs/4.8/en/html/release-4-8-0.html",
+      "author": "Pgpool Global Development Group",
+      "source": "Pgpool-II",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "连接池",
+        "复制"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "ParadeDB 用增量共享缓存加速边写边查",
+      "summary": "ParadeDB 为可变索引段加入共享内存缓存，查询只需为新到达的记录建立搜索结构，后续查询可复用已经处理的部分，减少小批写入下的重复工作。厂商在 8 核、32 GiB 环境中运行一个写入端和两个读取端，称短语检索吞吐从每秒 4.9 次升至 41.4 次，同时维持约每秒 1000 次更新。测试同时包含静态搜索优化，不能把全部增益归于缓存。该机制从 0.27.2 起提供，继续保持写入后可检索的语义。",
+      "url": "https://www.paradedb.com/blog/faster-reads-under-concurrent-writes",
+      "author": "Ming Ying",
+      "source": "ParadeDB",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "全文检索",
+        "性能"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "托管 PostgreSQL 可用 pg_tle 细化登录规则",
+      "summary": "AWS 展示如何用 pg_tle 的认证钩子，在托管 PostgreSQL 中按用户名和来源网络共同决定是否允许连接。钩子在原有认证完成后执行，从规则表读取允许或拒绝策略，补充安全组只能按网络控制的粒度。部署时不能只看参数已开启，还须重启并确认后台工作进程实际运行。连接池会让来源地址变成代理地址，规则表锁等待也会拖慢登录，因此权限、IPv6 规则和失误后的管理入口都需要提前验证。",
+      "url": "https://aws.amazon.com/blogs/database/access-control-with-trusted-language-extensions-for-postgresql/",
+      "author": "Kazuyuki Komoto",
+      "source": "AWS Database Blog",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "认证",
+        "安全"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Calico 披露跨命名空间 IP 抢占漏洞",
+      "summary": "Tigera 披露 Calico CNI 在回收地址时未充分核对归属的问题。在使用 Kubernetes 数据存储和 Calico IPAM 的集群中，能创建 Pod 的用户可借注解释放其他工作负载的 IP，再将其分配给自己的 Pod，造成连接中断或流量截获；受影响目标无需与攻击者处于同一节点或命名空间。开源版 3.32.3、3.33.0 已包含修复。尚未升级的环境可通过准入控制限制相关地址注解，并核查异常地址重分配。",
+      "url": "https://www.tigera.io/security-bulletins/tta-2026-008/",
+      "author": "Tigera",
+      "source": "Tigera Security Bulletins",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全",
+        "容器网络"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "GiST 修复缓冲建索引估算的死循环",
+      "summary": "开发分支已合入修复：每页元组数估计至少为一，并处理恰好为一时的除零，避免特定输入使建索引卡住。",
+      "url": "https://github.com/postgres/postgres/commit/0c9486b3236da3b55a8e1fd546d0ce32de55a41d",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "索引"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "postgres_fdw 修正跨编码统计导入",
+      "summary": "已提交并标注回补 PG19：编码不同时，遇非 ASCII 远端列名改用采样，避免转码碰撞或排序变化导致统计错配。",
+      "url": "https://github.com/postgres/postgres/commit/b8868ea57ed879201964ff112549d5ac9becef36",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "统计信息"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "pglifecycle 2.1 默认保留运行时分区",
+      "summary": "部署时仅给 --allow-drop 不再连带删除项目未声明的分区，必须另行允许；无法原样重建附属索引时拒绝计划。",
+      "url": "https://github.com/gmr/pglifecycle/releases/tag/2.1.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-05",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "迁移",
+        "分区"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "libpgdump 3.0 支持流式读写归档",
+      "summary": "新增逐条读写接口，支持管道产生的自定义归档，并让缺失数据块的损坏备份明确报错，限制恶意归档的内存与路径风险。",
+      "url": "https://github.com/gmr/libpgdump/releases/tag/v3.0.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-05",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "并行查询需核对实际启动的工作进程",
+      "summary": "AWS 指出工作进程不足时不会重新规划；应比较计划与实际启动数量，并结合内存开销和高峰并发判断是否适合并行。",
+      "url": "https://aws.amazon.com/blogs/database/parallel-query-in-amazon-aurora-postgresql-and-amazon-rds-for-postgresql-part-2-challenges-monitoring-and-best-practices/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "查询优化"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Supabase 存储版本管理开放 Alpha 测试",
+      "summary": "按桶开启后可保留覆盖或删除前的对象，配置历史版本生命周期；历史内容计入存储用量，数据库备份仍不包含文件本体。",
+      "url": "https://supabase.com/blog/storage-versioning",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "对象存储"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Google 披露跨租户 Git 引用删除漏洞",
+      "summary": "BigQuery Studio、Colab Enterprise 与 Dataform 曾允许认证攻击者删除其他租户的分支或标签，10 月已修复，无需用户操作。",
+      "url": "https://docs.cloud.google.com/bigquery/docs/security-bulletins#gcp-2026-092",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "安全"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Linux 修复低权限用户劫持 TCP 监听端口",
+      "summary": "绑定冲突检查遗漏可能让本地用户接走仅监听 IPv4 通配地址的服务的新连接；多条稳定内核分支已发布修复。",
+      "url": "https://agus.red/writeups/tcp-port-hijack/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全",
+        "网络"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "postgres-lsp 修复引号内容触发的格式化错误",
+      "summary": "",
+      "url": "https://github.com/gmr/postgres-lsp/releases/tag/v1.3.3",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "musql 0.9 将相关标量子查询内联执行",
+      "summary": "",
+      "url": "https://github.com/samyfodil/musql/releases/tag/v0.9.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-28",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "SQL Server 显式转排序规则可能让索引查找变扫描",
+      "summary": "",
+      "url": "https://aws.amazon.com/blogs/database/resolve-collation-conflicts-consolidate-sql-server-on-amazon-rds-part-2/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "Bigtable 单表连续物化视图上限增至 25 个",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/bigtable/docs/continuous-materialized-views#limitations",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "Google 备份代理修复时间点恢复所需的日志发现",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/release-notes#5ddbf95c",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Google 集中观测指南建议将审计日志独立存储",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/stackdriver/docs/observability/best-practices-centralized-observability",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "SecOps 的 Event Hub 采集支持 Entra 认证",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/chronicle/docs/administration/create-azure-feed",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Google 集成模板撤下只读角色的使用与分享权限",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/application-integration/docs/share-templates",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "HealthOmics 允许运行时覆盖 Nextflow 配置",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-healthomics-runtime-nextflow-configuration/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "AWS IoT 凭证服务支持自定义域名",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iot-custom-domain-credentials/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Traefik 3.8.1 修复同入口路由的 TLS 配置串用",
+      "summary": "",
+      "url": "https://github.com/traefik/traefik/releases/tag/v3.8.1",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Neon 模板用数据库记录信号，避免重复代理任务",
+      "summary": "",
+      "url": "https://neon.com/blog/build-your-first-software-factory",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "ai",
+      "tags": [],
+      "position": 26
+    }
+  ]
+}
