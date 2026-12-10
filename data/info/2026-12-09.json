@@ -1,0 +1,415 @@
+{
+  "date": "2026-12-09",
+  "origin": "独立原文核验；截稿 2026-12-09T23:26:55Z；PostgreSQL Git、Planet PostgreSQL、项目发布、工程博客与官方变更记录；扩窗至 2026-11-26；恢复复核截至 2026-12-10T23:29:08Z，保留旧批选题，撤换已刊重复事件",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PG 修复继承非空约束失配导致的错误结果",
+      "summary": "PostgreSQL 已提交分区与继承表的非空约束修复：父表设为非空时，子表已有但尚未验证的约束可能被直接合并，规划器却据此相信子表没有空值，导致 IS NULL 或 NOT IN 返回错误结果。新代码拒绝把已验证父约束合入未验证子约束，并修正仅继承约束直接设为非空时漏做验证的问题。提交标注回补至 PG18，但不会自动修复既有目录不一致；原文提供排查 SQL，需检查受影响子表并单独验证约束。",
+      "url": "https://github.com/postgres/postgres/commit/68a3fb95c97331fd00828359fd1578a193cd74e6",
+      "author": "Haibo Yan、Álvaro Herrera",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "数据正确性",
+        "分区",
+        "约束"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "PG 修复客户端编码错误触发的 CPU 死循环",
+      "summary": "PostgreSQL 已修复参数状态回报中的死循环。某些 GUC 值无法转换为客户端编码时，回报函数会报错，而待回报标记只有成功发送后才会清除；后端因此在每次准备返回查询就绪状态时再次报错，持续占用 CPU，且循环缺少通常的中断检查。提交说明指出，普通用户也能通过编码转换失败触发此问题。修复改为转换失败时记录警告并跳过该次回报，标注回补至 PG15；这是已合入代码的修复，尚不能据此认定现有安装版本已经包含它。",
+      "url": "https://github.com/postgres/postgres/commit/a0a236a24176cceadd82947734546404608dc375",
+      "author": "Michael Paquier",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "稳定性",
+        "客户端编码"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "PG 修复备库升主时的快照缓存失效遗漏",
+      "summary": "PostgreSQL 已提交恢复结束阶段的快照缓存修复。备库升主时，事务快照的来源从恢复期间的事务集合切换为正常进程数组，但完成事务计数没有同步推进，后端可能继续复用 xmin 已过期的系统目录快照，造成两个快照的可见性边界不一致并触发断言。修复在退出恢复及初始化最新完成事务号时都递增计数，也防止复用 xmax 过期的缓存。提交注明回补至所有受支持版本；关注故障切换的团队可据此跟踪后续维护版本是否收录。",
+      "url": "https://github.com/postgres/postgres/commit/4e088f253bfb66b5ffd3b65742bb9e003fece614",
+      "author": "Fujii Masao",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "高可用",
+        "恢复",
+        "快照"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Databasus 3.79 检查物理备份的 WAL 保留上限",
+      "summary": "Databasus 3.79.0 在保存 PostgreSQL 物理备份配置前，新增源数据库复制槽 WAL 保留上限检查，避免备份链路长期落后时让复制槽无限保留日志。这一变化把源端容量保护纳入配置流程，使用者需要先满足相应限制，不能只确认备份存储可连接。新版还让界面中新建的物理备份配置默认启用加密，与逻辑备份的默认行为保持一致。此次更新的重点是配置前置检查与新建默认值，已有任务的实际加密状态仍应逐项核对。",
+      "url": "https://github.com/databasus/databasus/releases/tag/v3.79.0",
+      "author": "Databasus 团队",
+      "source": "Databasus",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "WAL",
+        "加密"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Supabase 为合作集成提供独立角色与短期令牌",
+      "summary": "Supabase 推出可信合作伙伴数据库接入机制，让数据管道、同步和观测工具使用独立 PostgreSQL 角色与短期 OAuth 令牌连接，省去共享主数据库密码；用户可按项目授权、识别日志中的集成连接并撤销访问。当前仅支持 PG17 及以上的主项目，尚不支持分支和专用 PgBouncer 连接池。权限只有整库只读或读写两档，都会绕过行级安全，因此项目范围收紧并不等于表级或租户级隔离，接入时必须核对实际数据权限。",
+      "url": "https://supabase.com/blog/secure-database-access-for-trusted-partners",
+      "author": "Wen Bo Xie、Gregor Vand、Saba Pochkhua",
+      "source": "Supabase",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "访问控制",
+        "OAuth",
+        "集成"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "ClickHouse 托管 PG 以 WAL 接收器替代第二热备",
+      "summary": "ClickHouse 托管 PostgreSQL 公测单热备同步高可用：保留一个完整备库，另用轻量 WalListener 持久化 WAL 并确认提交，减少第二套完整数据库的计算开销。主库故障且备库落后时，接收器先把日志上传归档，备库补放后再升主；若没有可用热备，仍需等待新节点恢复。厂商称方案已在 AWS 与 GCP 的全部公开服务区域开放，但对最高可用性负载仍建议使用两个热备。接收器实现的开源发布尚在计划中。",
+      "url": "https://clickhouse.com/blog/why-postgres-synchronous-replication-doesnt-have-to-cost-3x",
+      "author": "Andrey Chudnovskiy、Gülçin Yıldırım Jelínek",
+      "source": "ClickHouse",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "高可用",
+        "同步复制",
+        "WAL"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PG 修复行级安全与虚拟列组合的规划报错",
+      "summary": "使用分组集和虚拟生成列时，安全条件里的占位表达式也纳入预处理，避免创建计划时报告占位信息生成过晚；修复标注回补至 PG18。",
+      "url": "https://github.com/postgres/postgres/commit/6f988409231bbaf1c5bf4ae68243ec89a0642773",
+      "author": "Richard Guo",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "行级安全",
+        "规划器"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "PG 修复序列与类型同名时的恢复失败",
+      "summary": "序列无需行类型却仍被类型名冲突检查拦截，造成先建类型的导出脚本无法恢复；已提交修复并标注回补至 PG15。",
+      "url": "https://github.com/postgres/postgres/commit/c3e81be3b00f5719ab4ab64a6520db160c7deeb4",
+      "author": "Laurenz Albe、Michael Paquier",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "恢复",
+        "序列"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "PG 降低宽表挂接分区时的约束合并开销",
+      "summary": "开发分支改用索引定位检查约束，并一次收集非空约束，消除逐项重扫导致的二次方开销，也减轻大量分区的结构恢复成本。",
+      "url": "https://github.com/postgres/postgres/commit/7b26e7981ae4ee99c42bd1ac6dec42c53a039e5c",
+      "author": "Manu、Heikki Linnakangas",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "分区",
+        "性能"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "pg_textsearch 1.6.1 修正评分与并发清理",
+      "summary": "修复排序扫描、关联过滤和行级安全下的 BM25 评分复用，并防止独立评分访问并发 VACUUM 已回收的页；升级无需重建索引。",
+      "url": "https://github.com/timescale/pg_textsearch/releases/tag/v1.6.1",
+      "author": "Tiger Data 团队",
+      "source": "pg_textsearch",
+      "source_date": "2026-12-05",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "全文检索",
+        "正确性"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "PG18 实测区分虚拟列、计时与 WAL 压缩开销",
+      "summary": "MacBook Air 上的百万行测试显示，虚拟列过滤需逐行重算，查询计时也会干扰短查询；作者保留回滚残页污染的首轮与重测数据。",
+      "url": "https://explainmeasured.com/posts/skip-scan-virtual-columns-null-lookups-pg18/",
+      "author": "Hollis Varden",
+      "source": "Explain, Measured",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "基准测试",
+        "性能"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Valkey 9.2.2 修复脚本与 Sentinel 安全缺陷",
+      "summary": "安全更新处理调试器释放后使用、恢复路径堆溢出及 Sentinel 密码泄露和配置注入，并修正部分复制与持久化分歧。",
+      "url": "https://github.com/valkey-io/valkey/releases/tag/9.2.2",
+      "author": "Valkey 团队",
+      "source": "Valkey",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "安全",
+        "复制"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "ClickHouse 的 Grafana 插件新增指标浏览器",
+      "summary": "4.25 可按指标类型生成查询，正确处理计数器重置与累计或增量数据，并将 JSON、Map 内部字段展开供日志筛选。",
+      "url": "https://clickhouse.com/blog/clickhouse-grafana-plugin-4-25",
+      "author": "Alex Fedotyev",
+      "source": "ClickHouse",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "可观测性",
+        "Grafana"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Tractian 将仓库变更分发到租户独立 PG",
+      "summary": "案例用 ClickHouse 物化视图与专用表引擎，将非时序业务数据路由至客户各自的 PostgreSQL，表结构及分发配置统一声明管理。",
+      "url": "https://clickhouse.com/blog/tractian-trillion-sensor-readings-clickhouse-cloud",
+      "author": "ClickHouse",
+      "source": "ClickHouse",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "数据架构",
+        "多租户"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "PG 自动分析完成日志新增扫描页与采样行数",
+      "summary": "",
+      "url": "https://github.com/postgres/postgres/commit/f6c9e03c60866f5442a7ca6f67d3d02323c06a2f",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "统计信息"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "PG 升级与备份合并工具统一文件传输选项",
+      "summary": "",
+      "url": "https://github.com/postgres/postgres/commit/f6216390ef56ea403b146a1c5b90c50e087d4b69",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "命令行"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "SQLAlchemy 修复内部占位符替换引出的注入风险",
+      "summary": "",
+      "url": "https://github.com/sqlalchemy/sqlalchemy/releases/tag/rel_2_1_10",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "安全"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "Spanner 为 PostgreSQL 方言加入 SQL 标量函数",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/spanner/docs/user-defined-functions",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SQL"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "Redshift 将身份联邦数据权限统一到多个仓库",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/redshift-federated-permissions-multi-warehouse/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "权限"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "BigQuery 预览持续查询与动态维表关联",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/bigquery/docs/continuous-query-stream-to-table-joins",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "流处理"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "BigQuery 格式保留加密函数正式可用",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/bigquery/docs/fpe-concepts",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "加密"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Syncthing 2.2 修复可信设备跨文件夹读取数据",
+      "summary": "",
+      "url": "https://github.com/syncthing/syncthing/releases/tag/v2.2.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "GKE 可在节点扩容前预建空网络端点组",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/standalone-neg#pre-provisioning",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Google 工作站可用组织策略禁止新建公网集群",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/workstations/docs/configure-vpc-service-controls-private-clusters#create_a_private_cluster",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "访问控制"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Access 可单独公开健康检查路径",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-09-access-public-path-overrides/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "访问控制"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 审计工具以独立检查器复核模型发现",
+      "summary": "",
+      "url": "https://blog.cloudflare.com/new-security-audit-skill/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "安全审计"
+      ],
+      "position": 26
+    }
+  ]
+}
