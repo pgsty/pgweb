@@ -1,0 +1,422 @@
+{
+  "date": "2026-12-08",
+  "origin": "recovery 2026-12-08; original selection retained; primary-source and full-history review with cutoff 2026-12-10T23:29:08Z; Planet, PGNexus #340–353, PostgreSQL Git and publisher releases",
+  "items": [
+    {
+      "tier": 1,
+      "title": "BRIN 多区间索引修复并发汇总漏行",
+      "summary": "PostgreSQL 已合入 BRIN 多区间索引的并发正确性修复。汇总页范围时，新插入值会先写进占位索引项；旧实现合并两份摘要后，仍把过期的内存结构重新序列化，覆盖合并结果，导致索引扫描静默漏行。补丁清除这份旧结构，保留并发插入的值，并加入隔离测试。问题自 PG14 引入该类操作符类时存在，此次向维护分支回补至 PG15；已有相关索引可能需要重建，以纠正此前生成的错误摘要。",
+      "url": "https://github.com/postgres/postgres/commit/36b0c95ba965735cfbbf0fda06bce36c4be3dff4",
+      "author": "Tomas Vondra",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "BRIN",
+        "索引",
+        "正确性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "恢复时先推进最低恢复点，避免备库启动失败",
+      "summary": "PostgreSQL 合入两项同源的恢复一致性修复：恢复进程写关系映射或两阶段事务状态文件前，先推进最低恢复点。此前这些文件可能已经落盘，恢复边界却仍停在更早位置；备库再次崩溃后，可能过早开放连接，读到尚未恢复的系统关系，或因重复恢复预备事务文件而启动失败。新补丁确保相关 WAL 重放完成后才到达一致状态，两项均标注回补至 PG15，覆盖缓冲池之外两类文件的持久化顺序。",
+      "url": "https://github.com/postgres/postgres/commit/5466252798aa7339805ae33d0d250f364b4f78cf",
+      "author": "Michael Paquier",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "恢复",
+        "备库",
+        "两阶段提交"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "ColdFront 1.0 修正冷热写入与 JSONB 边界",
+      "summary": "pgEdge 发布面向生产使用的 ColdFront 1.0，支持 PostgreSQL 16–18，以同一 SQL 接口读写冷热分层与对象存储。相较 beta4，版本修复热层没有匹配行时冷层更新可能被跳过的问题，以及大文件压实可能丢行的缺陷；同时拒绝 DuckDB 无法保持 PostgreSQL 语义的部分 JSONB 排序、比较和写入操作。压实器也改进删除文件清理与提交冲突重试，已有测试部署应重点核对跨层更新和 JSONB 查询。",
+      "url": "https://github.com/pgEdge/coldfront/releases/tag/v1.0.0",
+      "author": "pgEdge",
+      "source": "pgEdge",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "湖仓",
+        "正确性"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "pg_ash 2.0 用纯 SQL 留存活动会话历史",
+      "summary": "PostgresAI 发布 pg_ash 2.0，用单个 SQL 文件为 PG14–19 记录活动会话和等待事件，无需安装 C 或 Rust 扩展，也无需重启。新版把原始采样与分钟、小时聚合分开保存，使用 TRUNCATE 轮转分区，统一查询接口会按时间范围选择可用精度，并可导出 JSONB 离线报告。这样能回看已经结束的锁等待尖峰，再关联到查询；等待事件为空仍可能包含未插桩路径，不能直接当作 CPU 利用率。",
+      "url": "https://postgres.ai/blog/20261207-pg-ash-2-0",
+      "author": "Nikolay Samokhvalov",
+      "source": "PostgresAI",
+      "source_date": "2026-12-07",
+      "image": "https://postgres.ai/assets/blog/20261207-pg-ash-2-og.png",
+      "domain": "pg",
+      "tags": [
+        "可观测性",
+        "等待事件",
+        "工具"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "TLS 重载后应核对握手与日志，不能只看 SHOW",
+      "summary": "Christophe Pettus 在 PG18.7 和 19.0 上测试 TLS 配置，发现证书或协议配置重载失败时，服务器会继续使用上一份完整配置，但 SHOW 与 pg_settings 可能已显示新参数。实验中，最低协议版本已显示为 TLS 1.3，受限于 TLS 1.2 的客户端仍能连接。错误配置留在文件里还会使后续启动失败。运维检查因此需要结合服务器日志、新连接的实际协商结果，以及客户端的证书验证设置。",
+      "url": "https://thebuild.com/blog/all-your-gucs-in-a-row-the-ssl-parameters/",
+      "author": "Christophe Pettus",
+      "source": "The Build",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "TLS",
+        "配置",
+        "运维"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "用连接占用时间计算连接池容量",
+      "summary": "Scott Mead 用 Little 定律拆解 PostgreSQL 连接规划：稳定负载下，平均并发等于吞吐率乘以该层的平均占用时间。应用请求、客户端连接池和事务池的持有区间不同，不能直接把整次请求延迟当作数据库占用时间。以每秒 3000 次请求、200 个池连接为例，平均借用时间需压到约 67 毫秒以内。缩短连接借用范围、及时结束事务和减少往返，可以减少所需连接；计算应使用平均值，再用负载测试验证。",
+      "url": "https://pgcraftsman.io/posts/postgres-connection-strategy/",
+      "author": "Scott Mead",
+      "source": "PgCraftsman",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "连接池",
+        "容量规划",
+        "性能"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "RETURNING 子查询修复 OLD/NEW 求值错误",
+      "summary": "子计划与父表达式现在同步旧、新行状态标志，避免未初始化行槽导致崩溃或错值，修复回补至 PG18。",
+      "url": "https://github.com/postgres/postgres/commit/1badb997dd37fde56b07138ac4f9479978a3c2d9",
+      "author": "Tender Wang、Dean Rasheed",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "SQL",
+        "正确性"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "开发版修复订阅删除与改属主的锁冲突",
+      "summary": "先锁定订阅再读取目录行，并统一冲突日志表的删除顺序，避免并发 DDL 死锁、过期状态和孤立日志表。",
+      "url": "https://github.com/postgres/postgres/commit/65018c398ddeef5c9224b9ad957029cfbbf19e40",
+      "author": "Zhijie Hou",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "并发"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "Snowflake Postgres 副本跟随主库认证变更",
+      "summary": "已有差异会保留至主库下一次修改，副本不能再单独设置认证属性，创建后的 fork 仍保持独立。",
+      "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-04-postgres-read-replica-authentication",
+      "author": "Snowflake",
+      "source": "Snowflake",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "托管服务",
+        "认证"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "SQL Server 2025 发布十二月安全更新",
+      "summary": "GDR 升至 17.0.1165.4，覆盖 Windows、Linux，并修复提权、信息泄露和远程代码执行问题。",
+      "url": "https://support.microsoft.com/en-gb/servicing/sql/sql-server-2025/general-distribution-release/kb5136058-december-2026",
+      "author": "Microsoft",
+      "source": "Microsoft Support",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SQL Server",
+        "安全"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "两千万行实测比较列存、PostgreSQL 与 Athena",
+      "summary": "作者实验显示 Athena 小查询大量耗时在规划阶段，各引擎使用的进程内存与查询内存指标不能直接混比。",
+      "url": "https://www.alekseialeinikov.com/en/blog/topics/data/duckdb-2-vs-clickhouse-vs-aws-athena-vs-postgresql-benchmark",
+      "author": "Aleksei Aleinikov",
+      "source": "Aleksei Aleinikov",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "分析查询",
+        "基准测试"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "HashiCorp 更新 CI 入侵调查与发行物核验",
+      "summary": "截至 8 日更新，已检查的签名活动、仓库与 Vault 二进制未见完整性问题，调查仍继续，官方仍建议暂缓自动升级。",
+      "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844",
+      "author": "HashiCorp",
+      "source": "HashiCorp",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "供应链",
+        "安全"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Supabase MCP 可按项目和连接人角色限权",
+      "summary": "OAuth 应用的两项设置进入公开 alpha，仅对下次连接生效，默认代理连接仍待接入，支持 elicitation 的客户端可确认高风险操作。",
+      "url": "https://supabase.com/blog/scoped-access-for-supabase-mcp",
+      "author": "Gregor Vand、Pedro Rodrigues",
+      "source": "Supabase",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "MCP",
+        "权限"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Neon 存储开发实验中代理审查占主要令牌开销",
+      "summary": "团队一个月合并 187 个 PR，48 小时八主机样本中审查占令牌费用约 69%，人工审查队列仍限制交付。",
+      "url": "https://neon.com/blog/we-let-a-software-factory-work-on-database-storage-for-a-month",
+      "author": "John Spray",
+      "source": "Neon",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "数据库开发",
+        "AI"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "订阅换槽与修改 failover 改为分步执行",
+      "summary": "",
+      "url": "https://github.com/postgres/postgres/commit/39cc1abcd37efedbfc66bc46cbe975da9f4285cc",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "psql 补显分区表的 FULL 与 NOTHING 副本标识",
+      "summary": "",
+      "url": "https://github.com/postgres/postgres/commit/fe7e2244e4832a3b4acf51764ef190708b6646ad",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "psql",
+        "逻辑复制"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "开发版 pg_stat_io 移除全零的 I/O worker 行",
+      "summary": "",
+      "url": "https://github.com/postgres/postgres/commit/822a146091c58076f1a268b3a2f3d895b1f9856c",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "可观测性"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "备份工具修复表空间映射长度检查的越界边界",
+      "summary": "",
+      "url": "https://github.com/postgres/postgres/commit/f4849f291551f80b68043425610a1eeab34e9644",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "增量备份缺少 WAL 摘要时增加补救提示",
+      "summary": "",
+      "url": "https://github.com/postgres/postgres/commit/dc60252d0bec295458b73d3a023d2a4bb4cd5348",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "增量备份"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "开发版缩短位图堆扫描的页表排序耗时",
+      "summary": "",
+      "url": "https://github.com/postgres/postgres/commit/76ac7f718d86dc0b6444668b53bf3e340517a9e8",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "查询执行"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Postbird 0.9.3 接入 PG19 在线重组",
+      "summary": "",
+      "url": "https://github.com/Paxa/postbird/releases/tag/v0.9.3",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "客户端",
+        "REPACK"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Snowflake 动态表复用窗口函数值加速历史维表刷新",
+      "summary": "",
+      "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-04-dynamic-tables-scd-type-2-lead-lag",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "数据仓库"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Snowflake 预览 S3 Iceberg 孤儿文件清理",
+      "summary": "",
+      "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-11-30-iceberg-orphan-file-deletion-preview",
+      "author": "",
+      "source": "",
+      "source_date": "2026-11-30",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Iceberg",
+        "存储"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "SQLite 3.55 增加 CTE 数量限制与完整性检查",
+      "summary": "",
+      "url": "https://www.sqlite.org/releaselog/3_55_0.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SQLite",
+        "正确性"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Snowflake 沙箱预览按方法和路径限制 HTTP 出站",
+      "summary": "",
+      "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-08-http-rules-preview",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全",
+        "沙箱"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare CLI 1.0 正式支持一次构建多处部署",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Cloudflare",
+        "部署"
+      ],
+      "position": 26
+    }
+  ]
+}
