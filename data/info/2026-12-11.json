@@ -1,0 +1,423 @@
+{
+  "date": "2026-12-11",
+  "origin": "PGSQL.CC 主动采集；PostgreSQL.org / Planet / Git；PGNexus #343–356；搜索与项目原文；回看 2026-11-28 至截稿 2026-12-12 07:25:32 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PostgreSQL 小版本从 2027 年起改为双月发布",
+      "summary": "PostgreSQL 全球开发组宣布，从 2027 年 2 月起，小版本更新将在每个偶数月的第二个星期四发布，全年安排六次。新节奏覆盖缺陷与安全修复，目的是缩短修复完成后到用户获得更新之间的等待。公告指出，近期问题报告显著增加，过去六个月修复的安全漏洞数量已超过此前十年总和。运维团队可据此提前安排测试与维护窗口；2027 年首批计划日期为 2 月 11 日、4 月 8 日和 6 月 10 日。",
+      "url": "https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/",
+      "author": "PostgreSQL 全球开发组",
+      "source": "PostgreSQL.org",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "发布计划",
+        "维护",
+        "安全"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "备库升主后的增量备份漏块修复已合入",
+      "summary": "PostgreSQL 已提交一项影响恢复数据正确性的修复：备库在指定恢复目标升主后，增量备份可能漏掉目标之前的数据修改。原因是 WAL 摘要曾能超前于回放位置，记录新主库实际上未执行的文件截断，使备份误判哪些数据块需要复制。新实现将恢复期间的摘要生成限制到已回放位置；遇到旧版本留下、跨越时间线切换点的摘要，则保守复制受影响的整个关系分支。提交注明回补至 PG 17，这类旧摘要也可能因此使备份体积增大。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=92affd60ad68b8ea645305260f3781a50a98c240",
+      "author": "Manu、Shihao Zhong、Raja Sai Pranav",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "增量备份",
+        "数据完整性",
+        "WAL"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "SP-GiST 修复点近似相等查询漏行",
+      "summary": "PostgreSQL 已合入 SP-GiST 四叉树点索引的正确性修复。点的近似相等允许坐标存在微小误差，并不满足传递性；旧扫描只进入查询点所在象限，因此可能遗漏位于相邻象限、实际符合条件的行。新扫描围绕查询点构造容差区域，将各方向扩大到两倍 EPSILON，并搜索所有相交象限以兼顾浮点舍入。插入规则保持不变，已有索引仍有效，无需重建。提交注明回补至 PG 15，修复针对查询结果完整性。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=687ecabef6aecfc4bd51f5f241ecda17c5ffd90e",
+      "author": "John Naylor",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "索引",
+        "正确性"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Fluid Storage 让原生 Postgres 直连共享块存储",
+      "summary": "Tiger Data 公开 Fluid Storage 的新架构：通过 Linux ublk 向未修改的 Postgres 提供标准块设备，数据库节点直接向两台跨机架的 NVMe 存储节点写入，等待双副本确认，数据路径不再经过存储代理。每个单元维护块映射与存储池，跨可用区高可用仍由 PostgreSQL 流复制承担。数据库分支共享既有块，写时复制才分配新块。这一设计保留原生扩展、备份与恢复机制，也将存储扩容和数据库计算资源分开管理。",
+      "url": "https://www.tigerdata.com/blog/fluid-storage-architecture-part1",
+      "author": "Samuel Gichohi",
+      "source": "Tiger Data",
+      "source_date": "2026-12-10",
+      "image": "https://assets.tigerdata.com/blog/2026/12/Fluid-Storage-architecture-part1.png",
+      "domain": "pg",
+      "tags": [
+        "存储",
+        "架构",
+        "分支"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "多租户迁移首批上线前，先证明可重复与可恢复",
+      "summary": "将多租户 SQL Server 平台迁往 PostgreSQL，首个租户上线前就应完成可重复的交付准备。Can Goktug Ozdem 将关键条件归为统一转换后的模式、一条命令完成迁移、所有系统共用的租户路由记录，以及提前确定每租户独立库还是独立模式。空平台阶段还要验证监控、备份和恢复，明确最后一批迁移的规则。首批租户用于确认耗时与验收；一旦 PostgreSQL 已接受新写入，回退就必须携带这些数据，单纯切回路由已不够。",
+      "url": "https://datrick.com/blog-before-the-first-tenant-moves",
+      "author": "Can Goktug Ozdem",
+      "source": "Datrick",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "迁移",
+        "多租户",
+        "恢复"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Aurora DSQL 时间点恢复覆盖最长 35 天",
+      "summary": "AWS 介绍 Aurora DSQL 的原生时间点恢复：启用后持续备份已提交变更，可在 1 至 35 天的窗口内选择恢复点，恢复时创建新集群，源集群不变。功能默认关闭，窗口从启用后开始累积；启用后误删的集群仍可在保留期限内恢复。多区域恢复要求两个节点选择相同时间点，并落在双方窗口的交集中。厂商称 1 TB 集群约五分钟可恢复；使用命令行指定亚秒时间时，需采用 AWS CLI 2.37.2 或更高版本，避免时间精度被截断。",
+      "url": "https://aws.amazon.com/blogs/database/protect-aurora-dsql-clusters-with-point-in-time-recovery/",
+      "author": "Ayushi Kansal、Eeshan Thakar、Brett McChesney",
+      "source": "AWS 数据库博客",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "备份",
+        "恢复",
+        "分布式数据库"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 开发分支新增 IMPLIES 运算符",
+      "summary": "布尔蕴含等价于 NOT a OR b，遵循三值逻辑，可简化条件约束；连续使用需加括号，尚属开发分支变更。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git&a=commit&h=a06f5636f627f58e7c41410b530a845017b3a59a",
+      "author": "Vik Fearing、Nathan Bossart",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "SQL",
+        "内核"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "Supabase Replay 正式支持客户端消息回放",
+      "summary": "私有频道可将客户端与 REST 消息持久化到 Postgres，并以 RLS 控制访问，单次回放上限由 25 条增至 100 条。",
+      "url": "https://supabase.com/blog/realtime-replay-generally-available",
+      "author": "Supabase",
+      "source": "Supabase",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "实时通信",
+        "RLS"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "AWS 的 Rust 数据库驱动包装层正式可用",
+      "summary": "兼容 tokio-postgres 与 SQLx 接口，增加集群拓扑感知、故障切换和 IAM 认证，并可接入 deadpool 连接池。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-rust-driver-wrapper-ga/",
+      "author": "AWS",
+      "source": "AWS",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "驱动",
+        "高可用"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "OCI PostgreSQL 只读副本支持自动伸缩",
+      "summary": "可按 CPU 使用率、数据库连接数阈值或时间计划调整副本数量，并用最小与最大副本数约束伸缩范围。",
+      "url": "https://docs.oracle.com/en-us/iaas/releasenotes/postgresql/autoscaling.htm",
+      "author": "Oracle",
+      "source": "Oracle Cloud",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "只读副本",
+        "弹性"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "AlloyDB 补齐 ScaNN 建索引与召回控制",
+      "summary": "新增建索引内存估算函数，空表延迟建索引正式可用，稳定召回进入预览；后者按预测召回率提前结束扫描。",
+      "url": "https://docs.cloud.google.com/alloydb/docs/ai/create-scann-index#estimate-scann-index-build-memory",
+      "author": "Google Cloud",
+      "source": "Google Cloud",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "向量检索",
+        "索引"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "DuckDB 说明第三方扩展仓库的签名信任链",
+      "summary": "按主机名注册仓库时固定公钥，安装与加载均验签；当前要求可访问的 HTTPS 端点，不支持认证请求头。",
+      "url": "https://duckdb.org/2026/12/08/create-extension-repository",
+      "author": "Carlo Piovesan、Roland Bouman、Geertjan Wielenga",
+      "source": "DuckDB",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "扩展",
+        "供应链"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Bigtable 内存层正式可用",
+      "summary": "仅面向 Enterprise Plus，以 RDMA 提供单行点读和节点内纵向伸缩；保留集群内读己之写语义，不用于扫描或 SQL 查询。",
+      "url": "https://docs.cloud.google.com/bigtable/docs/in-memory-overview",
+      "author": "Google Cloud",
+      "source": "Google Cloud",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "缓存",
+        "存储"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "clickhousectl 1.0 为代理引入限时权限申请",
+      "summary": "代理从只读 OAuth 身份起步，写操作申请限定范围和有效期的密钥，由用户在浏览器中批准、调整或拒绝。",
+      "url": "https://clickhouse.com/blog/clickhousectl-1-0-agent-permission-negotiation",
+      "author": "ClickHouse",
+      "source": "ClickHouse",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "权限",
+        "开发工具"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "why-upgrade 改用 TypeScript 并改进版本差异搜索",
+      "summary": "",
+      "url": "https://www.depesz.com/2026/12/11/new-why-upgrade-depesz-com/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "升级"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "Supabase 六套官方 SDK 发布测试版本",
+      "summary": "",
+      "url": "https://supabase.com/blog/official-supabase-sdks",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "SDK"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "Aurora 的 PostgreSQL 19.0 进入预览环境",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-aurora-postgresql-19-rds-database-preview/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "预览",
+        "多租户"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "苏格兰 PostgreSQL 聚会演示开源 Data Vault 工具",
+      "summary": "",
+      "url": "https://vyruss.org/blog/postgres-scot-dec-2026-data-vault-pg19-whats-next-for-jan.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "社区",
+        "数据仓库"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "replication-manager 开发版加入多引擎 CDC",
+      "summary": "",
+      "url": "https://www.signal18.io/blog/replication-manager-4-0-1-analytics",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "CDC",
+        "分析"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Aurora DSQL 的 CDC 流可用 CloudFormation 管理",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-cloudformation-cdc-streams/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "CDC",
+        "IaC"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "RDS 的 Oracle 与 SQL Server 附加卷可跨区备份",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-additional-storage-volumes-cross-region-automated-backup/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "备份"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "S3 Vectors 可记录向量写入与查询的访问日志",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-s3-vectors-server-access-logging/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "审计"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "AWS NLB 支持加密 QUIC 连接 ID 的路由信息",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/nlb-supports-quic-cid-encryption/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络",
+        "隐私"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 容器快照可通过 API 列举与删除",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-manage-snapshots/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "容器",
+        "快照"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Gateway 支持跨策略复用条件组",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-09-traffic-profiles/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络",
+        "策略"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 开源 Rust 推理引擎研究实现 Infire",
+      "summary": "",
+      "url": "https://blog.cloudflare.com/open-sourcing-infire/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "开源",
+        "推理基础设施"
+      ],
+      "position": 26
+    }
+  ]
+}
