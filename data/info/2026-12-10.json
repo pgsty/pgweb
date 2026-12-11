@@ -1,0 +1,418 @@
+{
+  "date": "2026-12-10",
+  "origin": "2026-12-10 editorial; cutoff 2026-12-10T23:29:08Z; official news + Planet + PGNexus #355 + vendor feeds + PostgreSQL Git + GitHub releases + HN; original dates retained",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PG 修复崩溃后转为备库时的恢复一致性缺陷",
+      "summary": "PostgreSQL 合入一项恢复一致性修复：崩溃的主库以备库身份重启时，先执行崩溃恢复再转入归档恢复。检查点或后台写进程若在前一阶段刷页，旧代码可能永久关闭最低恢复点推进，之后把数据页写到一致性边界之外，再次崩溃或从基础备份恢复便可能过早认定数据一致并造成损坏。补丁限制只有启动进程可以关闭该状态，其余进程重新读取控制文件中的边界。这是已合入并注明回补至 PG15 的修复，适合负责备库恢复和备份校验的运维人员关注。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=316196181dd20cec4450481124b027346cddc0d2",
+      "author": "Shihao Zhong、Michael Paquier",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "恢复",
+        "数据完整性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "pgAdmin 9.20 修补认证绕过与跨用户文件访问",
+      "summary": "pgAdmin 4 9.20 集中修复服务器模式的认证与权限漏洞，涉及第二因素校验遗漏、用户目录串用、共享服务器凭证泄露，以及被禁用查询工具的用户仍能执行 SQL。新版本为多因素认证加入失败次数与锁定时长限制，并拒绝使用存在恢复命令风险的旧版 psql。功能更新还包括数据库 OAuth 与 Entra ID 认证，以及多项 PG18 约束操作。管理员升级后应核对共享连接、外部认证账号和恢复工具路径。",
+      "url": "https://www.pgadmin.org/docs/pgadmin4/latest/release_notes_9_20.html",
+      "author": "pgAdmin Development Team",
+      "source": "pgAdmin",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "管理工具"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "CloudNativePG 1.31 收紧权限并修复口令日志泄露",
+      "summary": "CloudNativePG 1.31.0 与 1.30.3 修复单体导入时将源角色口令校验值写入日志的问题；曾执行相关导入且保留日志的用户需轮换受影响口令并清理日志。1.31 同时正式支持 PG19，借助主节点租约改进故障切换，识别并隔离时间线分叉的副本，新建数据库默认撤销 PUBLIC 的连接权限。升级会触发一次集群滚动更新，现有数据库权限不会自动改写，使用自定义认证的连接池需核对连接授权。",
+      "url": "https://cloudnative-pg.io/docs/1.31/release_notes/v1.31/",
+      "author": "CloudNativePG Community",
+      "source": "CloudNativePG",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "高可用",
+        "Kubernetes"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Anonymizer 3.4 修复六项漏洞并扩充差分隐私",
+      "summary": "Dalibo 发布的 PostgreSQL Anonymizer 3.4 修复六项漏洞，涵盖建表查询绕过动态脱敏、规则校验不足，以及安全定义者函数中的类型遮蔽提权。新版本增加拉普拉斯、高斯与独热编码的局部差分隐私机制，并提供校正估计器，处理加噪数据直接聚合产生的偏差；同时修复启用 JIT 时的动态脱敏性能退化。升级还需核对种子参数类型与复制脱敏策略，3.4 是兼容 PG14 和 EL8 的最后一版。",
+      "url": "https://gitlab.com/dalibo/postgresql_anonymizer/-/releases/3.4.0",
+      "author": "Dalibo",
+      "source": "PostgreSQL Anonymizer",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "脱敏",
+        "差分隐私"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "PostgresAI 区分容量上限与性能骤降的预警方式",
+      "summary": "PostgresAI 推出 Cliffs & Walls，面向 PG14–19 提供 25 项版本相关检查，将磁盘、连接数等硬上限与锁快速路径、子事务缓存等性能骤降条件分开处理。容量预测使用历史趋势和不确定区间，结构性风险则直接指出触发条件，不强行给出故障日期。厂商还提供清理空间与升级版本的模拟，用于评估可争取的余量。预测需要不同长度的观测历史，页面示例中的时间与收益不能直接套用到实际生产库。",
+      "url": "https://postgres.ai/blog/20261209-cliffs-and-walls",
+      "author": "Nikolay Samokhvalov、Denis Morozov、Tanya Samokhvalova",
+      "source": "PostgresAI",
+      "source_date": "2026-12-09",
+      "image": "https://postgres.ai/assets/blog/20261209-cliffs-and-walls-og.png",
+      "domain": "pg",
+      "tags": [
+        "监控",
+        "容量规划",
+        "性能"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "迁移 hierarchyid 到 PG 需补全树结构约束",
+      "summary": "AWS 的迁移案例说明，将 SQL Server 的 hierarchyid 换成 PostgreSQL 父子邻接表，不能只改写查询语法。示例先在源库导出父节点关系，再补齐外键、自引用检查与环路验证，用递归查询保留原过程的行集、顺序和根节点排除规则，最后对照源库检查完整性与性能。作者以四层员工管理树演示，并提醒深层级或子树查询应另做基准，比较邻接表与 ltree 路径方案后再决定数据模型。",
+      "url": "https://aws.amazon.com/blogs/database/converting-sql-server-hierarchyid-to-aurora-postgresql-a-migration-guide-with-integrity-verification/",
+      "author": "Mayur Aggarwal",
+      "source": "AWS Database Blog",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "迁移",
+        "数据建模",
+        "递归查询"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PG 将可见性映射损坏修复写入 WAL",
+      "summary": "堆页剪枝清除错误可见性位时新增整页镜像记录，避免主库修好后备库仍留旧位，并补齐撕裂页保护。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=126142616fdbb2f2a8deffbdd22b5c88d76f0f1d",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "WAL"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "开发版修正冲突日志表升级时的权限继承",
+      "summary": "二进制升级时不再意外应用新集群的默认授权，同时清理属主与 ACL 依赖，避免删角色失败及锁顺序反转。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=bcc3fe494cf75c2793d772fbb47c1d986e15164d",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "权限"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "Pgpool-II 维护版修复协议越界与切换崩溃",
+      "summary": "4.7.4 补验扩展协议消息长度，修复套接字地址堆溢出、预备语句释放后使用及 watchdog 同步主节点时的竞态。",
+      "url": "https://www.pgpool.net/docs/latest/en/html/release-4-7-4.html",
+      "author": "",
+      "source": "Pgpool-II",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "连接池",
+        "维护版"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "pgvector 1.0 默认启用 HNSW 迭代扫描",
+      "summary": "新增索引异步 I/O 和清理进度，调整 IVFFlat 默认探测数，修复并行建索引的 HOT 链处理，并停止支持 PG13、PG14。",
+      "url": "https://github.com/pgvector/pgvector/releases/tag/v1.0.0",
+      "author": "",
+      "source": "pgvector",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "向量",
+        "发布"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "db-branch 0.6 在 PG 在线快照前执行检查点",
+      "summary": "新增数据库引擎默认配置与逐个基础库覆盖机制；在线快照前执行 CHECKPOINT，为后续分支准备一致的磁盘状态。",
+      "url": "https://github.com/db-branch/db-branch/releases/tag/v0.6.0",
+      "author": "",
+      "source": "db-branch",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "分支",
+        "快照"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Supabase 用统一请求标识串联跨服务日志",
+      "summary": "控制台、CLI 与 MCP 可按请求、用户、会话或追踪标识查询同一条调用链；追踪标识需应用启用客户端 tracing。",
+      "url": "https://supabase.com/blog/connected-logs-find-the-root-cause-faster",
+      "author": "",
+      "source": "Supabase",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "可观测性"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "RDS 混合架构的分布式事务需打通双向回连",
+      "summary": "SQL Server 与应用加入同一自管 AD 域后，可用 Kerberos 双向认证；示例以固定回连端口和回滚测试验证 MSDTC。",
+      "url": "https://aws.amazon.com/blogs/database/configure-msdtc-for-amazon-rds-for-sql-server-in-hybrid-architectures-using-self-managed-active-directory/",
+      "author": "",
+      "source": "AWS Database Blog",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "事务",
+        "运维"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Kubernetes 维护版修复代码执行与令牌泄露",
+      "summary": "1.37.4、1.36.8、1.35.12 修复 API 服务 JSONPath 竞态及垃圾回收器令牌泄露；使用相关库的组件也需更新 client-go。",
+      "url": "https://github.com/kubernetes/kubernetes/releases/tag/v1.37.4",
+      "author": "",
+      "source": "Kubernetes",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全",
+        "维护版"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "PostgREST 16.8 修复空字符串过滤漏行",
+      "summary": "",
+      "url": "https://github.com/PostgREST/postgrest/releases/tag/v16.8",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "API"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "Neon 说明混合后量子 TLS 的客户端要求",
+      "summary": "",
+      "url": "https://neon.com/blog/post-quantum-tls-for-postgres",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "TLS",
+        "安全"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "PGConf.de 2027 征稿截止 1 月 11 日",
+      "summary": "",
+      "url": "https://2027.pgconf.de/call-for-papers/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "会议"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "jOOQ 为 DuckDB 动态查询提供类型检查",
+      "summary": "",
+      "url": "https://duckdb.org/2026/12/09/jooq-duckdb-dynamic-analytical-queries",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "DuckDB",
+        "Java"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 用 SQLite 承载四千万 Git 仓库",
+      "summary": "",
+      "url": "https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "存储",
+        "Git"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "ClickStack 仪表盘临时筛选向全部部署开放",
+      "summary": "",
+      "url": "https://clickhouse.com/blog/whats-new-in-clickstack-november-2026",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "可观测性"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 公测云 API 请求前置策略检查",
+      "summary": "",
+      "url": "https://blog.cloudflare.com/introducing-cloud-workload-security/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "安全"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Nanopulse 新增无根 Podman 容器指标采集",
+      "summary": "",
+      "url": "https://github.com/sumant1122/nanopulse/commit/ab14ef037fcb583755c6e9ddfdc3d0bd6f017949",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "容器",
+        "监控"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "GVX 0.36 恢复 systrap 默认后端并减少 NFS 往返",
+      "summary": "",
+      "url": "https://github.com/gfire-sigs/gvx/releases/tag/v0.36.10002026113000",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "容器"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Linux 内存指南比较 zram 与 zswap 的延迟代价",
+      "summary": "",
+      "url": "https://blog.bosscher.ch/posts/linux_memory_hierarchy/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "内存"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Zaraz 可按访客同意状态加载性能监测脚本",
+      "summary": "",
+      "url": "https://blog.cloudflare.com/consent-aware-rum-zaraz/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "监控"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Haas 分析 AI 修复补丁的人工验证瓶颈",
+      "summary": "",
+      "url": "https://rhaas.dev/blog/2026/12/llm-bug-finders-vs-human-bug-fixers/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "开发流程"
+      ],
+      "position": 26
+    }
+  ]
+}
