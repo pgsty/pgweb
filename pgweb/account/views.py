@@ -6,7 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from pgweb.util.decorators import login_required, script_sources, frame_sources, content_sources, queryparams
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.contrib.auth.tokens import default_token_generator
@@ -17,6 +17,7 @@ from django.db.models import Q, Prefetch
 from django.db.backends.postgresql.psycopg_any import DateTimeTZRange
 
 import base64
+import binascii
 import urllib.parse
 from Cryptodome.Cipher import AES
 from Cryptodome.Cipher import ChaCha20_Poly1305
@@ -838,24 +839,60 @@ def _encrypt_site_response(site, s, version):
         ))
 
 
-@queryparams('s', 'e', 'n', 'u')
+def _verify_pgauth_signature(request, site):
+    try:
+        received = base64.b64decode(request.headers.get("X-Pgauth-Sig", ""), validate=True)
+    except (binascii.Error, ValueError):
+        return HttpResponse("签名格式有误。", status=400)
+
+    expected = hmac.digest(
+        base64.b64decode(site.cryptkey),
+        request.body,
+        "sha512",
+    )
+
+    if not hmac.compare_digest(expected, received):
+        return HttpResponse("签名验证失败。", status=401)
+
+    try:
+        data = json.loads(request.body)
+    except (ValueError, RecursionError):
+        return HttpResponse("请求正文不是有效的 JSON。", status=400)
+
+    if not isinstance(data, dict):
+        return HttpResponse("请求正文应为 JSON 对象。", status=400)
+    if type(data.get('ts')) is not int:
+        return HttpResponse("请提供整数格式的时间戳。", status=403)
+    if abs(data['ts'] - int(time.time())) > 300:
+        return HttpResponse("请求时间与服务器时间相差超过 5 分钟。", status=403)
+
+    for key in ('s', 'e', 'n', 'u'):
+        if key in data and (not isinstance(data[key], str) or '\x00' in data[key]):
+            return HttpResponse("查询参数格式有误。", status=400)
+    return data
+
+
+@csrf_exempt
+@require_POST
 def communityauth_search(request, siteid):
-    # Perform a search for users. The response will be encrypted with the site
-    # key to prevent abuse, therefor we need the site.
+    # The registered site key also encrypts the search results.
     site = get_object_or_404(CommunityAuthSite, pk=siteid)
+    data = _verify_pgauth_signature(request, site)
+    if isinstance(data, HttpResponse):
+        return data
 
     q = Q(is_active=True)
-    if 's' in request.GET and request.GET['s']:
+    if data.get('s'):
         # General search term, match both name and email
-        q = q & (Q(email__icontains=request.GET['s']) | Q(first_name__icontains=request.GET['s']) | Q(last_name__icontains=request.GET['s']))
-    elif 'e' in request.GET and request.GET['e']:
-        q = q & Q(email__icontains=request.GET['e'])
-    elif 'n' in request.GET and request.GET['n']:
-        q = q & (Q(first_name__icontains=request.GET['n']) | Q(last_name__icontains=request.GET['n']))
-    elif 'u' in request.GET and request.GET['u']:
-        q = q & Q(username=request.GET['u'])
+        q &= (Q(email__icontains=data['s']) | Q(first_name__icontains=data['s']) | Q(last_name__icontains=data['s']))
+    elif data.get('e'):
+        q &= Q(email__icontains=data['e'])
+    elif data.get('n'):
+        q &= (Q(first_name__icontains=data['n']) | Q(last_name__icontains=data['n']))
+    elif data.get('u'):
+        q &= Q(username=data['u'])
     else:
-        raise Http404('No search term specified')
+        raise Http404('未指定查询条件。')
 
     users = User.objects.prefetch_related(Prefetch('secondaryemail_set', queryset=SecondaryEmail.objects.filter(confirmed=True))).filter(q)[:100]
 
@@ -887,34 +924,17 @@ def communityauth_getkeys(request, siteid, since=None):
 
 
 @csrf_exempt
+@require_POST
 def communityauth_subscribe(request, siteid):
-    if 'X-pgauth-sig' not in request.headers:
-        return HttpResponse("Missing signature header!", status=400)
-
-    try:
-        sig = base64.b64decode(request.headers['X-pgauth-sig'])
-    except Exception:
-        return HttpResponse("Invalid signature header!", status=400)
-
     site = get_object_or_404(CommunityAuthSite, pk=siteid)
+    data = _verify_pgauth_signature(request, site)
+    if isinstance(data, HttpResponse):
+        return data
 
-    h = hmac.digest(
-        base64.b64decode(site.cryptkey),
-        msg=request.body,
-        digest='sha512',
-    )
-    if not hmac.compare_digest(h, sig):
-        return HttpResponse("Invalid signature!", status=401)
+    if not data.get('u'):
+        return HttpResponse("请提供要订阅的用户名。", status=400)
 
-    try:
-        j = json.loads(request.body)
-    except Exception:
-        return HttpResponse("Invalid JSON!", status=400)
-
-    if 'u' not in j:
-        return HttpResponse("Missing parameter", status=400)
-
-    u = get_object_or_404(User, username=j['u'])
+    u = get_object_or_404(User, username=data['u'])
 
     with connection.cursor() as curs:
         # We handle the subscription by recording a fake login on this site

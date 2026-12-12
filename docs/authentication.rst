@@ -137,12 +137,15 @@ on first login).
 In order to not leak sensitive information about users, all search results
 are returned encrypted with the same key as the authentication scheme.
 
-The flow for search is:
+Search and subscription requests use the same signed HTTP ``POST`` format.
+Send a JSON object containing ``ts`` (the current Unix time in whole seconds)
+and the operation's parameters. The timestamp must be within five minutes
+of the server's clock. Set ``X-Pgauth-Sig`` to the Base64-encoded HMAC-SHA512
+of the exact request body, using the site's Base64-decoded key. See
+``tools/communityauth/sample/django/auth.py`` for the Django client.
 
-#. Make an API call to
-   https://www.postgresql.org/account/auth/<id>/search/?<params>
-   where the id is the same id as during login, and params can be one of
-   the following:
+#. To search, send the request to ``/account/auth/<id>/search/`` using
+   the same site ID as for login. Include one search field in the JSON body.
 
    s
     Case insensitive substring search of name and email
@@ -153,7 +156,7 @@ The flow for search is:
    u
     Exact search of username
 
-#. The returned data will be an array of JSON objects, with the following keys:
+#. After decryption, the response is an array of JSON objects with these keys.
 
    u
     Username
@@ -164,4 +167,9 @@ The flow for search is:
    l
     Last name
    se
-    Array of secondary email addresses
+    Array of confirmed secondary email addresses
+
+Subscribing to user changes
+---------------------------
+Send a signed ``POST`` to ``/account/auth/<id>/subscribe/`` with the username
+in ``u`` and the timestamp in ``ts``. A successful request returns HTTP 201.
