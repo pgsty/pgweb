@@ -54,10 +54,12 @@ class DocPageSeoTests(SimpleTestCase):
         query = objects.select_related.return_value
         query.get.return_value = page
         query.extra.return_value.order_by.return_value.only.return_value = [page]
+        objects.filter.return_value.values_list.return_value.first.return_value = 'PostgreSQL 18.6 手册'
 
         docpage(RequestFactory().get('/docs/18/ecpg-sql-prepare.html'), '18', 'ecpg-sql-prepare')
 
         context = render.call_args.args[2]
+        self.assertIsNone(context['manual_build'])
         self.assertEqual(context['seo']['title'], 'PostgreSQL 18 文档 · ECPG PREPARE')
         self.assertEqual(context['og']['title'], context['seo']['title'])
         self.assertEqual(context['og']['modified_time'], loaded_at)
