@@ -64,6 +64,8 @@ urlpatterns = [
     re_path(r'^about/privacypolicy/$', RedirectView.as_view(url='/about/policies/privacy/', permanent=True)),
 
     re_path(r'^ftp/(.*/)?$', pgweb.downloads.views.ftpbrowser),
+    # Older press kits link to both forms of the retired Solaris page.
+    re_path(r'^download/solaris/?$', RedirectView.as_view(url='/download/', permanent=True, query_string=True)),
     re_path(r'^download/mirrors-ftp/+(.*)$', pgweb.downloads.views.mirrorselect),
     re_path(r'^download/product-categories/$', pgweb.downloads.views.categorylist),
     re_path(r'^download/products/(\d+)(-.*)?/$', pgweb.downloads.views.productlist),

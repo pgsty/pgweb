@@ -11,8 +11,8 @@ const platforms = {
   'EL-9': [{ arch: 'x86_64', versions: ['18'] }, { arch: 'aarch64', versions: ['18'] }],
   'EL-9.8': [{ arch: 'x86_64', versions: ['18'] }],
   'EL-10': [{ arch: 'x86_64', versions: ['18'] }],
-  'F-43': [{ arch: 'x86_64', versions: ['18'] }],
-  'F-44': [{ arch: 'x86_64', versions: ['18'] }],
+  'F-44': [{ arch: 'x86_64', versions: ['19', '18'] }],
+  'F-45': [{ arch: 'x86_64', versions: ['19', '18'] }],
   'AL-2023': [{ arch: 'x86_64', versions: ['17', '18'] }, { arch: 'aarch64', versions: ['18'] }],
   'UNKNOWN-1': [{ arch: 'x86_64', versions: ['18'] }],
 };
@@ -42,7 +42,7 @@ function chooser(data = platforms) {
   }
   let ready;
   vm.runInNewContext(template.replace('{{json|safe}}', JSON.stringify({ platforms: data }))
-    .replace('{{supported_versions}}', '14,15,16,17,18'), {
+    .replace('{{supported_versions}}', '15,16,17,18,19'), {
     document: {
       getElementById: id => boxes[id],
       createElement: () => ({}),
@@ -91,7 +91,7 @@ test('EL8 keeps supported-architecture filtering, numeric ordering and module di
   assert.deepEqual(ui.values('platform'), ['-1', 'EL-10', 'EL-9', 'EL-8', 'EL-7']);
   ui.select('platform', 'EL-8');
   assert.deepEqual(ui.values('arch'), ['x86_64']);
-  assert.deepEqual(ui.values('version'), ['-1', '18', '17', '14']);
+  assert.deepEqual(ui.values('version'), ['-1', '18', '17']);
   ui.select('version', '18');
   assert(ui.boxes['script-box'].textContent.includes('sudo dnf -qy module disable postgresql'));
   assert(ui.boxes['script-box'].textContent.includes('/EL-8-x86_64/pgdg-redhat-repo-latest.noarch.rpm'));
@@ -116,7 +116,7 @@ test('retained RHEL7 PostgreSQL packages remain available without implying Rocky
   ui.select('distribution', 'EL');
   assert.equal(ui.boxes.platform.options.find(option => option.value === 'EL-7').text, '7（RHEL）');
   ui.select('platform', 'EL-7');
-  assert.deepEqual(ui.values('version'), ['-1', '15', '14']);
+  assert.deepEqual(ui.values('version'), ['-1', '15']);
   ui.select('version', '15');
   assert(ui.boxes['script-box'].textContent.includes('sudo yum install -y postgresql15-server'));
   assert(!ui.boxes['script-box'].textContent.includes('module disable'));
@@ -129,13 +129,18 @@ test('changing distribution clears old commands and resets dependent selections'
   ui.select('version', '18');
   assert(!ui.boxes['copy-btn'].classList.contains('d-none'));
   ui.select('distribution', 'F');
-  assert.deepEqual(ui.values('platform'), ['-1', 'F-44', 'F-43']);
+  assert.deepEqual(ui.values('platform'), ['-1', 'F-45', 'F-44']);
   assert.equal(ui.boxes.version.disabled, true);
   assert(!ui.boxes['script-box'].textContent.includes('sudo'));
   assert(ui.boxes['copy-btn'].classList.contains('d-none'));
-  ui.select('platform', 'F-44');
-  ui.select('version', '18');
-  assert(ui.boxes['script-box'].textContent.includes('/F-44-x86_64/pgdg-fedora-repo-latest.noarch.rpm'));
+  for (const platform of ['F-45', 'F-44']) {
+    ui.select('platform', platform);
+    assert.deepEqual(ui.values('version'), ['-1', '19', '18']);
+    ui.select('version', '19');
+    const script = ui.boxes['script-box'].textContent;
+    assert(script.includes(`/${platform}-x86_64/pgdg-fedora-repo-latest.noarch.rpm`));
+    assert(script.includes('sudo dnf install -y postgresql19-server'));
+  }
 });
 
 test('repository data is rendered as plain text, and existing copy actions stay wired', () => {

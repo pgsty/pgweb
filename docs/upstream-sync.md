@@ -1,5 +1,43 @@
 # 上游变更同步记录
 
+## 2026-12-12 小版本发布计划、平台下载与社区认证
+
+本轮核对 [postgres/pgweb 的 `d462d6c7..5bdfcdac`](https://github.com/postgres/pgweb/compare/d462d6c7...5bdfcdac)，
+共 6 个提交，移植其中 5 个。本地 `main` 先快进到 `origin/main` 的 `369f548e`，补齐 22 次博览更新。
+
+| 上游提交 | 本地处理 |
+| --- | --- |
+| `6c199651` | PG19 阿拉伯语新闻资料包调整了从右向左的排版。本站已直连上游阿拉伯语页面，保留现有中文和英文资料包。 |
+| `aea0bc1f` | 安全团队新增 Daniel Gustafsson，22 人的姓名和顺序均与上游一致。 |
+| `392a4684` | 本地提交 `85f7784c` 更新社区认证的用户查询、变更订阅及 Django 示例，同步修订[接口文档](authentication.rst)。 |
+| `c77f87f7` | 移除 Solaris 下载按钮、页面、图标和页面元数据。31 份历史新闻资料包模板仍引用该页，旧地址无论是否带末尾斜杠，均保留查询参数并以 301 跳转到 `/download/`。 |
+| `ba36aed4` | 更新路线图、版本策略和媒体常见问题，统一使用“小版本更新”，路线图链接本站中文公告。 |
+| `5bdfcdac` | Red Hat 系列下载页列出 Fedora 45、44 自带的 PostgreSQL 18，移除已结束维护的 Fedora 43，并同步安装后配置说明。 |
+
+从 2027 年 2 月起，PostgreSQL 计划每两个月至少发布一次小版本更新。除非另有说明，例行更新安排在偶数月的第二个星期四。
+2027 年的六个日期为 2 月 11 日、4 月 8 日、6 月 10 日、8 月 12 日、10 月 14 日和 12 月 9 日。
+已核对上游模板和[中文公告](https://pgsql.cc/about/news/postgresql-3477/)，并按日历逐日复算。
+本地与生产的 `postedto.upstream_sync` 均将[上游公告 3482](https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/) 映射到本站 3477。
+沿用现有译文，各主版本的维护截止日期不变。
+
+社区认证的查询和订阅接口只接受带签名和时间戳的 POST 请求。旧客户端需同步更新。
+本地和生产的 `account_communityauthsite` 均为 0 行。回归测试在独立测试库运行，覆盖 Django 示例客户端的中文姓名查询、订阅、签名校验与时间戳检查。
+
+发行版自带版本依据 [Fedora 软件包目录](https://packages.fedoraproject.org/pkgs/postgresql18/postgresql-server/) 核验。
+PGDG 安装命令选择器另读 `data/yum.json`。从[上游下载脚本](https://www.postgresql.org/download/js/yum.js)的 `repodata.platforms` 提取全部 `F-*` 条目，
+仅替换本地 Fedora 数据，其他平台保持原样。两版 Fedora 的 x86_64 仓库配置包、PG15–19 的服务端和客户端包链接均返回 200。
+实际渲染的 `yum.js` 已验证这 10 种组合生成的命令，未执行安装。
+
+本地核验 8 个页面、两种旧下载地址和站点地图。按 URL 定向刷新本地站内搜索，先备份并回读校验，再演练回滚和正式写入。
+更新 36 条（含安全信息首页及 30 个版本页），新增公告 1 条，撤下 Solaris 旧条目 1 条。逐页核验正文和检索向量，`sites.id=1` 仍指向 `https://pgsql.cc`。
+在本地站内搜索页按路径验证，路线图、公告、Fedora 45 和新增的安全团队成员均可检索，旧 Solaris 地址无结果。
+
+首轮全量测试中，ECPG 标题用例仍按旧逻辑模拟手册查询，缺少 `161a80a0` 起需要的手册首页标题。
+独立提交 `9de1338e` 只补齐测试数据并核验正式版状态，保留原有标题断言和运行逻辑。
+复跑 `manage.py test pgweb --noinput --parallel 4` 的 1,126 项测试全部通过。`node --test tools/ftp/test_yum.mjs` 的 8 项测试全部通过。
+
+本轮只在本地集成，生产仅作只读核对。`data/yum.json` 按约定不进 Git。后续上线时需另行更新生产 Fedora 数据，重启 `pgsql.cc`，并刷新生产站内搜索。
+
 ## 2026-11-19：PostgreSQL 19 正式发布
 
 本轮审查 `postgres/pgweb` 的 `e01a141e..d462d6c7`，共 7 个提交。

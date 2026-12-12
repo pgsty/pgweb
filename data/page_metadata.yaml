@@ -4309,10 +4309,6 @@ pages:
     title: PostgreSQL Beta、RC 与开发快照下载
     description: 下载 PostgreSQL Beta、候选发布版和开发快照，用于测试新版本，不适合生产环境。
     lang: zh
-  /download/solaris/:
-    title: PostgreSQL Solaris｜源码构建与测试状态
-    description: 了解在 Solaris 上从源代码构建 PostgreSQL 的方式及社区构建测试状态。
-    lang: zh
   /download/windows/:
     title: PostgreSQL Windows 安装程序
     description: 获取由 EDB 提供的 PostgreSQL Windows 安装程序及安装说明。

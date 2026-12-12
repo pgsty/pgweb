@@ -115,10 +115,18 @@ class PublicMetadataTests(SimpleTestCase):
         self.assertIn('about/pgsql/', paths)
         self.assertNotIn('about/pgcenter/', paths)
         self.assertIn('download/', paths)
+        self.assertNotIn('download/solaris/', paths)
         self.assertNotIn('include/topbar/', paths)
         self.assertNotIn('account/markdown_submission/', paths)
         self.assertNotIn('about/press/presskit18/base/', paths)
         self.assertNotIn('community/lists/', paths)
+
+    def test_retired_solaris_links_go_directly_to_downloads(self):
+        self.assertEqual(page_metadata('/download/solaris/'), {})
+        for path in ('/download/solaris', '/download/solaris/'):
+            with self.subTest(path=path):
+                response = self.client.get(path, {'source': 'press'})
+                self.assertRedirects(response, '/download/?source=press', status_code=301, fetch_redirect_response=False)
 
     def test_submission_help_remains_available_without_being_indexed(self):
         with patch('pgweb.core.views.loader.get_template') as template:

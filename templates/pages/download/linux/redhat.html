@@ -74,22 +74,19 @@ RHEL、Rocky Linux 和 AlmaLinux 9、10 的仓库配置包会自动匹配系统�
 
 <h2>使用发行版自带的软件包</h2>
 <p>
-这些发行版默认都包含 PostgreSQL。要从这些仓库安装
-PostgreSQL，请在 RHEL 和 Fedora 上使用 <var>dnf</var> 命令：
+如果使用发行版自带的软件包，可以直接用 <code>dnf</code> 安装 PostgreSQL，无需添加 PGDG 仓库。
 </p>
-<p>
-<code>
+<pre class="code" data-lang="bash">
 dnf install postgresql-server
-</code>
-</p>
+</pre>
 <p>
-您获得的 PostgreSQL 版本取决于发行版的版本：
+下表列出各发行版自带的 PostgreSQL 版本。
 </p>
 <table class="table table-striped">
   <thead>
     <tr>
       <th>发行版</th>
-      <th>版本</th>
+      <th>PostgreSQL 版本</th>
     </tr>
   </thead>
   <tbody>
@@ -106,18 +103,17 @@ dnf install postgresql-server
      <td>15、13、12、10 和 9.6（通过模块提供）</td>
     </tr>
     <tr>
-     <th scope="row">Fedora 44</th>
+     <th scope="row">Fedora 45</th>
      <td>18</td>
     </tr>
     <tr>
-     <th scope="row">Fedora 43</th>
+     <th scope="row">Fedora 44</th>
      <td>18</td>
     </tr>
   </tbody>
 </table>
 <p>
-其他 Red Hat 系列发行版可能默认提供不同版本的
-PostgreSQL，请向您的发行版供应商确认。
+其他 Red Hat 系列发行版自带的 PostgreSQL 版本可能有所不同，请以各发行版的说明为准。
 </p>
 
 <p>
@@ -146,7 +142,7 @@ PostgreSQL，请向您的发行版供应商确认。
 
 <h3>安装后配置</h3>
 <p>
-通过发行版仓库安装 PostgreSQL 后，通常还需要初始化数据库并启用服务。对于 RHEL、Rocky Linux、AlmaLinux 8–10，以及 Fedora 43、44，可执行：
+首次从发行版仓库安装 PostgreSQL 后，通常还需要初始化数据库、设置开机自启并启动服务。下列命令适用于 RHEL、Rocky Linux 和 AlmaLinux 8–10，以及 Fedora 44 和 45。
 </p>
 <pre class="code" data-lang="bash">
   postgresql-setup --initdb
