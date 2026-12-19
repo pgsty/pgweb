@@ -1,0 +1,383 @@
+{
+  "date": "2026-12-17",
+  "origin": "PGSQL.CC 主动采集；截稿 2026-12-18 07:30:37 Asia/Shanghai；PGNexus #349–362；窗口 2026-12-04 至截稿",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PG 修复 vacuumlo 在行安全下误删大对象",
+      "summary": "PostgreSQL 已合入 vacuumlo 的数据完整性修复。该工具扫描 oid 或 lo 列，删除未被引用的大对象；若执行用户受行级安全策略约束，隐藏行中的引用会被遗漏，仍在使用的大对象也可能被误删。补丁参照 pg_dump 设置 row_security，遇到受策略限制的表就报错退出，即使策略实际没有隐藏行也如此。运维团队应核对清理账号的权限与表策略，并在采用包含修复的构建前审查现有清理任务。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=d7acbc695468502891f47b4ea9f4279d0c89401c",
+      "author": "Sami Imseih、Nathan Bossart",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "数据完整性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "PG 容器应由 init 接管孤儿进程",
+      "summary": "Stormatics 追查了一类容器中的 PostgreSQL 全连接中断：主进程没有重启，却突然终止会话并进入崩溃恢复。原因是数据库充当 PID 1 时，会收养容器内其他程序遗留的孤儿进程，异常退出的外部进程也可能触发保护性恢复。文章将这一现象与数据库自身会话故障区分开，并结合日志说明排查边界。持久修复是在容器入口放置真正的 init，由它负责收养与回收进程；使用共享进程命名空间时，还须评估同一 Pod 内的可见性变化。",
+      "url": "https://stormatics.tech/blogs/postgresql-pid-1-container-signals-part-2",
+      "author": "Shridhar Khanal",
+      "source": "Stormatics",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "容器",
+        "运维"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "Jolt 为托管 PG 解耦磁盘容量与计算",
+      "summary": "ClickHouse 将 Jolt 托管磁盘方案开放私有预览，用本地 NVMe 作为远端托管磁盘的回写缓存，让 PostgreSQL 存储容量独立于计算规格扩展。预览上限为 256 TiB，磁盘可原地扩容，缓存写回需保持后端卷的一致状态。厂商称，在特定实例与 pgbench 负载下，吞吐接近裸 NVMe；测试也暴露出实例 IOPS 上限及基准对大工作集差异不敏感的问题。团队正补充其他负载验证，这些结果不能直接等同于生产业务表现。",
+      "url": "https://clickhouse.com/blog/introducing-jolt-for-postgres-managed-disks",
+      "author": "Josh Ventura",
+      "source": "ClickHouse",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "存储",
+        "托管服务"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Aurora PG 集群组预览统一路由与恢复",
+      "summary": "AWS 将数据库集群组预览扩展到 Aurora PostgreSQL 19.0，目前位于俄亥俄区域的 RDS 数据库预览环境。多个独立集群可统一安排维护、升级与时间点恢复，可选的无服务器路由层按数据分布转发请求，并配合数据搬迁调整负载。已有集群仍保留独立端点和配置，应用可逐步接入。与此前的 MySQL 预览相比，此次新增 PostgreSQL 支持；预览中的每条查询和事务仍归属单个集群，不提供跨集群连接、聚合或分布式事务。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/database-cluster-groups-aurora-postgresql-preview/",
+      "author": "Amazon Web Services",
+      "source": "AWS",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "云数据库",
+        "扩展性"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Percona MySQL 预览原生 HNSW 向量索引",
+      "summary": "Percona Server for MySQL 9.7.4-4 在已有向量距离函数基础上加入 HNSW 索引技术预览，可直接在 InnoDB 表中执行近似最近邻查询。当前要求单列无符号大整数主键、非空向量列，并且整个索引能装入内存；每表只支持一个向量索引。过滤条件在向量搜索后执行，选择性很强时普通索引加精确扫描可能更合适。批量加载后建索引可并行构建，但会重建表并阻塞写入；降级到旧版前也必须先移除这些索引。",
+      "url": "https://www.percona.com/blog/introducing-vector-search-in-percona-server-for-mysql/",
+      "author": "Dmitry Lenev",
+      "source": "Percona",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MySQL",
+        "向量检索"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "PHP 发布安全版本，修复数据库驱动与内存问题",
+      "summary": "PHP 如期发布 8.2.37、8.3.38、8.4.29、8.5.14 与 8.6.1，覆盖所有受支持分支。与昨日预告相比，本次已给出可升级版本及具体修复清单，包括 Apache 模块内存错误、MySQLnd 字符串转义与数据包读取问题，以及 PDO Firebird 读取未初始化内存等风险。更新还涉及会话、SOAP 和命令转义路径。维护团队可按所用分支核对发行说明，优先更新对外服务及数据库连接组件，并验证实际运行进程加载了新版本。",
+      "url": "https://www.php.net/archive/2026.php#2026-12-17-1",
+      "author": "PHP 开发团队",
+      "source": "PHP",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全",
+        "PHP"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "Pigsty 4.7 支持稳定版 PG19 并加固恢复流程",
+      "summary": "新集群仍默认 PG18.7；时间点恢复固定备份集与时间线，并确认 WAL 已回放至目标后再交还 Patroni。",
+      "url": "https://github.com/pgsty/pigsty/releases/tag/v4.7.0",
+      "author": "",
+      "source": "Pigsty",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "发行版",
+        "恢复"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "PEM 证书认证经过连接池时需分开验证两跳",
+      "summary": "PgBouncer 不能转发代理证书；事务池中的代理须停用依赖 LISTEN/NOTIFY 的告警通道，由直连代理承担通知。",
+      "url": "https://www.enterprisedb.com/blog/pooling-pem-agent-connections-pgbouncer-using-certificate-authentication",
+      "author": "",
+      "source": "EDB",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "连接池",
+        "认证"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "Percona MongoDB Operator 可滚动缩减存储",
+      "summary": "1.24.0 逐成员重建较小卷并重新同步，另支持 VPA 资源调整与 ClusterSync 主备接管；缩容不能中途取消。",
+      "url": "https://www.percona.com/blog/percona-operator-for-mongodb-1-24-0-storage-shrinking-vpa-vertical-scaling-clustersync-high-availability/",
+      "author": "",
+      "source": "Percona",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Kubernetes",
+        "存储"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "ClickHouse 量化扫描降低向量图索引维护开销",
+      "summary": "实验性编码先扫描紧凑表示，再取候选原向量重排；持续写入时可减少建图与合并成本，需实测召回率和延迟。",
+      "url": "https://clickhouse.com/blog/vector-search-without-a-vector-index-quantized-codecs-in-clickhouse",
+      "author": "",
+      "source": "ClickHouse",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "向量检索"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Aurora DSQL 支持事务保存点",
+      "summary": "新增 SAVEPOINT、RELEASE SAVEPOINT 与 ROLLBACK TO SAVEPOINT，可在事务内局部回滚并从错误中恢复。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-savepoints/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "事务"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "RDS 恢复时可换加密密钥并直读跨账户快照",
+      "summary": "恢复或创建只读副本时可指定新密钥；共享的手动加密快照获源密钥授权后，可省去复制步骤直接恢复。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-simplifies-encryption-changes-cross-account-snapshot-restores/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "恢复",
+        "加密"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Cloudflare Tunnel 公测后量子证书认证",
+      "summary": "cloudflared 2026.12.2 可启用 ML-DSA-44 端点认证，同时强制后量子密钥协商；初始信任仍依赖公共 WebPKI。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-17-pq-mldsa-certificates/",
+      "author": "",
+      "source": "Cloudflare",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "TLS",
+        "安全"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "ClickHouse 可观测应用进入公测并支持代码管理",
+      "summary": "应用可导出再导入并用 Terraform 管理；只读查询按查看者的数据库权限执行，分享应用不会授予创建者的访问权限。",
+      "url": "https://clickhouse.com/blog/announcing-observability-apps-in-beta",
+      "author": "",
+      "source": "ClickHouse",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "可观测性"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "DuckDB 联查 kdb+ 文件须保留纳秒时间精度",
+      "summary": "",
+      "url": "https://query.farm/blog/duckdb-kdb-files/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "RDS for Db2 接入数据库负载与慢 SQL 观测",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-db2-cloudwatch-database-insights/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "CloudFormation 可用栈别名改名而无需重建资源",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/cloudformation-stack-aliases/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "CloudWatch 可关联 AWS Config 配置变更记录",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/cloudwatch-aws-config-items/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "S3 访问日志经 CloudWatch 投递可选择字段",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-s3-server-access-logs-field-selection-cloudwatch/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Lambda 层标签可统一约束各版本访问权限",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-lambda-layers-resource-tags-abac/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "FSx OpenZFS 单文件系统最多支持 1600 个卷",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-fsx-openzfs-higher-volumes-and-user-group-quotas/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "IAM Identity Center 可连接三个外部身份源",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/iam-identity-center-multiple-idps/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "CloudWatch 日志订阅可直接投递到 OTLP 端点",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/cloudwatch-logs-otlp-delivery/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 边缘日志投递扩至 27 类数据集",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-17-edge-log-delivery-more-datasets/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Artifacts SDK 提供仓库浏览与差异组件",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-17-artifacts-sdk/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Supabase MCP 在 ChatGPT 公测企业托管授权",
+      "summary": "",
+      "url": "https://supabase.com/blog/supabase-mcp-now-supports-managed-authorization-in-chatgpt",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "ai",
+      "tags": [],
+      "position": 26
+    }
+  ]
+}
