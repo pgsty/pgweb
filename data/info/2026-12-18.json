@@ -1,0 +1,451 @@
+{
+  "date": "2026-12-18",
+  "origin": "官方新闻归档、Planet PostgreSQL、PostgreSQL Git、PGNexus 与厂商/项目一手页面；截稿 2026-12-18T23:27:27Z；覆盖 2026-12-05 至截稿；已完成候补原文与日期核验",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PG 将批量索引扫描接口合入主干",
+      "summary": "PostgreSQL 主干正式合入 amgetbatch 接口，并在 B-tree 与 hash 索引访问方法中采用它，让索引访问方法可以按索引页批量返回匹配项。配套的 heapam 修复避免同一堆页被重复 pin，后续还计划接入 I/O 预取。该改动为减少随机访问和提高批量查询吞吐铺平了接口基础，但仍属于开发版主干能力，生产环境要等正式版本并用真实工作负载验证收益。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=f4b9d6ebb18afa3841d364b06071c5ba7f615c04",
+      "author": "Tomas Vondra、Peter Geoghegan",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "索引",
+        "性能"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "PG 修复订阅属主变更死锁",
+      "summary": "PostgreSQL 修复了逻辑复制订阅在改属主、REASSIGN OWNED 等操作交错时可能出现的死锁。补丁统一订阅对象锁与系统目录行的获取顺序，并重新检查依赖元组，修复覆盖回补到 PostgreSQL 15。使用订阅、角色迁移或自动化权限调整的团队应把该问题纳入升级评估；它是已合入主干的代码修复，不代表已经发布新的小版本。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=72d05da5902a1bff3fdbe4dd6d9d322ff80d5758",
+      "author": "Zhijie Hou、Amit Kapila",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "逻辑复制",
+        "并发"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "pg_statviz 1.3 增加锁等待时序分析",
+      "summary": "pg_statviz 1.3 为 PostgreSQL 19 的 pg_stat_lock 视图增加 lockwait 模块，在每次快照中记录各锁类型的等待次数、累计等待时间，以及 fast-path 槽位耗尽次数，再由配套 Python 工具生成时间序列图表。新版本还修正 PG16/17 的 I/O 速率计算。它把一次性阻塞排查扩展为可回看的区间统计，适合需要定位间歇性锁争用的运维场景。",
+      "url": "https://vyruss.org/blog/pg_statviz-1.3-lock-wait-analysis-postgresql-19.html",
+      "author": "Jimmy Angelakos",
+      "source": "vyruss.org",
+      "source_date": "2026-12-18",
+      "image": "https://vyruss.org/blog/images/pg_statviz_1.3_hero.png",
+      "domain": "pg",
+      "tags": [
+        "监控",
+        "锁等待",
+        "扩展"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Citus 15 支持 PostgreSQL 19",
+      "summary": "Microsoft 发布 Citus 15，支持 PostgreSQL 17–19 并移除 PG16。版本加入分布式 COPY 的 JSON、IGNORE NULLS 和 DO SELECT，支持非并发 REPACK，增加可选 worker 预备计划缓存并调整迁移并发默认值。升级前需检查主版本、扩展兼容性和迁移任务并发，新增能力仍应按实际分布式工作负载回归。",
+      "url": "https://techcommunity.microsoft.com/blog/adforpostgresql/postgresql-19-support-in-citus-15/4583652",
+      "author": "ihalatci / Microsoft",
+      "source": "Microsoft Community Hub",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Citus",
+        "PG19",
+        "分布式"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Debezium 3.8 正式支持 PostgreSQL 19",
+      "summary": "Debezium 3.8 正式发布，新增 Elasticsearch sink connector，并让 JDBC sink connector 运行在共享 sink 框架上；Platform 增加登录与基于角色的权限，Oracle connector 重做事务缓冲以减少内存使用，同时支持 SQL Server 2025 和 PostgreSQL 19。依赖 CDC 的团队需要逐连接器回归权限模型、事件格式和长事务行为。",
+      "url": "https://debezium.io/blog/2026/12/17/debezium-3-8-final-released/",
+      "author": "Chris Cranford",
+      "source": "Debezium",
+      "source_date": "2026-12-17",
+      "image": "https://debezium.io/assets/images/2026-12-17-debezium-3-8-final-released/social-card.png",
+      "domain": "db",
+      "tags": [
+        "CDC",
+        "PostgreSQL",
+        "发布"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Tiger Cloud 公测 Fluid Services 数据库分支",
+      "summary": "Tiger Data 在 Tiger Cloud 公测 Fluid Services：新的 Fluid Storage 通过写时复制，让 PostgreSQL 与 TimescaleDB 数据库可以在一分钟内创建分支，分支与生产共享未变化的数据块。官方称单服务最高可扩展到 128 TB、192K IOPS，且不要求修改 PostgreSQL 或扩展；预览版目前仅在 AWS us-east-1 提供，适合先用于开发、CI 和迁移测试。",
+      "url": "https://www.tigerdata.com/blog/introducing-fluid-services",
+      "author": "Ramon Guiu、Naveen Sukumar",
+      "source": "Tiger Data",
+      "source_date": "2026-12-10",
+      "image": "https://assets.tigerdata.com/blog/2026/12/Fluid-Services-public-preview.png",
+      "domain": "cloud",
+      "tags": [
+        "PostgreSQL",
+        "分支",
+        "云数据库"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "Cloud SQL 开放 PostgreSQL 19 预览",
+      "summary": "Cloud SQL 开放 PostgreSQL 19 预览，可测试 AIO、可观测性和开发体验等新能力。",
+      "url": "https://cloud.google.com/blog/products/databases/postgresql-19-now-available-on-cloud-sql",
+      "author": "Naresh Gandi / Google Cloud",
+      "source": "Google Cloud",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "PG19",
+        "托管数据库"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "PG 修复 GUC_REPORT 编码导致的死循环",
+      "summary": "GUC_REPORT 值或警告无法转码时可能循环报告；补丁延后 WARNING，再更新 last_reported，并回补至 PG15。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=8f31a75c500116d8a0d8917bd2f4fdb109a170d2",
+      "author": "Shihao Zhong",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "编码",
+        "修复"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "PG 修复 GROUP BY 外层变量的错误结果",
+      "summary": "修复分组集处理外层 Var 时未正确替换分组列、可能产生错误结果的问题；受影响的旧视图需重建，补丁回补至 PG18。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=d0aa72bc0f378ea46d4c3512f1315c043cdb23ad",
+      "author": "Richard Guo",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "查询规划",
+        "数据正确性"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "pg_yaap 0.0.5 引入向量化分析执行",
+      "summary": "pg_yaap 0.0.5 在 PostgreSQL 堆表上实现独立优化器和向量化并行执行；项目仍标为实验阶段，适合评估而非直接用于生产。",
+      "url": "https://github.com/yuuch/pg_yaap/releases/tag/v0.0.5",
+      "author": "yuuch / pg_yaap",
+      "source": "GitHub Releases",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "向量化",
+        "分析"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "RIPE 复盘 RPKI 故障引发的 BGP 路由变化",
+      "summary": "RIPE Labs：信任锚事故令 Invalid 路由外泄，85 条 Valid 路由消失；建议 RFC 10097、NotFound fail-open。",
+      "url": "https://labs.ripe.net/author/next-hopself/observing-bgp-during-the-november-rpki-incident/",
+      "author": "Bryton Herdes、Ties de Kock",
+      "source": "RIPE Labs",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "BGP",
+        "RPKI",
+        "路由安全"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Neon 可按组织设置月度消费上限",
+      "summary": "Neon 新增按组织设置月度消费上限，可选择仅告警或达到限额后暂停计算、函数与对象存储；官方提醒检测有 1–2 小时延迟，不能视为硬性封顶。",
+      "url": "https://neon.com/blog/neon-spending-limits",
+      "author": "Carlota Soto / Product Team",
+      "source": "Neon",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "云数据库",
+        "成本控制"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "SQLite JS/WASM 摆脱 Emscripten 构建",
+      "summary": "SQLite 3.56 的 JS/WASM 改用 clang 与 C 内存 VFS，产物更小，保留 Emscripten 回退。",
+      "url": "https://sqlite.org/forum/forumpost/3609795cdc8d",
+      "author": "Stephan Beal / SQLite",
+      "source": "SQLite User Forum",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SQLite",
+        "WASM",
+        "构建"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "WarehousePG 7.7 加入 Staged Scan",
+      "summary": "WarehousePG 7.7 的 Staged Scan 先读取过滤列，再按命中行解压其他列；厂商称 1 亿行单客户查询从 896 ms 降至 115 ms。",
+      "url": "https://www.enterprisedb.com/node/1281571",
+      "author": "Mingli Zhang",
+      "source": "EDB",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "分析数据库",
+        "扫描",
+        "性能"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 2,
+      "title": "Aurora PostgreSQL 迁出成本值得提前演练",
+      "summary": "Percona 从迁移、备份、物理复制和扩展限制分析 Aurora PostgreSQL 的迁出成本，建议尽早演练逻辑复制并避免把 AWS 专有函数写进应用。",
+      "url": "https://www.percona.com/blog/aurora-is-the-honey-pot-for-your-postgres/",
+      "author": "Kai Wagner",
+      "source": "Percona",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "PostgreSQL",
+        "迁移",
+        "Aurora"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "PG 让配置参数比较统一忽略大小写",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=2bccda98aca81b4c291e8f870452704361dde991",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "配置",
+        "内核"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "PG 文档补充订阅升级后的序列处理",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=a8115800a1bae75eaec7be34a4d4308972506334",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "文档"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "psql 取消命令后跳过同一行后续语句",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=e86c181b76c19b842195ba6006739d3844d5ddbe",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "psql",
+        "交互"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "psql 修复嵌套脚本提示符 Ctrl-C 崩溃",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=cdb9c0540f05c4b57f6faa0df1faff8877913384",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "psql",
+        "稳定性"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "PG 缓存 OpenSSL HMAC 摘要减少并发争用",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=7818c625755c71650a701fab3cd5c9334cedf5f5",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "性能",
+        "OpenSSL"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "pg_get_acl 遇到非对象目录项改返回 NULL",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=5108d20d0c2be21a3d1d2d0df1cd50f13fed540f",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "系统目录",
+        "函数"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Percona PMM 新 Advisors 减少监控噪声",
+      "summary": "",
+      "url": "https://www.percona.com/blog/meet-the-new-pmm-advisors-less-noise-more-control/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "监控",
+        "运维"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "ClickStack MCP 支持独立 API 密钥",
+      "summary": "",
+      "url": "https://clickhouse.com/blog/building-headless-ai-sre-agents-with-clickstack-mcp-api-keys",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "MCP",
+        "SRE"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 研究降低无效爬虫请求浪费",
+      "summary": "",
+      "url": "https://blog.cloudflare.com/crawler-waste-freshness/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "爬虫",
+        "缓存"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "EDB 重新梳理 PostgreSQL JSONB 使用边界",
+      "summary": "",
+      "url": "https://www.enterprisedb.com/blog/jsonb-postgres-evil-data-type-or-just-needs-be-tamed",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "JSONB",
+        "建模"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Debezium 分享 Graph-RAG 变更数据管线",
+      "summary": "",
+      "url": "https://debezium.io/blog/2026/12/14/neo4j-graph-rag/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "CDC",
+        "Graph-RAG"
+      ],
+      "position": 26
+    },
+    {
+      "tier": 3,
+      "title": "Percona 汇总 patronictl 常用运维命令",
+      "summary": "",
+      "url": "https://www.percona.com/blog/the-top-10-patronictl-commands-every-postgresql-dba-should-know/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Patroni",
+        "运维"
+      ],
+      "position": 27
+    }
+  ]
+}
