@@ -1,0 +1,444 @@
+{
+  "date": "2026-12-19",
+  "origin": "PGSQL.CC 主动采集；截稿 2026-12-20 08:27:30 Asia/Shanghai；官方新闻、Planet、活动、PG Git、PGNexus #364、厂商与项目一手页面；窗口 2026-12-06 至截稿；CloudNativePG 1.31 已由 2026-12-10 批次报道，本批次改选 pg_yaap 3495。",
+  "items": [
+    {
+      "tier": 1,
+      "title": "pg_yaap 0.0.5 提供原生堆表向量化 OLAP",
+      "summary": "pg_yaap v0.0.5 面向 PostgreSQL 18+ 原生堆表，是实验性向量化 OLAP 扩展；通过 planner/executor hooks 和后台进程接入独立优化器与多进程执行器，无需改内核、ETL 或列存副本。支持连接顺序优化、谓词下推、向量化哈希连接和落盘聚合；不支持的查询交给原生 PostgreSQL。官方给出的 TPC-H SF100 结果未经审计，尚不适合生产。",
+      "url": "https://www.postgresql.org/about/news/pg_yaap-v005-independent-vectorized-olap-engine-as-a-postgresql-18-extension-3495/",
+      "author": "pg_yaap",
+      "source": "PostgreSQL.org",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "分析",
+        "向量化"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "Tiger Data 在块层实现 Postgres 即时分支",
+      "summary": "Tiger Data 的 Fluid Storage 架构续篇把 Postgres 分支下沉到块存储层：固定大小的 shard 由元数据树追踪，创建分支只需共享父卷根节点，不复制整库；写时复制只为改写的 shard 复制路径。官方测得快照耗时约 0.4 秒且与数据库大小无关，Postgres 仍通过检查点和 WAL 重放负责一致性，适合 CI、测试和代理任务快速获得隔离数据库。",
+      "url": "https://www.tigerdata.com/blog/fluid-storage-architecture-part2",
+      "author": "Ashwini Raina、Samuel Gichohi",
+      "source": "Tiger Data",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "存储",
+        "分支",
+        "架构"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "MySQL 27.1 预览改进复制与大事务提交",
+      "summary": "MySQL 27.1 Early Access 改进复制和分析：Change Stream Applier 默认使用内存 relay log，大事务才溢写磁盘；BOLT 可复用二进制日志缓存，减少提交时复制；Hypergraph optimizer 可为符合条件的 COUNT(*) 选择专用计划。MySQL REST Service 还把 HTTP 请求耗时和状态码接入 Performance Schema。该版本为早期预览，建议测试。",
+      "url": "https://blogs.oracle.com/mysql/a-first-look-at-mysql-27-1",
+      "author": "Scott Stroz",
+      "source": "MySQL",
+      "source_date": "2026-12-19",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MySQL",
+        "复制",
+        "性能"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "ProxySQL 3.0.14 增加 PostgreSQL SCRAM 透传支持",
+      "summary": "ProxySQL 3.0.14 加入 PostgreSQL SCRAM-SHA-256 verifier 生成函数，可在 Admin 中生成与 PostgreSQL 角色和 pgsql_users 一致的值；Aurora 路由改用最新监控轮询的副本延迟判断查询限制。版本还修复预处理语句和认证锁定问题，并更新 OpenSSL 3.5.10 与 libpq 16.16。连接池承接 PostgreSQL 认证或 Aurora 读流量时应回归。",
+      "url": "https://www.proxysql.com/blog/releasing-proxysql-v3-0-14",
+      "author": "Rene Cannao",
+      "source": "ProxySQL",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "代理",
+        "认证",
+        "高可用"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "AWS RDS Oracle 修复 9.8 与 9.9 分安全漏洞",
+      "summary": "AWS 的 RDS for Oracle 安全公告覆盖三个漏洞：CVE-2026-127507 影响 Oracle XML DB HTTP 服务，CVSS 3.1 为 9.8；Oracle Text 提权漏洞 CVE-2026-127506 为 9.9；另一个 XML DB 漏洞为 7.1。受影响实例需升级到包含 12 月 MRP 的引擎版本，自动小版本升级不适用于 MRP。未使用相关服务时应移除选项并限制端口来源。",
+      "url": "https://aws.amazon.com/security/security-bulletins/2026-225-aws/",
+      "author": "Amazon Web Services",
+      "source": "AWS Security Bulletin",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "安全",
+        "Oracle",
+        "漏洞"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "AlloyDB GA 支持 Z4D 存储密集型机型",
+      "summary": "Google Cloud 为 AlloyDB for PostgreSQL 正式开放 Z4D 机型，提供 AMD EPYC Turin、DDR5 和本地 Titanium SSD，具体为 16 vCPU、126 GB 内存及 3,500 GiB 缓存，面向工作集超过内存的存储密集型和 I/O 密集型事务负载。该机型在三个美国区域可用；切换读池机型会重建节点并造成短暂连接中断。",
+      "url": "https://docs.cloud.google.com/alloydb/docs/release-notes#December_17_2026",
+      "author": "Google Cloud",
+      "source": "Google Cloud AlloyDB",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "云数据库",
+        "性能",
+        "存储"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "逻辑复制重命名后可能静默写错表",
+      "summary": "补丁指出订阅端关系映射失效回调只扫描第一个匹配项，重命名表后可能继续使用旧映射而无报错写入错误表；作者已提交修复并请求回溯至 PG15。",
+      "url": "https://www.postgresql.org/message-id/CAB5wL7aDU2DGS1YqXL--EANXqwVyo3=SN7FV31LrTqEGhWktbQ@mail.gmail.com",
+      "author": "Hüseyin Demir",
+      "source": "PostgreSQL hackers",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "数据完整性"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "pg_basebackup 探索 io_uring 与 Direct I/O",
+      "summary": "补丁组继续优化 pg_basebackup，目标吞吐约 23 Gbps，并修正 io_uring 的 chmod 缺失和压缩场景速率统计。",
+      "url": "https://www.postgresql.org/message-id/CAKZiRmwnFVyi_zZOqYf_2ZSKTuQYn-S1KojY5J6tGGUYeEQvFA@mail.gmail.com",
+      "author": "Gustavo William、Jakub Wartak",
+      "source": "PostgreSQL hackers",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "性能",
+        "I/O"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "补丁拟避免 REPLICA IDENTITY FULL 记录无用 TOAST",
+      "summary": "补丁在重建旧元组时跳过已删除列的 TOAST 值，并补充回归测试，以减少逻辑复制 WAL 中不会发布的内容；审阅者已表示没有进一步意见。",
+      "url": "https://www.postgresql.org/message-id/CALDaNm18sm+ddSdnOsjj4XbwO+paU9cssC4mQzf0qWwfTd0BnA@mail.gmail.com",
+      "author": "Rui Zhao、Vignesh C",
+      "source": "PostgreSQL hackers",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "WAL"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "两阶段刷新发布可能遗漏新序列值同步",
+      "summary": "补丁发现 Two_phase REFRESH PUBLICATION 标记新序列 READY 后未复制序列值，现继续核对两阶段状态。",
+      "url": "https://www.postgresql.org/message-id/CAA4eK1L_W_otmh2Y3TOfJ0TrGtuWo5MLBoZ1g8rcXtuVNiD3Vw@mail.gmail.com",
+      "author": "Amit Kapila、Shveta Malik",
+      "source": "PostgreSQL hackers",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "序列"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "逻辑解码钩子补丁修正缺失处理器与 SKIP 清理",
+      "summary": "同一补丁线程的新审阅要求补上处理器缺失检查、调整错误位置，并修正非事务消息 SKIP 后的状态清理。",
+      "url": "https://www.postgresql.org/message-id/CAA4eK1JVEdYrWiZViiOn94AE1WZgOAvoZtc=e=ci6f2EzzeXcw@mail.gmail.com",
+      "author": "Masahiko Sawada、Amit Kapila 等",
+      "source": "PostgreSQL hackers",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑解码",
+        "扩展接口"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "数据库回迁需要保留云上的运维模型",
+      "summary": "Severalnines 以成本、合规和可控性为背景讨论数据库回迁，强调自动化部署、备份验证、故障切换和自助交付必须随数据库一起迁移。",
+      "url": "https://severalnines.com/blog/database-repatriation-keeping-cloud-style-operations-on-prem/",
+      "author": "Ashraf Sharif",
+      "source": "Severalnines",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "运维",
+        "高可用",
+        "成本"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Google Cloud 用 Workflows 自动安排故障演练",
+      "summary": "Google Cloud 的方案用 Workflows、故障注入与 SLO 保护组合成可调度的混沌演练闭环，覆盖数据库故障切换和区域中断等场景。",
+      "url": "https://cloud.google.com/blog/products/devops-sre/automate-fault-experiments-with-cloud-workflows",
+      "author": "Deepanshu Kalra",
+      "source": "Google Cloud",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "SRE",
+        "灾备",
+        "自动化"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "BigQuery 流式扩缩按秒计费以适配突发查询",
+      "summary": "BigQuery fluid scaling 可在数秒内扩到数千 slots，并按秒计费；厂商称部分自动扩缩工作负载成本最多降 34%。",
+      "url": "https://cloud.google.com/blog/products/data-analytics/bigquery-fluid-scaling",
+      "author": "Vinay Balasubramaniam、Shiva Kavindpadi",
+      "source": "Google Cloud",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "数据平台",
+        "弹性",
+        "AI 基础设施"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 2,
+      "title": "Temporal 让 3 TB 数据同步具备可恢复执行",
+      "summary": "Sprinto 用 Temporal、S3 与事务写入 PostgreSQL 承担 3 TB 数据同步，日运行约 38 万次。",
+      "url": "https://temporal.io/blog/how-we-built-durable-terabyte-scale-data-sync-with-temporal",
+      "author": "Shilp Thapak",
+      "source": "Temporal",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "数据同步",
+        "可靠性",
+        "PostgreSQL"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "plpython 修复伪类型输出参数校验",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=bd0cec2a48000a30a7637aab8897ed1c6de707b0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-19",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "PostgreSQL 修复罕见的 -Wcast-qual 警告",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=b2cf8349454135cd6d24cf2c8671d24cde7af8bf",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-19",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "构建"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "walsummarizer 时间线切换补丁准备提交",
+      "summary": "",
+      "url": "https://www.postgresql.org/message-id/CAHGQGwHS9cimduWR24m9h_U=xnQaQWhCGohTzXoYRC61gNXXTA@mail.gmail.com",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "WAL",
+        "高可用"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "讨论修正可空布尔列 NOT 的选择性估算",
+      "summary": "",
+      "url": "https://www.postgresql.org/message-id/ba56267f-e9db-46f0-a5fc-a54a619efb81@tantorlabs.com",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "优化器"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "补丁修复事务型 TRUNCATE 的关系统计",
+      "summary": "",
+      "url": "https://www.postgresql.org/message-id/ayUccFENN7KNZcaZ@bdtpg",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "统计信息",
+        "事务"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "SQL 函数体依赖追踪与 pg_upgrade 展开讨论",
+      "summary": "",
+      "url": "https://www.postgresql.org/message-id/a108204f2d4e73761278c3c6e2ad9965b066d130.camel@gmail.com",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "函数",
+        "升级"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "psql 单步模式继续修复 \\watch 与 Ctrl-D 行为",
+      "summary": "",
+      "url": "https://www.postgresql.org/message-id/CAHWVJhGcRZ9hPWrdqbfOVhiBFGkWnC-aJU3V_o7Lv66HoFGhoQ@mail.gmail.com",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "psql"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "逻辑复制拟报告未订阅关系的丢弃变更",
+      "summary": "",
+      "url": "https://www.postgresql.org/message-id/CAJpy0uB0rYcq=F0R9_e-Bv+y+chuKt=Nm5bsXa5=DayrfNvvcA@mail.gmail.com",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "SQLFluff 4.6.1 扩大方言覆盖并避免错误自动修复",
+      "summary": "",
+      "url": "https://github.com/sqlfluff/sqlfluff/releases/tag/4.6.1",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "SQL 工具"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "RDS for Db2 接入 Database Insights",
+      "summary": "",
+      "url": "https://aws.amazon.com/blogs/database/monitor-amazon-rds-for-db2-with-cloudwatch-database-insights/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Db2",
+        "可观测性"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "AlloyDB HNSW 向量索引支持增量刷新",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/alloydb/docs/release-notes#December_14_2026",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "向量",
+        "性能"
+      ],
+      "position": 26
+    },
+    {
+      "tier": 3,
+      "title": "Confluent Cloud 为 Kafka 集群开放访问透明度",
+      "summary": "",
+      "url": "https://docs.confluent.io/cloud/current/release-notes/index.html#december-18-2026",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kafka",
+        "审计"
+      ],
+      "position": 27
+    }
+  ]
+}
