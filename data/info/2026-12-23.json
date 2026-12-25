@@ -1,0 +1,429 @@
+{
+  "date": "2026-12-23",
+  "origin": "2026-12-23 补刊，指定候补复核、项目提交、厂商公告和中英文原文检索",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PostgreSQL 修复 ntile 首行参数为空时的结果错误",
+      "summary": "窗口函数 ntile 通常用固定的桶数给行分组，也允许用表达式指定桶数。按设计，同一分区应始终采用首行算出的值。此前首行算出 NULL 时，函数直接返回，后续行仍可能读到别的桶数。如果优化器把外层筛选条件下推到窗口节点，首行不匹配就可能让执行器提前跳过余下的行，导致查询结果随执行计划而变。修复后，即使首行参数为 NULL，也会缓存到分区结束。补丁已回补至 PostgreSQL 15。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commitdiff;h=230af8217c10aeefc770c0a452de2c567db37c7d",
+      "author": "David Rowley",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "窗口函数",
+        "查询优化"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "PostGIS 发布六个分支的安全修订版，3.2 结束维护",
+      "summary": "PostGIS 为 3.2 至 3.7 六个分支发布缺陷和安全修复，3.2.11 是 3.2 系列最后一版。使用地理坐标的团队还要检查索引。3.7.1、3.6.5 和 3.5.8 的变更记录指出，经度 ±180° 或两极附近的舍入误差可能让 geography 索引扫描漏掉匹配项。项目组建议重建受影响的索引。如果已有的非点对象包含位于这些边界的顶点，先将其转成 geometry 再转回 geography，写回后再重建索引。",
+      "url": "https://postgis.net/2026/12/PostGIS-Patch-Releases/",
+      "author": "PostGIS development team",
+      "source": "PostGIS",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "PostGIS",
+        "地理数据",
+        "索引"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "Easinvy 恢复演练发现 27 张表中有 17 张无法导入",
+      "summary": "Easinvy 的 CSV 备份通过了所有校验，首次往空库恢复时，PostgreSQL 却拒绝导入 27 张表中的 17 张。导出程序把空字符串和 NULL 都写成了不带引号的空字段，COPY 读入时触发非空约束，允许空值的列则悄悄改变了数据。修正格式后，团队又按手册恢复单个测试店铺，26 个文件只导入了 6 个，恰好都是空表。补上密码列和残留记录的处理步骤后，26 个文件才全部导入，另一家店的数据也保持不变。",
+      "url": "https://easinvy.com/notes/test-database-backup",
+      "author": "Ridam Agrawal",
+      "source": "Easinvy",
+      "source_date": "2026-12-23",
+      "image": "https://easinvy.com/_next/static/immutable/media/database-restore-drill-files-loaded.39-u6bj9t_o6i.webp",
+      "domain": "pg",
+      "tags": [
+        "备份恢复",
+        "COPY",
+        "多租户"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Neon Realtime 用一条订阅同步多页查询结果",
+      "summary": "任务列表按时间倒序排列时，插入一条新任务就会把第一页末行挤到第二页。如果每页单独订阅，两次更新先后抵达，用户就可能看到重复或缺失的行。Neon Realtime 公测的按需同步让浏览器只维护一份有序数据。父查询先订阅变更，跳过初始全量下载，翻页时再向 PostgreSQL 读取下一段。各页从同一份数据切片，跨页移动一次完成。尚未加载的行也会传来变更，写入频繁时应尽量缩小父查询范围。",
+      "url": "https://neon.com/blog/neon-realtime-query-driven-sync",
+      "author": "Sam Willis、Kevin De Porre",
+      "source": "Neon",
+      "source_date": "2026-12-23",
+      "image": "https://cdn.neonapi.io/public/images/pages/blog/neon-realtime-query-driven-sync/cover.jpg",
+      "domain": "pg",
+      "tags": [
+        "Neon",
+        "实时同步",
+        "分页"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "MariaDB 13.3 预览版加入服务端备份和独立 JSON 类型",
+      "summary": "MariaDB 13.3 预览版增加 BACKUP SERVER 语句，管理员可直接在服务端发起备份。使用卷快照的团队还可以在冻结前和解冻后运行脚本。JSON 从 LONGTEXT 的别名变成独立类型，数组可建多值索引，便于查找包含指定元素的记录。查询执行也有变化，部分窗口函数能边读边算，省去临时表，满足 LIMIT 后即可停止。项目组提醒，这批预览功能仍在验证，部分功能可能推迟到后续版本。",
+      "url": "https://mariadb.org/%F0%9F%8E%84mariadb-13-3-christmas-preview/",
+      "author": "Sergei",
+      "source": "MariaDB Foundation",
+      "source_date": "2026-12-23",
+      "image": "https://mariadb.org/wp-content/uploads/2026/12/mariadb-133-christmas-01.webp",
+      "domain": "db",
+      "tags": [
+        "MariaDB",
+        "备份",
+        "JSON"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "AWS 演示如何按出口带宽利用率调整缓存分片数",
+      "summary": "缓存频繁返回大对象时，出口带宽可能先于 CPU 和内存耗尽。AWS 在 ElastiCache for Valkey 上演示了按带宽扩缩容的方法。Lambda 每分钟重新读取分片清单，分别找出各分片出口带宽利用率最高的节点，再取这些值的平均数，交给自动伸缩策略。这样新增节点也会计入统计。压测中，集群从两个分片扩到四个，负载停止后分两次缩回。指标上报一旦中断，策略会暂停伸缩，直到重新收到数据。",
+      "url": "https://aws.amazon.com/blogs/database/auto-scale-amazon-elasticache-for-valkey-and-redis-oss-on-custom-metrics/",
+      "author": "Rajan Timalsina",
+      "source": "AWS Database Blog",
+      "source_date": "2026-12-23",
+      "image": "https://d2908q01vomqb2.cloudfront.net/887309d048beef83ad3eabf2a79a64a389ab1c9f/2026/12/21/DBBLOG-5773-1.png",
+      "domain": "db",
+      "tags": [
+        "ElastiCache",
+        "Valkey",
+        "自动伸缩"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PG 修复逻辑复制进程沿用旧订阅属主权限的问题",
+      "summary": "订阅在进程启动期间易主时，若连接身份与读到的属主不符，进程会重启，修复已回补至 PG 15。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commitdiff;h=b2752d5040b1404068220af9e796a3b6d45e89f7",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "权限"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "微软实测 PG 19 导入长行 CSV 的耗时减少约两成",
+      "summary": "厂商称，同一份 2000 万行无引号数据，客户端计时从 119.758 秒降至 96.696 秒，短行或引号可能使后续扫描退出 SIMD 路径。",
+      "url": "https://techcommunity.microsoft.com/blog/ADforPostgreSQL/from-csv-to-table-faster-bulk-loads-in-postgresql-19/4579380",
+      "author": "",
+      "source": "Microsoft Blog for PostgreSQL",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "COPY",
+        "CSV",
+        "SIMD"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "pgcrypto 改为拒绝无效或越界的 PGP 整数选项",
+      "summary": "过去输入非数字字符串时，解析器会悄悄将其当作合法的零值，修复已回补至 PostgreSQL 15 分支。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=1c0b31d46230f2020f3c0bf8195f79dc036b406a",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "pgcrypto",
+        "参数校验"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "EDB 的 Klio 备份工具和 CloudNativePG 插件正式可用",
+      "summary": "Klio 可从主库连续接收尚未写满的 WAL 段，先存到本地卷，再异步复制到兼容 S3 的对象存储。",
+      "url": "https://www.enterprisedb.com/blog/klio-and-edb-postgresr-ai-plugin-cloudnativepgtm-now-bring-more-enterprise-enhancements-cnpg",
+      "author": "",
+      "source": "EDB",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "CloudNativePG",
+        "备份",
+        "WAL"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Bytebase 3.26 修复编辑表时可能关闭行级安全的问题",
+      "summary": "旧版结构编辑器生成的 SQL 可能移除用户未改动的表设置，升级后首次同步还会读入 PostgreSQL 的行级安全策略。",
+      "url": "https://github.com/bytebase/bytebase/releases/tag/3.26.0",
+      "author": "",
+      "source": "Bytebase",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Bytebase",
+        "行级安全"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Hex 用 DuckDB 和 Arrow 减少分析过程中的数据复制",
+      "summary": "Rust 调度器并行执行独立分支，缓存中间结果，只重跑受输入变化影响的步骤，纯 SQL 项目无需启动 Python。",
+      "url": "https://duckdb.org/2026/12/23/hex-agent-infrastructure",
+      "author": "",
+      "source": "DuckDB",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "DuckDB",
+        "Arrow",
+        "Rust"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "中通快递在报表高峰前预热 SelectDB 文件缓存",
+      "summary": "高频维表经 SeaTunnel 同步到内表，历史数据留在 Hive，ETL 一结束就预读热点文件，分散早高峰对 HDFS 的读取压力。",
+      "url": "https://cn.selectdb.com/blog/zto-express-lakehouse-acceleration-real-time-analytics",
+      "author": "",
+      "source": "SelectDB",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SelectDB",
+        "HDFS",
+        "缓存"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "AWS Glue 数据目录新增跨平台血缘追踪",
+      "summary": "目录能接收 OpenLineage 事件，也能采集 Snowflake 和 Databricks 的依赖关系，导出后可用 SQL 查询。",
+      "url": "https://aws.amazon.com/blogs/big-data/announcing-data-lineage-in-aws-glue-data-catalog-from-source-tables-to-trained-models-with-impact-analysis-in-aws-context/",
+      "author": "",
+      "source": "AWS Big Data Blog",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "AWS Glue",
+        "数据血缘"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "PG 允许在更新其他表时读取冲突日志表",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commitdiff;h=aabd65a34aa5c6de7913df8cd4744e6af3387d71",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "pg_stat_io 补齐自动清理进程的临时关系 I/O 统计",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commitdiff;h=d476dbc6303fd5df2b3daf57d8d78cc1c51c7b14",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "自动清理",
+        "统计"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "PG 修正表访问方法漏算初始化分支大小的问题",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commitdiff;h=b1d94ec8bab2168e6587eb1999d48d9ed605d4cc",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "存储",
+        "扩展"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "PostgreSQL 主干将基础备份的发送缓冲区增至 256 kB",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=3b4301fce33ff8813f1c202a83f1609fc312d3c8",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "Percona Server 5.7 修复同时改名多列时丢失外键的问题",
+      "summary": "",
+      "url": "https://docs.percona.com/percona-server/5.7/release-notes/5.7.44-62.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MySQL",
+        "外键"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Azure SQL 停用 Hyperscale 预配单库的旧费率",
+      "summary": "",
+      "url": "https://devblogs.microsoft.com/azure-sql/hyperscale-legacy-pricing-has-ended-all-provisioned-databases-now-use-current-pricing/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Azure SQL",
+        "Hyperscale"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Atlan 与 AWS Glue 可双向同步业务术语和列说明",
+      "summary": "",
+      "url": "https://aws.amazon.com/blogs/big-data/keep-business-context-and-reference-links-in-sync-across-the-aws-glue-data-catalog-and-atlan/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "元数据",
+        "AWS Glue"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Redshift 可把表和视图元数据自动同步到 Glue 目录",
+      "summary": "",
+      "url": "https://aws.amazon.com/blogs/big-data/announcing-amazon-redshift-metadata-discovery-help-ai-agents-find-and-query-your-data-with-aws-context/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Redshift",
+        "元数据"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Google 云存储可查询当天创建又删除的对象元数据",
+      "summary": "",
+      "url": "https://docs.cloud.google.com/storage/docs/release-notes#December_18_2026",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "对象存储",
+        "元数据"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "ECS Service Connect 支持服务间通信的 FIPS 模式",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/ecs-service-connect-fipsmode/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "ECS",
+        "FIPS"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "OpenTelemetry 转换处理器承诺在 1.x 内保持配置兼容",
+      "summary": "",
+      "url": "https://opentelemetry.io/blog/2026/transform-processor-v1/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "OpenTelemetry",
+        "可观测性"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 将多模态推理的分词与视觉编码拆开扩容",
+      "summary": "",
+      "url": "https://blog.cloudflare.com/tepd-disaggregation/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "推理",
+        "Cloudflare"
+      ],
+      "position": 26
+    }
+  ]
+}
