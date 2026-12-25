@@ -23,5 +23,5 @@ pgdocs_all
 pgdocs_<version>
   Set on documentation of the specified version.
 pgdocs_pdf
-  Set on documentation pages that reference the existance or size of
-  documentation PDFs.
+  Set on documentation pages that link to the Chinese PDF builds in the
+  central repository.

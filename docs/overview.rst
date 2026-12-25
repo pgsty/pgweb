@@ -37,10 +37,12 @@ django and not with pgweb.
 
 Non-web content
 ---------------
-Non-web content, such as PDF files and other static data, is kept out
-of the main git repository in the local static/ directory. Deployment
-can populate this directory with rsync or another file copy mechanism.
-These files are served by the Django application at the /files/ url.
+The site links directly to the Chinese PostgreSQL manual PDFs at
+https://repo.pigsty.cc/doc/postgresql/. The download labels use the sizes
+in ``data/manual_pdfs.json``. Other files such as audio live in the local
+``static/`` directory outside Git. Django serves them at ``/files/`` in
+development and Nginx serves them in production. Nginx forwards legacy
+``/files/documentation/`` requests to Django for redirection.
 
 Batch jobs and integrations
 ---------------------------

@@ -1,8 +1,9 @@
 """Compose the Versions encyclopedia from existing, independently owned data.
 
 Release occurrences and security facts come only from activated database
-snapshots. Manual availability is checked against loaded pages and the existing
-local PDF files without asserting their language. No lifecycle dates are inferred for pre-releases.
+snapshots. Manual availability is checked against loaded pages. PDF editions
+are linked to the Chinese builds in the shared repository. No lifecycle dates are inferred
+for pre-releases.
 """
 
 from collections import Counter, defaultdict
@@ -14,6 +15,7 @@ from pgweb.core.models import Version
 from pgweb.docs.compare import CATEGORIES, CATEGORY_LABELS, version_key
 from pgweb.docs.compare_store import load_database_snapshot
 from pgweb.docs.models import DocPage
+from pgweb.docs.pdf import pdf_resources
 from pgweb.docs.versions import DEVEL_MAJOR_VERSION
 from pgweb.core.models import TESTING_SHORTSTRING
 
@@ -168,23 +170,8 @@ def branch_security(branch, releases, security):
 
 
 def manual_resources(row):
-    """Link only local editions; inherited PDFs have no verified language manifest."""
-    from pathlib import Path
-    from django.conf import settings
-
-    branch = row['branch']
-    pdfs = []
-    for code, label in (('A4', 'A4 PDF'), ('US', 'US Letter PDF')):
-        filename = 'postgresql-{}-{}.pdf'.format(branch, code)
-        path = Path(settings.STATIC_CHECKOUT) / 'documentation' / 'pdf' / branch / filename
-        try:
-            size = path.stat().st_size
-        except OSError:
-            continue
-        if size:
-            pdfs.append({'label': label, 'bytes': size,
-                         'url': '/files/documentation/pdf/{}/{}'.format(branch, filename)})
-    return pdfs
+    """Keep the PDF links in sync with the documentation tables."""
+    return pdf_resources(row['branch'], us_label='US Letter PDF')
 
 
 def detail_payload(catalog, branch, query='', kind=''):

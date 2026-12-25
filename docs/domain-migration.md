@@ -15,7 +15,7 @@
 
 先在本地提交并推送 `main`，再在 `ssh pg` 上克隆 `https://github.com/pgsty/pgweb.git` 的 `main` 到 `/data/app/pgsql.cc`。旧目录固定在旧提交，不随新站发布拉取 `main`。
 
-新建独立 `.venv`，首次部署按旧站 `pip freeze --all` 的版本安装，包括 Gunicorn；不要直接复制带有旧绝对路径的虚拟环境。复制旧站的 `static/` 业务文件及存在的 `data/yum.json`、`data/ftpsite.pickle`。两份业务文件以后应随内容更新同步。
+新建独立 `.venv`，首次部署按旧站 `pip freeze --all` 的版本安装，包括 Gunicorn；不要直接复制带有旧绝对路径的虚拟环境。复制仍在使用的 `static/` 业务文件及存在的 `data/yum.json`、`data/ftpsite.pickle`，不要再复制已移除的 `static/documentation/`。两份业务文件以后应随内容更新同步。
 
 复制生产 `/data/app/pgweb/pgweb/settings_local.py` 到新目录相同位置，再追加 [`tools/deploy/pgsql.cc/settings.py`](../tools/deploy/pgsql.cc/settings.py)。数据库、`SEARCH_DSN`、密钥和邮件配置继续共用，域名、Cookie 和文件路径按新站覆盖。配置文件包含秘密，不提交 Git。实际加载的是包内 `pgweb/settings_local.py`，不是仓库根目录的同名文件。
 

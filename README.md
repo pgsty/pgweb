@@ -86,7 +86,7 @@ pgweb/
 └── docs/        # 开发、内容维护和部署说明
 ```
 
-PDF 等业务文件放在本地 `static/`，通过 `/files/` 提供；它们和本地配置、缓存、临时报告一样由 Git 忽略，按各自流程准备。
+中文手册的 A4 和 US Letter PDF 直接从 [Pigsty 仓库](https://repo.pigsty.cc/doc/postgresql/) 下载。站点只保存[文件大小清单](data/manual_pdfs.json)和早期手册插图。音频等其他业务文件放在本地 `static/`，通过 `/files/` 提供，由 Git 忽略。
 
 ## 本地开发
 

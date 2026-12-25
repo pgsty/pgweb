@@ -24,12 +24,7 @@
           {% endif %}
       </td>
       <td>
-	  {%if v.a4pdf or v.uspdf%}
-	  {%if v.a4pdf%}<a href="/files/documentation/pdf/{{v.numtree}}/postgresql-{{v.numtree}}-A4.pdf">A4 PDF</a> <span class="txtMediumGrey">({{v.a4pdf|filesizeformat}})</span>{%endif%}
-	  {%if v.a4pdf and v.uspdf%} &bull; {%endif%}
-	  {%if v.uspdf%}<a href="/files/documentation/pdf/{{v.numtree}}/postgresql-{{v.numtree}}-US.pdf">US PDF</a> <span class="txtMediumGrey">({{v.uspdf|filesizeformat}})</span>{%endif%}
-	  {%else%}PDF 版本不可用
-	  {%endif%}
+	  {% include "docs/pdf_links.html" with pdfs=v.pdfs only %}
       </td>
 		</tr>
 		{%endfor%}

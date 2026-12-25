@@ -90,7 +90,12 @@ urlpatterns = [
     re_path(r'^docs/(current|devel|\d+(?:\.\d)?)/(static|interactive)/(([^/]+).html?)?$', pgweb.docs.views.docspermanentredirect),
     re_path(r'^docs/(current|devel|\d+(?:\.\d)?)/([^/]+).html?$', pgweb.docs.views.docpage),
     re_path(r'^docs/(current|devel|\d+(?:\.\d)?)/([^/]+).svg$', pgweb.docs.views.docsvg),
-    re_path(r'^docs/(\d+(?:\.\d)?)/((?:[\w-]+/)*[\w-]+\.(?:gif|png|jpg|jpeg))$', pgweb.docs.views.docimage),
+    # All copies of these early diagrams are byte-identical across versions.
+    re_path(r'^(?:docs|files/documentation/html)/(?:6\.[3-5]|7\.[0-3])/(?:graphics/)?'
+            r'(?P<figure>catalogs|clientserver|connections|layout)\.gif$',
+            RedirectView.as_view(url='/media/img/docs/manual/%(figure)s.gif', permanent=True)),
+    re_path(r'^files/documentation/pdf/(?P<version>[0-9]+(?:\.[0-9])?)/(?P<filename>[\w.-]+\.pdf)$',
+            pgweb.docs.views.legacy_pdf_redirect),
     re_path(r'^docs/(current|devel|\d+(?:\.\d)?)/$', pgweb.docs.views.docsrootpage),
     re_path(r'^docs/(current|devel|\d+(?:\.\d)?)/$', pgweb.docs.views.redirect_root),
 

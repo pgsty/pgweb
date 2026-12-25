@@ -86,7 +86,7 @@ pgweb/
 └── docs/        # Development, content maintenance, and deployment guides
 ```
 
-Files such as PDFs live in the local `static/` directory and are served at `/files/`. Like local configuration, caches, and temporary reports, these files are excluded from Git and prepared through their respective workflows.
+The A4 and US Letter editions of the Chinese manuals download directly from the [Pigsty repository](https://repo.pigsty.cc/doc/postgresql/). The site keeps a [file size manifest](data/manual_pdfs.json) and the diagrams from early manuals. Other files such as audio are served at `/files/` from the local `static/` directory, which Git ignores.
 
 ## Local development
 

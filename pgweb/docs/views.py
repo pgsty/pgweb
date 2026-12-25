@@ -8,7 +8,6 @@ from django.conf import settings
 from decimal import Decimal, ROUND_DOWN
 from urllib.parse import urlencode
 from html.parser import HTMLParser
-import os
 import re
 
 from pgweb.util.contexts import THIRD_PARTY_DOCS, get_nav_menu, render_pgweb
@@ -24,6 +23,7 @@ from pgweb.util.db import exec_to_dict
 
 from .models import DocPage, DocPageRedirect
 from .forms import DocCommentForm
+from .pdf import PDF_SIZES, pdf_resources, pdf_url
 from .versions import DEVEL_MAJOR_VERSION
 from .compare_data import embedded_release_notes
 
@@ -628,12 +628,27 @@ def docsrootpage(request, version):
     return docpage(request, version, 'index')
 
 
-def docimage(request, version, filename):
-    """Serve raster figures shipped with rebuilt historical manuals."""
-    path = os.path.join(settings.STATIC_CHECKOUT, 'documentation', 'html', version, filename)
-    if not os.path.isfile(path):
-        raise Http404('Manual image not found')
-    return HttpResponseRedirect('/files/documentation/html/{}/{}'.format(version, filename))
+# Earlier releases also shipped individual volumes. Their replacements are
+# the corresponding full manuals, preserving the original paper where known.
+_LEGACY_VOLUMES = {
+    '7.1': r'(?:admin|developer|programmer|reference|tutorial|user)\.pdf',
+    '7.2': r'(?:admin|developer|programmer|reference|tutorial|user)-7\.2-(A4|US)\.pdf',
+    '7.3': r'(?:admin|catalogs|connections|developer|programmer|reference|tutorial|user)-7\.3\.2-(A4|US)\.pdf',
+    '7.4': r'postgresql-7\.4\.2-(A4|US)\.pdf',
+}
+
+
+def legacy_pdf_redirect(request, version, filename):
+    """The former unsuffixed local downloads were in Chinese."""
+    if version not in PDF_SIZES:
+        raise Http404('Unknown manual version')
+    match = re.fullmatch(r'postgresql-' + re.escape(version) + r'-(A4|US)(?:-zh_CN)?\.pdf', filename)
+    if not match and version in _LEGACY_VOLUMES:
+        match = re.fullmatch(_LEGACY_VOLUMES[version], filename)
+    if not match:
+        raise Http404('Unknown manual PDF')
+    paper = match.group(1) if match.groups() else 'A4'
+    return HttpResponsePermanentRedirect(pdf_url(version, paper))
 
 
 def redirect_root(request, version):
@@ -644,8 +659,7 @@ def root(request):
     versions = Version.objects.filter(Q(supported=True) | Q(testing__gt=0, tree__gt=0)).order_by('-tree')
     r = render_pgweb(request, 'docs', 'docs/index.html', {
         'versions': _loaded_version_wrappers(versions),
-        'devel_a4pdf': _find_devel_pdf('A4'),
-        'devel_uspdf': _find_devel_pdf('US'),
+        'devel_pdfs': pdf_resources(DEVEL_MAJOR_VERSION),
         'devel_major': DEVEL_MAJOR_VERSION,
         'og': {
             'url': '/docs/',
@@ -681,15 +695,12 @@ def third_party(request):
 
 
 class _VersionPdfWrapper(object):
-    """
-    A wrapper around a version that knows to look for PDF files, and
-    return their sizes.
-    """
+    """Combine the online manual and its published PDFs for the version tables."""
+
     def __init__(self, version, loaded=True):
         self.__version = version
         self.loaded = loaded
-        self.a4pdf = self._find_pdf('A4')
-        self.uspdf = self._find_pdf('US')
+        self.pdfs = pdf_resources(self.__version.numtree)
         # Some versions have, ahem, strange index filenames
         self.indexname = _doc_index_filename(self.__version.tree)
 
@@ -698,20 +709,6 @@ class _VersionPdfWrapper(object):
             from pgweb.docs.versions import manual_prerelease
             return manual_prerelease(self.__version) if self.loaded else None
         return getattr(self.__version, name)
-
-    def _find_pdf(self, pagetype):
-        try:
-            return os.stat('%s/documentation/pdf/%s/postgresql-%s-%s.pdf' % (settings.STATIC_CHECKOUT, self.__version.numtree, self.__version.numtree, pagetype)).st_size
-        except Exception as e:
-            return 0
-
-
-def _find_devel_pdf(pagetype):
-    try:
-        return os.stat('%s/documentation/pdf/%s/postgresql-%s-%s.pdf' % (
-            settings.STATIC_CHECKOUT, DEVEL_MAJOR_VERSION, DEVEL_MAJOR_VERSION, pagetype)).st_size
-    except Exception:
-        return 0
 
 
 def _doc_index_filename(tree):

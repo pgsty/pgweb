@@ -38,23 +38,14 @@
 	  {% if v.manual_build %}<br><span class="txtMediumGrey">当前译文：PostgreSQL {{v.manual_build}}</span>{% endif %}
 	 </td>
 	 <td>
-	  {%if v.a4pdf or v.uspdf%}
-	  {%if v.a4pdf%}<a href="/files/documentation/pdf/{{v.numtree}}/postgresql-{{v.numtree}}-A4.pdf">A4 PDF</a> <span class="txtMediumGrey">({{v.a4pdf|filesizeformat}})</span>{%endif%}
-	  {%if v.a4pdf and v.uspdf%}&bull;{%endif%}
-	  {%if v.uspdf%}<a href="/files/documentation/pdf/{{v.numtree}}/postgresql-{{v.numtree}}-US.pdf">US PDF</a> <span class="txtMediumGrey">({{v.uspdf|filesizeformat}})</span>{%endif%}
-	  {%else%}PDF 版本不可用
-	  {%endif%}
+	  {% include "docs/pdf_links.html" with pdfs=v.pdfs only %}
+	 </td>
 	</tr>
 	{%endfor%}
 	<tr>
 	 <td><a href="/docs/devel/index.html">{{devel_major}} devel / 开发快照</a></td>
 	 <td>
-	  {%if devel_a4pdf or devel_uspdf%}
-	  {%if devel_a4pdf%}<a href="/files/documentation/pdf/{{devel_major}}/postgresql-{{devel_major}}-A4.pdf">A4 PDF</a> <span class="txtMediumGrey">({{devel_a4pdf|filesizeformat}})</span>{%endif%}
-	  {%if devel_a4pdf and devel_uspdf%}&bull;{%endif%}
-	  {%if devel_uspdf%}<a href="/files/documentation/pdf/{{devel_major}}/postgresql-{{devel_major}}-US.pdf">US PDF</a> <span class="txtMediumGrey">({{devel_uspdf|filesizeformat}})</span>{%endif%}
-	  {%else%}PDF 版本不可用
-	  {%endif%}
+	  {% include "docs/pdf_links.html" with pdfs=devel_pdfs only %}
 	 </td>
 	</tr>
        </tbody>
