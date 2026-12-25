@@ -1,7 +1,24 @@
 import os
 from tempfile import TemporaryDirectory
+from unittest.mock import mock_open, patch
 
 from django.test import SimpleTestCase, override_settings
+
+from pgweb.util.contexts import _get_gitrev
+
+
+@override_settings(DEBUG=False)
+class ReleaseRevisionTests(SimpleTestCase):
+    def test_file_deployment_uses_release_commit_for_assets(self):
+        revision = '1234abcd' * 5
+        with patch('builtins.open', side_effect=[FileNotFoundError, mock_open(read_data=revision + '\n')()]) as files:
+            self.assertEqual(_get_gitrev(), revision[:8])
+            files.assert_called_with('.release-revision')
+
+    def test_missing_or_invalid_revision_uses_fallback(self):
+        for marker in (FileNotFoundError, mock_open(read_data='not-a-commit')()):
+            with patch('builtins.open', side_effect=[FileNotFoundError, marker]):
+                self.assertEqual(_get_gitrev(), 'eeeeeeee')
 
 
 class StaticFilesRouteTests(SimpleTestCase):

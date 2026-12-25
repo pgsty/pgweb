@@ -15,6 +15,8 @@
 
 当前公网服务由 r9 的 Nginx 终止 TLS，再反代至 r1 的 `/data/app/pgweb` 和 `pgweb.service`。`ssh pg` 上的 `/data/app/pgsql.cc` 与 `pgsql.cc` 服务保留为回退实例。2026-12-19 已完成本地 `pgweb` 数据库到生产目标的导入、r1 部署和公网切换验收。
 
+r1 使用文件部署，应用目录不含 `.git`。发布应用时把本次提交的完整 40 位哈希写入 `/data/app/pgweb/.release-revision`，与应用文件一起备份和回退。重启 `pgweb` 后核对首页 CSS 和 JS 地址的版本参数与该提交前八位一致。
+
 ## Django 与独立工具
 
 - Django、站内全文搜索、手册导入、站点爬虫、百科爬虫和缓存清理钩子均从 `pgweb/settings_local.py` 读取数据库连接。

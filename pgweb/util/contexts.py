@@ -1,3 +1,5 @@
+import re
+
 from django.utils.functional import SimpleLazyObject
 from django.shortcuts import render
 from django.conf import settings
@@ -261,8 +263,12 @@ def _git_head():
             # Not found in packed-refs. Meh, just make one up.
             return 'ffffffff'
     except IOError:
-        # If git metadata can't be read, just give up
-        return 'eeeeeeee'
+        # File-based deployments include the source commit without a .git directory.
+        try:
+            revision = _read('.release-revision')
+        except (OSError, UnicodeError):
+            return 'eeeeeeee'
+        return revision[:8] if re.fullmatch(r'[0-9a-f]{40}', revision) else 'eeeeeeee'
 
 
 # Template context processor to add information about the root link and
