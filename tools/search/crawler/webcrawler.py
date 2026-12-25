@@ -7,13 +7,17 @@ from lib.sitemapsite import SitemapSiteCrawler
 from lib.threadwrapper import threadwrapper
 
 from configparser import ConfigParser
-import psycopg2
 import time
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from pgweb.dbconfig import connect_pgweb
 
 
-def doit():
-    psycopg2.extensions.register_type(psycopg2.extensions.UNICODE)
-    conn = psycopg2.connect(cp.get("search", "db"))
+def doit(cp):
+    conn = connect_pgweb('pgweb-site-crawler')
 
     curs = conn.cursor()
 
@@ -52,4 +56,4 @@ if __name__ == "__main__":
     cp = ConfigParser()
     cp.read("search.ini")
 
-    threadwrapper(doit)
+    threadwrapper(doit, cp)

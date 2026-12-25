@@ -1,4 +1,6 @@
-# pgsql.cc 独立服务部署
+# pgsql.cc 独立服务部署历史
+
+> 下文记录域名迁移时的部署状态。中文 PGSQL.CC 现由 r1 的 `/data/app/pgweb` 和 `pgweb.service` 提供，英文 PG.CENTER 独立使用 `center` 数据库。当前入口与核验方法见[数据库连接约定](database-connections.md)。
 
 `main` 是 `https://pgsql.cc` 的生产分支；`pg.center` 分支保留旧站的 `92141275` 提交。两站共用生产 `pgweb` 数据库，分别运行 Django/Gunicorn。新站只绑定 `pgsql.cc`，不配置 `www` 或通配域名。
 
@@ -17,7 +19,7 @@
 
 新建独立 `.venv`，首次部署按旧站 `pip freeze --all` 的版本安装，包括 Gunicorn；不要直接复制带有旧绝对路径的虚拟环境。复制仍在使用的 `static/` 业务文件及存在的 `data/yum.json`、`data/ftpsite.pickle`，不要再复制已移除的 `static/documentation/`。两份业务文件以后应随内容更新同步。
 
-复制生产 `/data/app/pgweb/pgweb/settings_local.py` 到新目录相同位置，再追加 [`tools/deploy/pgsql.cc/settings.py`](../tools/deploy/pgsql.cc/settings.py)。数据库、`SEARCH_DSN`、密钥和邮件配置继续共用，域名、Cookie 和文件路径按新站覆盖。配置文件包含秘密，不提交 Git。实际加载的是包内 `pgweb/settings_local.py`，不是仓库根目录的同名文件。
+复制生产私有 `pgweb/settings_local.py` 到新目录相同位置，再追加 [`tools/deploy/pgsql.cc/settings.py`](../tools/deploy/pgsql.cc/settings.py)。新站应用配置统一指向本机 `127.0.0.1:5436` 的 `pgweb` 数据库，站内全文搜索复用 Django 连接，不再配置独立的 `SEARCH_DSN`。密钥、应用密码和邮件配置继续保存在私有文件中，域名、Cookie 和文件路径按新站覆盖。配置文件包含秘密，不提交 Git。实际加载的是包内 `pgweb/settings_local.py`，不是仓库根目录的同名文件。
 
 在新目录执行 `manage.py check`、`manage.py migrate --check` 和 `manage.py collectstatic --noinput`。这次新增实例没有数据库迁移，不重新导入数据或重建索引。以后的结构变更必须兼容两站，迁移和后台任务只安排一套。
 

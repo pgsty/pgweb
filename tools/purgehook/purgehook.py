@@ -7,10 +7,12 @@
 # stdin.
 
 import sys
-import os
 import hashlib
-from configparser import ConfigParser
-import psycopg2
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from pgweb.dbconfig import connect_pgweb
 
 # Templates that we don't want to ban automatically
 BANNED_TEMPLATES = (
@@ -18,9 +20,7 @@ BANNED_TEMPLATES = (
 )
 
 if __name__ == "__main__":
-    config = ConfigParser()
-    config.read(os.path.join(os.path.abspath(os.path.dirname(__file__)), 'purgehook.ini'))
-    conn = psycopg2.connect(config.get('db', 'dsn'))
+    conn = connect_pgweb('pgweb-purgehook')
     curs = conn.cursor()
 
     for l in sys.stdin:
@@ -51,7 +51,7 @@ if __name__ == "__main__":
         elif l.startswith('data/'):
             # Data files map to xkeys with the same name as the file prefixed by data_
             curs.execute("SELECT varnish_purge_xkey(%(key)s)", {
-                'key': 'data_{}'.format(os.path.splitext(l[5:])[0].replace('/', '_')),
+                'key': 'data_{}'.format(str(Path(l[5:].strip()).with_suffix('')).replace('/', '_')),
             })
     conn.commit()
     conn.close()

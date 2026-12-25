@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
@@ -34,8 +33,10 @@ def arguments(request):
 @require_GET
 def search_page(request):
     payload = service.search(**arguments(request))
-    response = render(request, 'search/docsearch.html', {'search': payload, 'site_search': bool(getattr(settings, 'SEARCH_DSN', '')),
-                                                          'seo': {'title': '文档检索 · PGSQL.CC'}})
+    response = render(request, 'search/docsearch.html', {
+        'search': payload,
+        'seo': {'title': '文档检索 · PGSQL.CC'},
+    })
     response['Cache-Control'] = 'no-cache'
     return response
 

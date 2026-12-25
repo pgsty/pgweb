@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.http import HttpResponseRedirect, Http404
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
+from django.db import DatabaseError, connection
 from django.utils.html import escape
 
 from pgweb.util.decorators import cache, queryparams
@@ -10,7 +11,6 @@ import urllib.parse
 import re
 from pgweb.wiki.links import canonical_url
 import requests
-import psycopg2
 
 from pgweb.lists.models import MailingList
 from pgweb.core.models import Version
@@ -23,6 +23,18 @@ try:
     has_memcached = True
 except Exception as e:
     has_memcached = False
+
+
+def _run_site_search(query, firsthit, hitsperpage, suburl, include_internal):
+    with connection.cursor() as curs:
+        curs.execute("SELECT * FROM site_search(%(query)s, %(firsthit)s, %(hitsperpage)s, %(suburl)s, %(internal)s)", {
+            'query': query,
+            'firsthit': firsthit,
+            'hitsperpage': hitsperpage,
+            'suburl': suburl,
+            'internal': include_internal,
+        })
+        return curs.fetchall()
 
 
 def generate_pagelinks(pagenum, totalpages, querystring):
@@ -281,16 +293,6 @@ def legacy_search(request):
         })
 
     else:
-        # Website search is still done by making a regular pgsql connection
-        # to the search server.
-        try:
-            conn = psycopg2.connect(settings.SEARCH_DSN)
-            curs = conn.cursor()
-        except Exception as e:
-            return render(request, 'search/sitesearch.html', {
-                'search_error': 'Could not connect to search database.'
-            })
-
         # This is kind of a hack, but... Some URLs are flagged as internal
         # and should as such only be included in searches that explicitly
         # reference the suburl that they are in.
@@ -301,20 +303,12 @@ def legacy_search(request):
 
         # perform the query for general web search
         try:
-            curs.execute("SELECT * FROM site_search(%(query)s, %(firsthit)s, %(hitsperpage)s, %(suburl)s, %(internal)s)", {
-                'query': query,
-                'firsthit': firsthit - 1,
-                'hitsperpage': hitsperpage,
-                'suburl': suburl,
-                'internal': include_internal,
-            })
-        except psycopg2.ProgrammingError:
+            hits = _run_site_search(query, firsthit - 1, hitsperpage, suburl, include_internal)
+        except DatabaseError:
             return render(request, 'search/sitesearch.html', {
                 'search_error': '执行搜索时发生错误。'
             })
 
-        hits = curs.fetchall()
-        conn.close()
         totalhits = int(hits[-1][5])
         try:
             if suburl:

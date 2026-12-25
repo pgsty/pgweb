@@ -10,9 +10,11 @@ import io
 import re
 import tidylib
 from optparse import OptionParser
-from configparser import ConfigParser
+from pathlib import Path
 
-import psycopg2
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from pgweb.dbconfig import connect_pgweb
 
 if __package__:
     from .docload_encoding import document_encoding, has_utf8_xml_declaration
@@ -157,10 +159,6 @@ if verbose and quiet:
 
 ver = args[0]
 
-# load the configuration that is used to connect to the database
-config = ConfigParser()
-config.read(os.path.join(os.path.abspath(os.path.dirname(__file__)), 'docload.ini'))
-
 # Load a tarfile or a "naked" directory
 if os.path.isfile(args[1]):
     generator = parse_tarfile(args[1])
@@ -171,7 +169,7 @@ else:
     sys.exit(1)
 
 
-connection = psycopg2.connect(config.get('db', 'dsn'))
+connection = connect_pgweb('pgweb-docload')
 
 if not quiet:
     print("Starting load of documentation for version %s." % (ver, ))

@@ -8,12 +8,12 @@ import os
 from pathlib import Path
 import sys
 
-import psycopg2
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools/search/crawler'))
+from pgweb.dbconfig import connect_pgweb
 
 
 def main():
@@ -32,18 +32,20 @@ def main():
     from lib.basecrawler import BaseSiteCrawler
     paths = sorted({'/' + row[0].lstrip('/') for row in get_struct()})
     assert len(paths) > 4500, len(paths)
-    conn = psycopg2.connect(cfg.get('search', 'db'))
+    conn = connect_pgweb('pgweb-wiki-crawler')
     with conn.cursor() as cursor:
         cursor.execute('SELECT current_database(),current_user')
         assert cursor.fetchone() == ('pgweb', 'pgweb')
         cursor.execute('SELECT hostname FROM sites WHERE id=1')
         assert cursor.fetchone()[0] == 'pgsql.cc'
     crawler = BaseSiteCrawler('pgsql.cc', conn, 1, local_baseurl=args.base)
+
     def fetch(path):
         response = requests.get(args.base + path, timeout=60)
         response.raise_for_status()
         assert 'text/html' in response.headers.get('content-type', ''), path
         return path, response.text, crawler.get_date(response.headers.get('last-modified'))
+
     with ThreadPoolExecutor(max_workers=3) as pool:
         count = 0
         # Bound pending HTML results; Executor.map otherwise queues the entire site.

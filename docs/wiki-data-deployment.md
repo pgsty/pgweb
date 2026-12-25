@@ -15,8 +15,10 @@
 
 ```bash
 psql -X -d pgweb -f tools/wiki/check_data.sql
-ssh pg "cd /data/app/pgsql.cc && psql -X 'service=pg-center.pgweb' -f tools/wiki/check_data.sql"
+psql -X 'postgresql://pgweb:@pg.pgsty.com:5436' -f tools/wiki/check_data.sql
 ```
+
+上面的第二条命令检查当前生产库。公网服务运行在 r1 的 `pgweb.service`，`ssh pg` 上的旧 `pgsql.cc` 服务只作回退，不能把回退实例的数据库状态当作当前生产库的导入结果。
 
 [检查脚本](../tools/wiki/check_data.sql) 检查全部百科栏目：
 
@@ -30,14 +32,15 @@ ssh pg "cd /data/app/pgsql.cc && psql -X 'service=pg-center.pgweb' -f tools/wiki
 检查通过仍须复核来源与手册构建、逐条内容指纹，并访问公网索引、详情、版本变更页及搜索 API。该脚本验证结构和索引一致性，不能替代逐领域内容核对；HTTP 200 本身不足以证明数据已加载。
 
 发布顺序：应用 `wiki` 迁移 → 按各栏目契约导入固定快照 → 重建对应索引 →
-执行上述检查 → 按栏目契约重启 `pgsql.cc`、清除工作进程缓存 → 核验公网页面。
-源快照在本地验证，生产通过现有 `tools/wiki/sync_*.py --input ... --target production --write`
-导入。只执行 `migrate wiki` 不会导入百科数据。
+执行上述检查 → 按栏目契约重启 r1 的 `pgweb`、清除工作进程缓存 → 核验公网页面。
+先在本地验证固定来源。已有校准记录的更新按[百科校准记录](wiki-calibration-20261120.md)使用
+`tools/docs/apply_reference_delta.py --stream-ordered` 做字段守卫预演，核验后再写入。
+生产命令在 r1 的 `/data/app/pgweb` 执行，旧同步工具的默认远端指向回退实例。只执行 `migrate wiki` 不会导入百科数据。
 
 百科路由调整或完整数据刷新时，十一类派生索引可一起重建：
 
 ```bash
-ssh pg 'cd /data/app/pgsql.cc && .venv/bin/python manage.py index_docs --errcodes --catalog --guc --waitevents --sqlcmd --func --locks --topics'
+ssh r1 'cd /data/app/pgweb && .venv/bin/python manage.py index_docs --errcodes --catalog --guc --waitevents --sqlcmd --func --locks --topics'
 ```
 
 各栏目的来源和导入契约见

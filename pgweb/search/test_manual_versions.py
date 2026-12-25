@@ -21,10 +21,12 @@ class ManualVersionTests(TestCase):
                 testing=2 if tree == 0 else 0,
                 reldate=date(2026, 9, 9), firstreldate=date(2026, 9, 9), eoldate=date(2030, 1, 1),
             )])
-            DocPage.objects.create(version_id=tree, file='runtime-config-resource.html', title='资源消耗',
+            DocPage.objects.create(
+                version_id=tree, file='runtime-config-resource.html', title='资源消耗',
                 content='<div class="sect1"><h2>资源消耗</h2><dl><dt id="GUC-WORK-MEM">'
                         '<code class="varname">work_mem</code></dt><dd><p>工作内存配置。'
-                        '<a href="other.html">其他配置</a></p></dd></dl></div>')
+                        '<a href="other.html">其他配置</a></p></dd></dl></div>',
+            )
         for major in (18, DEVEL_MAJOR_VERSION):
             DocPage.objects.create(version_id=0, file=f'release-{major}.html', title=f'发行说明 {major}',
                                    content=f'<h1>发行说明 {major}</h1><p>本版更新内容。</p>')
@@ -54,16 +56,15 @@ class ManualVersionTests(TestCase):
         self.assertEqual(alias.status_code, 301)
         self.assertEqual(alias['Location'], '/docs/devel/runtime-config-resource.html')
 
-    @patch('pgweb.search.views.psycopg2.connect')
-    def test_site_search_keeps_pagination_and_uses_canonical_manual_scopes(self, connect):
-        cursor = connect.return_value.cursor.return_value
-        cursor.fetchall.return_value = [
+    @patch('pgweb.search.views._run_site_search')
+    def test_site_search_keeps_pagination_and_uses_canonical_manual_scopes(self, site_search):
+        site_search.return_value = [
             (1, 'https://pgsql.cc', '/docs/current/runtime-config-resource.html', '资源消耗', '工作内存', 1),
             (1000, None, None, None, None, 41),
         ]
         for major, path, internal in [(18, '/docs/current/', False), (DEVEL_MAJOR_VERSION, '/docs/devel/', True)]:
             response = self.client.get('/search/', {'site': '1', 'q': 'work_mem', 'u': f'/docs/{major}/'})
-            self.assertEqual(cursor.execute.call_args[0][1]['suburl'], path)
-            self.assertEqual(cursor.execute.call_args[0][1]['internal'], internal)
+            self.assertEqual(site_search.call_args.args[3], path)
+            self.assertEqual(site_search.call_args.args[4], internal)
             self.assertContains(response, '?site=1&q=work_mem&u=')
             self.assertContains(response, '&p=2')

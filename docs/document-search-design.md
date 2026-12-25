@@ -15,7 +15,7 @@
 | `docs` / `DocPage` | PG14–18 共 5,605 条记录；PG18 为 1,151 条，其中 1,148 个 HTML 页面；PG18 原始 content 约 15.8 MiB | 可以直接适配已有正文；记录数包含 SVG，不能全部称为文档页面 |
 | `core_version` | 本地 current 是 PG18；PG19 标记 beta；同时存在 tree=0 的 devel 数据 | 默认版来自配置；开发版显式选择；处理别名与重复版本 |
 | `pgext.universe` | 设计时快照为 2,355 条；`pgext.doc` 副本已撤回 | 扩展名称、双语简介和元数据可检索；不索引外部手册正文 |
-| `pgweb/search/views.py` | 旧搜索通过 `SEARCH_DSN` 调用 `site_search()`；另有邮件列表搜索分支 | 新增文档检索后端，逐步接入文档入口；邮件搜索属于另一项功能 |
+| `pgweb/search/views.py` | 旧实现通过独立 DSN 调用 `site_search()`；另有邮件列表搜索分支 | 当前实现通过 Django 的 `pgweb` 连接调用 `site_search()`；邮件搜索属于另一项功能 |
 | 已安装扩展 | 本地目标库有 `pg_trgm`，未安装 `pg_search` / PGroonga | 原生基线可以先做；候选正文引擎需要单独验证 |
 
 以上数字是设计时的本地状态，不代表生产状态，也不是性能测试结果。只有有可用本站阅读地址的内容才进入公开检索。

@@ -15,7 +15,7 @@
 
 ## 导入
 
-先备份本地和生产的 `docs`、`core_version`、`docsalias`、`docs_docpageredirect` 与派生搜索表，保存校验和。PDF 由 `repo.pigsty.cc` 独立保存，不随 Django 数据库或本站 `static/` 备份。导入工具直接连接 `tools/docs/docload.ini`，应核对其目标与本地 Django 设置一致；不要将连接凭据写入报告。
+先备份本地和生产的 `docs`、`core_version`、`docsalias`、`docs_docpageredirect` 与派生搜索表，保存校验和。PDF 由 `repo.pigsty.cc` 独立保存，不随 Django 数据库或本站 `static/` 备份。导入工具通过 `pgweb.dbconfig` 读取当前 `pgweb/settings_local.py`，不再从 `tools/docs/docload.ini` 读取第二份 DSN。运行前核对连接目标与本地 Django 设置一致；不要将连接凭据写入报告。
 
 ```bash
 .venv/bin/python tools/docs/docload.py 10 /path/to/frozen/10/html

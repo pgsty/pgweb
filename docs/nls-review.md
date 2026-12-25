@@ -45,7 +45,7 @@
 # 审阅差异并备份消息表后，在本地应用
 .venv/bin/python manage.py nls_sync_po /tmp/nls-authority.json.gz --write
 
-# 生产先部署命令与代码、拷贝同一快照，再在 /data/app/pgsql.cc 分别比较、应用
+# 生产先部署命令与代码、拷贝同一快照，再在 r1 的 /data/app/pgweb 分别比较、应用
 .venv/bin/python manage.py nls_sync_po /tmp/nls-authority.json.gz --report /tmp/nls-authority-production-diff.json
 .venv/bin/python manage.py nls_sync_po /tmp/nls-authority.json.gz --write
 ```
@@ -84,7 +84,7 @@ python3 ~/pgsty/pgnls/bin/pgweb-bundle.py --language zh_CN \
 
 Bundle 头部的 `language` 指定整批语言，条目如另带 `language` 必须一致；无语言字段的旧 bundle 仍视为简体。PO 生成器核对当前 PO 与 Babel 的英文集合，保留原译，使用独立语言 ID，所有候选初始为待审，不会从另一语言复制审批。已有人工稿导入后保留状态、版本和历史；推荐变化仍通过 `source_revision` 标为需重审。审核导出增加顶层 `language`，文件名包含语言与大版本，回写 PO 时须核对这两个范围。
 
-部署顺序：备份并恢复验证消息表 → 部署代码并执行 `migrate nls` → 重启 `pgsql.cc` → 确认 `bootstrap/?lang=zh_TW` 已返回 `language: zh_TW` → 导入繁体 bundle → 核对两语种的统计、译文与审核状态。导入繁体前应确保所有应用进程都已启用语言过滤。旧简体消息的 ID、译文和校对历史须在迁移前后逐条比较；新语言的审核单独进行。
+部署顺序：备份并恢复验证消息表 → 部署代码并执行 `migrate nls` → 在 r1 重启 `pgweb` → 确认 `bootstrap/?lang=zh_TW` 已返回 `language: zh_TW` → 导入繁体 bundle → 核对两语种的统计、译文与审核状态。导入繁体前应确保所有应用进程都已启用语言过滤。旧简体消息的 ID、译文和校对历史须在迁移前后逐条比较；新语言的审核单独进行。
 
 以后增加语言时，在 `pgweb/nls/languages.py` 注册代码和显示名，生成相应的字段选项与数据库约束迁移，并为 pgnls 的 PO bundle 生成器增加该语言。每个目录携带自己的 `Plural-Forms`，须用该语言的真实单复数消息测试保存与导出；不能沿用中文只有一种复数形式的假设。现有列表、统计、相近消息和人工状态直接复用语言范围，无须复制一套校对页面。语言显示名、翻译规则与审批结论分别维护。
 

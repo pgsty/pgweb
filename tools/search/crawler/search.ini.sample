@@ -1,7 +1,7 @@
 [search]
-db=dbname=pgweb
 web=pgsql.cc
 https=true
 frontendip=
 # Fetch locally while keeping the public domain in the search index.
 local_baseurl=http://127.0.0.1:8000
+# Database connection is derived from pgweb/settings_local.py.

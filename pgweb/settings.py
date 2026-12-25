@@ -16,6 +16,10 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql_psycopg2',
         'NAME': 'pgweb',
+        'OPTIONS': {
+            'connect_timeout': 5,
+            'application_name': 'pgweb-web',
+        },
     }
 }
 
@@ -195,7 +199,7 @@ SECURITY_CVE_PRUNE_MISSING = False                          # Never delete local
 ARCHIVES_SEARCH_SERVER = "archives.postgresql.org"          # Where to post REST request for archives search
 ARCHIVES_SEARCH_PLAINTEXT = False                           # Contact ARCHIVES_SEARCH_SERVER with http instead of https
 ARCHIVES_FRONT_ADDRESS = "https://www.postgresql.org"       # Domain to read archives messages
-SEARCH_DSN = "dbname=pgweb"                                 # database for search, see tools/search/sql/README
+SITE_SEARCH_ENABLED = True                                  # site search uses the Django database connection
 FRONTEND_SMTP_RELAY = "magus.postgresql.org"                # Where to relay user generated email
 OAUTH = {}                                                  # OAuth providers and keys
 PGDG_ORG_ID = -1                                            # id of the PGDG organisation entry

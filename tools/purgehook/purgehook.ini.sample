@@ -1,2 +1,1 @@
-[db]
-dsn=dbname=pgweb
+# Database connection is derived from pgweb/settings_local.py.

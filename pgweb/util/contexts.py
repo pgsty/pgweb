@@ -342,7 +342,7 @@ def PGWebContextProcessor(request):
         'sitenav': SimpleLazyObject(_get_sitenav),
         'wiki_sections': wiki_nav_sections(),
         'doc_majors': SimpleLazyObject(_get_doc_majors),
-        'site_search': bool(getattr(settings, 'SEARCH_DSN', '')),
+        'site_search': getattr(settings, 'SITE_SEARCH_ENABLED', True),
         'seo': page_metadata(request.path),
         'source_url': _source_url(request.path),
         'source_label': '前往 postgresql.org 对应页面',
