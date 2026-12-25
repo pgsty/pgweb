@@ -1,0 +1,435 @@
+{
+  "date": "2026-12-22",
+  "origin": "2026-12-22 补刊，PostgreSQL 官方提交、Planet PostgreSQL、项目发布说明与中英文工程博客，截稿 2026-12-22T23:35:09Z",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PostgreSQL 修复流水线查询显示成功却丢失写入的问题",
+      "summary": "客户端收到执行完成的消息，紧接着又看到连接空闲，刚写入的数据却可能丢失。问题出在查询流水线里，服务端执行过 Execute 后，若在 Sync 之前收到简单查询或函数调用，就可能重置命令状态，却留下未结束的隐式事务块。后续同步也没能提交这批操作。修复已合入 PostgreSQL，并回补至 18 分支。服务端处理这两类消息时会结束隐式事务块，恢复 17 版的提交行为，libpq 也增加了相应的回归测试。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=bdebf05ab9adaa30df1ef11eddd7c91cef1c7bce",
+      "author": "Shihao Zhong / Michael Paquier",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "事务",
+        "查询协议",
+        "libpq"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "Percona PG Operator 3.1.2 修复 WAL 归档误报成功",
+      "summary": "备份仓库短暂中断，就可能让数据库无法恢复到指定时间点。Percona 的 PostgreSQL Operator 在 3.1.1 及更早版本中若开启最新可恢复时间跟踪，pgBackRest 归档失败时仍可能返回成功，导致数据库移除尚未归档的 WAL 段。3.1.2 改为保留该段并重试，重载配置即可生效。旧缺口无法补回。官方建议遇到过仓库中断的用户升级后重做全量备份，并监控归档失败次数和数据卷余量。",
+      "url": "https://docs.percona.com/percona-operator-for-postgresql/latest/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.2.html",
+      "author": "Percona",
+      "source": "Percona 文档",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "WAL",
+        "pgBackRest",
+        "Kubernetes"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "CloudNativePG 轮换客户端证书后，旧连接仍可用",
+      "summary": "Gabriele Bartolini 给测试角色签发了一张有效期仅 5 分钟的证书，每隔 15 秒分别用旧证书和最新证书连接 PostgreSQL。续签后，两张证书都能建立连接。旧证书过期后，拿它新建的连接失败，早先打开的会话却仍在运行。CloudNativePG 1.31 允许按角色设置有效期和提前续签时间。连接池若只在启动时读文件，就得在续签窗口内重新加载证书和私钥，或安排滚动重启。",
+      "url": "https://www.gabrielebartolini.it/articles/2026/12/cnpg-recipe-29-controlling-the-lifetime-of-postgresql-client-certificates-in-cloudnativepg-1.31/",
+      "author": "Gabriele Bartolini",
+      "source": "Unleashing the Power of Postgres in Kubernetes",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "CloudNativePG",
+        "TLS",
+        "连接池"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "预载分词模型耗尽 PostgreSQL 主机的内存提交额度",
+      "summary": "ClickHouse 的一台虚拟机还有 4.5 GiB 空闲内存，PostgreSQL 却已无法为新连接创建进程。启用严格内存提交策略后，Linux 要为每次 fork 预留写时复制的额度。pg_tokenizer 在父进程里预载分词模型和词典，连接一多，提交量便从 1.9 GiB 升到 6.5 GiB 上限。团队扩容后保留了严格策略。很少使用该模型的实例也可以取消预载，代价是首次调用要等模型加载。",
+      "url": "https://clickhouse.com/blog/lessons-from-strict-overcommit-on-postgres",
+      "author": "Amog Iska",
+      "source": "ClickHouse",
+      "source_date": "2026-12-22",
+      "image": "https://clickhouse.com/uploads/lessons_from_strict_overcommit_on_postgres_image2_2ad7ad6d23.gif",
+      "domain": "pg",
+      "tags": [
+        "内存",
+        "Linux",
+        "pg_tokenizer"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "EDB 用主机日志核对透明加密密钥的每次调用",
+      "summary": "云端日志能说明哪个角色调用了密钥，却难以区分同一台机器上的不同进程。Adam Wright 在 EDB Postgres 18.7 上用 auditd 记录程序启动和加密密钥文件的读取，再按实例和事件发生时间核对 CloudTrail 里的解密请求。实验中，两次数据库重启都找到了对应记录，另外两次手工调用则被标出，其中一次已被拒绝。若按日志送达时间匹配，单是本次测试中最长 4 分钟的投递延迟就可能造成误判。",
+      "url": "https://www.enterprisedb.com/blog/prove-who-unwrapped-your-tde-key-edb-postgresr-ai-aws-kms-auditd-and-cloudtrail",
+      "author": "Adam Wright",
+      "source": "EDB",
+      "source_date": "2026-12-22",
+      "image": "https://www.enterprisedb.com/sites/default/files/styles/general_image_extra_large_1170px_webp/public/2026-12/fig_2_adams_blog_part2.jpg.webp?itok=1E-5jQ7r",
+      "domain": "pg",
+      "tags": [
+        "TDE",
+        "审计",
+        "日志"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "mhp 用时间线和火焰图追踪数据库内存分配",
+      "summary": "向 MySQL 插入一份 JSON，进程增加的内存远超对象本身。为找出多出的内存用在哪里，Przemysław Malkowski 开发了开源工具 mhp。选取写入前后的一段时间，就能按数据库子系统、线程角色或 NUMA 节点查看分配与释放量，再从火焰图追到具体函数。分析结果可导出为独立的 HTML 文件。工具支持 MySQL、MariaDB 和 MongoDB 8.0 及以上版本，目前仍在测试，跟踪开销随采集方法和负载而变。",
+      "url": "https://www.percona.com/blog/open-the-black-box-live-memory-profiling-for-mysql-mariadb-and-mongodb/",
+      "author": "Przemysław Malkowski",
+      "source": "Percona",
+      "source_date": "2026-12-21",
+      "image": "https://www.percona.com/wp-content/uploads/2026/12/explore1.png",
+      "domain": "db",
+      "tags": [
+        "MySQL",
+        "MongoDB",
+        "内存",
+        "性能分析"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 修复逻辑复制进程被其他订阅误停的问题",
+      "summary": "删除订阅或变更属主时，系统会在锁内逐一复核工作进程槽位的归属，以免误停复用槽位的其他进程，修复回补至 15 分支。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=9f6cbe516a97b86d400e4a239443cf92d19c8f4c",
+      "author": "Zhijie Hou",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "并发"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 修复 JOIN USING 别名整行引用的字段错位",
+      "summary": "修复已回补至 16 分支，整行引用会保留连接条件列出的递归查询 SEARCH 和 CYCLE 附加列，并保留外连接的可空标记。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=dee477fc3c25975d5d72206abcfbf2152ff8dc29",
+      "author": "Richard Guo",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "CTE",
+        "查询解析"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 主干为四种语言新增全文检索配置",
+      "summary": "同步 Snowball 3.2.1 后，initdb 可按区域设置选用捷克语、波斯语、南索托语或乌克兰语的检索配置。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=7eaddf0708e7dcf981f5d0a3f8403bb533890eef",
+      "author": "Ismat Samadov",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "全文检索",
+        "Snowball"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "pgcopydb 合入迁移切换时丢失末尾事务的修复",
+      "summary": "维护者还确认 pg_auto_failover 已合入时间线分叉检测，pgloader 的 JVM 重写版已进主干，三款工具的新正式版均待发布。",
+      "url": "https://tapoueh.org/blog/2026/12/maintaining-pgloader-pgcopydb-and-pg_auto_failover-without-an-employer/",
+      "author": "Dimitri Fontaine",
+      "source": "tapoueh.org",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "pgcopydb",
+        "pgloader",
+        "高可用"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "PMM 3.12.0 开放 PostgreSQL 实时查询分析预览",
+      "summary": "实时视图可找出每条锁等待链最前端的阻塞事务，负责监控的主机需安装 3.12.0 或更新版本的 PMM Client。",
+      "url": "https://docs.percona.com/percona-monitoring-and-management/3/release-notes/3.12.0.html",
+      "author": "Percona",
+      "source": "Percona 文档",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "PMM",
+        "监控",
+        "锁等待"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Flink 2.4.0 允许区间外连接提前输出未匹配行",
+      "summary": "启用 EARLY_FIRE 后，匹配记录若在区间内稍后到达，Flink 会撤回先前结果，下游算子和写入端须能处理更新。",
+      "url": "https://flink.apache.org/2026/12/22/apache-flink-2.4.0-release-announcement/",
+      "author": "Apache Flink PMC",
+      "source": "Apache Flink",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Flink",
+        "SQL",
+        "流处理"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Elastic Stack 修复写入 Azure 仓库的快照损坏问题",
+      "summary": "9.5.9 和 8.19.27 两条版本线均已修复，官方分别建议用它们替换 9.5.8 和 8.19.26。",
+      "url": "https://www.elastic.co/blog/elastic-stack-9-5-9-released",
+      "author": "Vincent Deuschle",
+      "source": "Elastic",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Elasticsearch",
+        "快照",
+        "Azure"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Kubernetes 1.38 试行从 OCI 仓库拉取 seccomp 配置",
+      "summary": "启用实验功能后，Pod 必须用摘要固定配置版本，运行时合并配置时只能收紧节点基线，CRI-O 1.38 已支持。",
+      "url": "https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/",
+      "author": "Sascha Grunert",
+      "source": "Kubernetes",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kubernetes",
+        "OCI",
+        "seccomp"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "PostgreSQL 主干修复 xml2 内存不足时的后端崩溃",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=33d630d50b41ba2ce75422682aba3a047891307f",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "xml2",
+        "内存"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "psql 单步确认改动已合入主干，输入有误时重新询问",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=929b6673b8d3c34da8935881a67776b5bad7a634",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "psql",
+        "命令行"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "PBM 2.18 支持在 MongoDB 分片集群按集合做时间点恢复",
+      "summary": "",
+      "url": "https://docs.percona.com/percona-backup-mongodb/2.18.0/release-notes/2.18.0.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MongoDB",
+        "备份"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "MongoDB 的 ClusterSync 1.2 遇到目标库重名默认停止",
+      "summary": "",
+      "url": "https://docs.percona.com/percona-clustersync-for-mongodb/release-notes/1.2.0.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MongoDB",
+        "迁移"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "TiDB 升级演练因已同步的 DDL 尚未完成清理而超时",
+      "summary": "",
+      "url": "https://pingkai.cn/tidbcommunity/blog/ef20836a",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "TiDB",
+        "升级"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "PXC 9.7.4-4 严格模式下可再建无主键表，仍禁止写入",
+      "summary": "",
+      "url": "https://docs.percona.com/percona-xtradb-cluster/9.7/release-notes/9.7.4-4.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MySQL",
+        "PXC"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Realtime 用 eBPF 对实时通信请求逐用户限流",
+      "summary": "",
+      "url": "https://blog.cloudflare.com/dos-protection-stun-turn/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "eBPF",
+        "UDP"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Kubernetes 1.38 将 kubectl 用户偏好配置转为稳定功能",
+      "summary": "",
+      "url": "https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kubernetes",
+        "kubectl"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "JumpServer 5.3 将社区版单机部署的容器数从 9 个减至 6 个",
+      "summary": "",
+      "url": "https://www.jumpserver.org/blog/release-20261217.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "容器",
+        "JumpServer"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Spring Boot 4 接入 OpenTelemetry 时需区分两套启动器",
+      "summary": "",
+      "url": "https://www.cncf.io/blog/2026/12/17/instrumenting-spring-boot-4-with-the-opentelemetry-starter-and-micrometer/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "OpenTelemetry",
+        "可观测性"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Ziran 用 DuckDB 做统计计算，生成的 SQL 可导出复核",
+      "summary": "",
+      "url": "https://duckdb.org/2026/12/22/ziran-adi-duckdb",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "DuckDB",
+        "分析"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Fluid-Sinapis 0.1 用智能体管理 Alluxio 缓存预热与扩容",
+      "summary": "",
+      "url": "https://www.cncf.io/blog/2026/12/21/fluid-sinapis-intelligent-cloud-native-cache-management/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "Fluid",
+        "Kubernetes"
+      ],
+      "position": 26
+    }
+  ]
+}
