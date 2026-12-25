@@ -12,8 +12,8 @@ import sys
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-db', default='host=/tmp port=5432 dbname=data user=postgres',
-                        help='Source libpq DSN; defaults to local data on /tmp:5432 as postgres')
+    parser.add_argument('--source-db', default='pgext',
+                        help='Source libpq database name or service/DSN (default: %(default)s)')
     parser.add_argument('--input', type=Path, help='Read this fixed JSON.gz snapshot instead of the source DB')
     parser.add_argument('--export', type=Path, help='Write a fixed JSON.gz snapshot and exit without importing')
     parser.add_argument('--database', help='Override Django target database name, e.g. an isolated test DB')

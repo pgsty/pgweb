@@ -12,7 +12,7 @@ from .sync import json_text
 
 
 CACHE_KEY = 'pgweb:ext:cloud:v1'
-SOURCE_DSN = 'host=/tmp port=5432 dbname=data user=postgres'
+SOURCE_DSN = 'dbname=pgext'
 FORMAT = 'pgweb-cloud-v1'
 COLUMNS = {
     'cloud': ('service', 'pg_major', 'provider', 'service_name', 'engine_status',

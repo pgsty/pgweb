@@ -27,28 +27,28 @@
 中文输入法组字期间不会发起搜索。无 JavaScript 时，普通 GET 表单、分类和分页链接仍可使用。
 搜索匹配名称、项目、双语简介、标签、语言、许可证与厂商；界面和简介只显示中文，缺失中文时提示缺失，不回退成英文页。扩展正文仍通过外部文档链接提供，本站页面不渲染正文。
 
-2026-10-22 用户授权本地与生产 `pgweb` 同时保存 `pgext.universe` 和 `pgext.doc` 的固定快照副本。文档由 PGEXT 本地 `data` 库及其双语 stub 维护，保留 canonical ID/name，并与 Universe 一起校验。`pgext.doc` 是外部目录同步维护的数据库副本，不属于当前 Django 页面或搜索索引输入；历史迁移删除该表的说明不再代表现在的同步范围。例行维护遵循 PGEXT 的 Daily Universe Propagation，先备份与恢复验证，再做受锁和漂移检查保护的差异更新；仅 Universe 改变时刷新扩展搜索索引。
+PGWeb 保留 `pgext.universe` 与 `pgext.doc` 的快照，按 ID 和规范名成对核对。正文由 PGEXT 的双语 stub 维护，不参与本站页面和搜索。日常只核对差异，生产暂停写入。获准更新非生产库时，只有搜索输入变化才需重建扩展索引。
 下拉框计数按其余筛选条件计算；侧栏分类保留当前关键词和其他筛选。
 
 旧 `/ext/gis/`、`/ext/license/<值>/` 等地址 301 到对应查询条件；旧 `/ext/list/`、维度索引地址统一 301 到目录。
 旧 `/ext/<扩展名>/` 跳转到 `/e/<扩展名>/`，`lang`、`sort`、`view` 等旧展示参数移除，`repository` 转为 `repo`。
 搜索与筛选结果标记 `noindex,follow`，站点地图保留目录、云矩阵和扩展详情，不包含旧索引、单元格详情或英文地址。
 
-**权威输入是 PGEXT 元数据库，默认本地数据库 `data` 的 `pgext.universe`。**
+**目录来自 PGEXT 元数据库的 `pgext.universe`。本地源库用 `psql pgext` 连接。**
 `~/pgsty/pgext` 负责整理、加载该元数据库。先按 PGEXT 的流程更新源库，再运行本工具。
 PGEXT 网站和 `pgext/server/web` 是界面参考，不抓取网站页面作为数据源，也不使用旧的 `extension_all` 视图。
 
-PGWeb 在自己的数据库中保存 `pgext.universe`、`pgext.cloud`、`pgext.cloud_fact`；运行页面时只查询本地副本，不连接 PGEXT 源库。源库的 `pgext.doc` 保持原样，不再复制到 PGWeb。
+PGWeb 在自己的数据库中保存 `pgext.universe`、`pgext.cloud`、`pgext.cloud_fact`；运行页面时只查询本地副本，不连接 PGEXT 源库。正文副本独立维护，两个同步工具均不写 `pgext.doc`。
 功能分类的中文名称和配色是代码中的展示常量，计数来自 `universe`，不需要分类表。
 仓库来源使用 `universe.extra.repo`、`contrib`、`rpm_repo`、`deb_repo` 的已有来源标签。
 这些标签不代表具体平台的安装包可用性；这里没有 PKG 页面或包可用性矩阵。
 
-`ext.0001_catalog` 保留原迁移历史，`ext.0002_remove_doc` 删除 PGWeb 的 `pgext.doc` 副本。应用 `0002` 前先备份并恢复校验正文表，见下方归档说明。`ext.0003_cloud` 新增两张云支持表。
+历史迁移 `ext.0001_catalog` 创建目录，`ext.0002_remove_doc` 会删除 PGWeb 的 `pgext.doc` 副本，`ext.0003_cloud` 创建两张云支持表。现有站点须保留正文副本，日常同步不执行迁移。
 `universe` 保留源列类型、主键与名称唯一性，不引入对其他 PGEXT 表的外键；云事实通过扩展名称引用本地 Universe。扩展目录与 PostgreSQL 官方文档保持独立；三方组件文档仅提供外链。
 
 ## 云服务支持矩阵
 
-云资料继续由 `~/pgsty/pgext/cloud/` 归档和整理，权威数据为源库 `data.pgext.cloud` 与 `data.pgext.cloud_fact`。PGWeb 不增加厂商专用表、矩阵持久表或站内抓取器：
+云资料默认从本地 `pgext` 库的 `pgext.cloud` 与 `pgext.cloud_fact` 读取。PGWeb 不增加厂商专用表、矩阵持久表或站内抓取器。
 
 | 表 | 粒度与内容 |
 | --- | --- |
@@ -65,11 +65,9 @@ PGWeb 在自己的数据库中保存 `pgext.universe`、`pgext.cloud`、`pgext.c
 
 ### 加载与更新云资料
 
-先同步 Universe，再应用 `ext` 迁移。以下命令仅更新 Django 配置的本地目标库；源库只读：
+先核对本地站点库已有两张云支持表和对应的 Universe 记录。导出只读源库，导入仅用于获准更新的本地目标库。
 
 ```bash
-.venv/bin/python manage.py migrate ext
-
 # 固定同一份云资料与 Pigsty 包锚点
 .venv/bin/python tools/ext/sync_cloud.py --export data/ext/cloud.json.gz
 
@@ -78,19 +76,19 @@ PGWeb 在自己的数据库中保存 `pgext.universe`、`pgext.cloud`、`pgext.c
 .venv/bin/python tools/ext/sync_cloud.py --input data/ext/cloud.json.gz
 ```
 
-`--source-db` 默认 `host=/tmp port=5432 dbname=data user=postgres`；`--database` 可覆盖目标数据库名用于隔离验证。快照格式为 `pgweb-cloud-v1`，只有两张表，约 328 KiB。源读取使用只读一致性事务，目标按主键逐列比较、事务内仅更新变化行。重复加载同一快照为 no-op，目标独有事实保留并计数；规范名称缺失或原始名称冲突会阻断，要求先整理权威源。同步不改 Universe 或站内全文搜索索引。
+`--source-db` 默认使用本地 `pgext` 库；`--database` 可覆盖目标数据库名用于隔离验证。快照格式为 `pgweb-cloud-v1`，只有两张表，约 328 KiB。源读取使用只读一致性事务，目标按主键逐列比较、事务内仅更新变化行。重复加载同一快照为 no-op，目标独有事实保留并计数；规范名称缺失或原始名称冲突会阻断，要求先整理权威源。同步不改 Universe 或站内全文搜索索引。
 
 新服务通过新增 `cloud`/`cloud_fact` 数据自动进入页面、选择器及站点地图，无需写专用路由或模板。数据缓存最长 60 秒；导入会清除当前进程缓存，无需重启页面服务。新增代码和迁移仍须单独部署，本次本地集成不代表生产发布。
 
 ## 第一次加载
 
-在 PGWeb 项目根目录执行，使用 `.venv` 中的 Python。先应用迁移：
+在 PGWeb 项目根目录执行，使用 `.venv` 中的 Python。仅全新空白测试库可按下面的命令初始化。旧迁移会删除正文表，不能用它更新已有站点库。
 
 ```bash
 .venv/bin/python manage.py migrate ext
 ```
 
-本地默认从 libpq 可连接的 `data` 数据库读取，目标连接使用当前 PGWeb 的 `pgweb/settings_local.py`：
+本地默认从 `pgext` 数据库读取，目标连接使用当前 PGWeb 的 `pgweb/settings_local.py`：
 
 ```bash
 # 预览 universe 会新增、更新、保留多少记录，不写永久数据
@@ -106,8 +104,10 @@ PGWeb 在自己的数据库中保存 `pgext.universe`、`pgext.cloud`、`pgext.c
 
 ## 将同一份数据发布到本地与生产
 
-先在生产部署扩展应用和同步脚本，并应用迁移。生产连接通过 `ssh pg`，使用远端的 Django 配置，
-默认代码目录 `/data/app/pgsql.cc`。可用 `--ssh-host`、`--remote-root` 更换环境。
+生产写入暂停期间，仅使用下列本地步骤。
+
+获准发布后，先核对生产站点的代码、表结构与正文副本。当前生产应用使用 r1 的 `/data/app/pgweb` 和该目录的 Django 配置。
+工具默认远端仍指向旧回退实例，必须显式传入当前主机和目录。
 
 ```bash
 # 固定源库快照，只导出，不修改目标库；文件是压缩 JSON
@@ -118,8 +118,8 @@ PGWeb 在自己的数据库中保存 `pgext.universe`、`pgext.cloud`、`pgext.c
 .venv/bin/python tools/ext/sync_catalog.py --input /tmp/pgext-catalog.json.gz
 
 # 先预览，再加载生产
-.venv/bin/python tools/ext/sync_catalog.py --input /tmp/pgext-catalog.json.gz --target production --dry-run
-.venv/bin/python tools/ext/sync_catalog.py --input /tmp/pgext-catalog.json.gz --target production
+.venv/bin/python tools/ext/sync_catalog.py --input /tmp/pgext-catalog.json.gz --target production --ssh-host r1 --remote-root /data/app/pgweb --dry-run
+.venv/bin/python tools/ext/sync_catalog.py --input /tmp/pgext-catalog.json.gz --target production --ssh-host r1 --remote-root /data/app/pgweb
 ```
 
 源库的 `universe` 在只读、一致性快照中读取。格式 2 的快照只包含 `universe`，通过压缩后的 SSH 标准输入传输。旧格式 1 的两表快照会明确报错，需要用当前工具重新导出，不会悄悄重新导入正文。

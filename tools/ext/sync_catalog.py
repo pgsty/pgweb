@@ -14,7 +14,8 @@ import sys
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-db', default='data', help='Source libpq database name or service/DSN (default: data)')
+    parser.add_argument('--source-db', default='pgext',
+                        help='Source libpq database name or service/DSN (default: %(default)s)')
     parser.add_argument('--input', help='Read a saved .json.gz snapshot instead; - reads gzip from stdin')
     parser.add_argument('--export', type=Path, metavar='FILE.json.gz', help='Export a fixed, compressed snapshot and exit')
     parser.add_argument('--target', choices=['local', 'production'], default='local')
