@@ -1,0 +1,425 @@
+{
+  "date": "2026-12-21",
+  "origin": "2026-12-21 补刊，截稿 2026-12-21T23:28:22Z，按原作者文章、已合入提交与厂商公告复核",
+  "items": [
+    {
+      "tier": 1,
+      "title": "pg_receivewal 修复时间线切换时的 WAL 续传故障",
+      "summary": "备库提升为主库后，pg_receivewal 有时无法恢复接收日志。触发条件很具体，时间线恰好在 WAL 段边界切换，续传位置又正好落在旧时间线的终点。旧时间线上已经没有数据可传，服务器会跳过 COPY 模式，直接告知下一条时间线并返回命令完成消息。客户端此前一直期待进入 COPY 模式，无法处理这组消息。修复后，客户端可以沿新时间线继续接收 WAL。补丁已合入并注明回补至 PostgreSQL 15。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=523d2897d31fc5cd0f8555abba0ba250fd18ec5e",
+      "author": "Fujii Masao",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "WAL",
+        "故障切换",
+        "备份"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "pg_fil 用六套业务样例演示 PostgreSQL 的约束与并发控制",
+      "summary": "在 pg_fil 的短租样例里，排斥约束能防止同一间房被重复预订。两笔订单的入住日期只要重叠，数据库就会拒绝后一笔，已取消的订单则不参与检查。票务样例则让多个买家同时选座，用 SKIP LOCKED 跳过别人已锁定的座位。六套样例都用 SQL 生成数据，小端机器按同一规模生成的记录完全相同。修改数据的示例会自动回滚。自行安装需要 PostgreSQL 18 或更高版本，配套容器基于 PostgreSQL 19。",
+      "url": "https://people.planetpostgresql.org/devrim/index.php?/archives/139-pg_fil-Sample-Databases-for-PostgreSQL-in-2026.html",
+      "author": "Devrim GÜNDÜZ",
+      "source": "Devrim's PostgreSQL Blog",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "示例数据库",
+        "约束",
+        "行锁"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "chmig 用触发器迁移未开放逻辑复制的 PostgreSQL 实例",
+      "summary": "托管平台没有开放逻辑复制，也拿不到 WAL 归档时，仍可用 chmig 搬迁 PostgreSQL 数据库。工具在源库安装触发器，把全量复制期间的写入记到增量表里，再持续回放到目标库。角色和扩展要事先备好，迁移期间还得暂停修改表结构，连自动新建分区也要避开。切换时需先停写，等积压清空后核对数据、同步序列。确认新库运行正常再清理触发器和记录表，清理后就不能再用工具回退。",
+      "url": "https://clickhouse.com/blog/chmig-migrating-the-unmigrateable",
+      "author": "Colton Shepard",
+      "source": "ClickHouse",
+      "source_date": "2026-12-21",
+      "image": "https://clickhouse.com/uploads/chmig_Migrating_the_unmigrateable_2b30db5b17.png",
+      "domain": "pg",
+      "tags": [
+        "迁移",
+        "触发器",
+        "增量同步"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "MariaDB 分支实测中启动实例比创建快照更耗时",
+      "summary": "Roman Nozdrin 把创建 MariaDB 分支的各个步骤分开计时。在单盘测试中，数据量从约 1 GiB 增至 47 GiB，Btrfs 创建子卷快照只用 16 至 36 毫秒。有 5000 张表时，XFS 逐个克隆文件要花 1146 毫秒，Btrfs 只用 26 毫秒。从创建快照到能运行查询，时间主要花在启动数据库进程上。在线分支原型仅验证了关闭二进制日志等特定配置。分支和源库共用存储，不能替代独立备份。",
+      "url": "https://mariadb.org/an-experiment-in-local-mariadb-branching-with-filesystem-copy-on-write-part-2-test-results-and-benchmarks/",
+      "author": "Roman Nozdrin",
+      "source": "MariaDB Foundation",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MariaDB",
+        "写时复制",
+        "Btrfs"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "MySQL 写入吞吐相近，客户端每行 CPU 耗时最多相差约 18 倍",
+      "summary": "Percona 对比 13 种语言的 MySQL 客户端，分开统计两端的 CPU 时间。厂商称，512 个并发任务批量插入整数时，各组每秒写入 8.4 万至 8.85 万行，瓶颈都在服务端。每插入一行，C 和 Rust 客户端耗用的 CPU 时间不到 3.5 微秒，Ruby、JavaScript 和 TypeScript 则要 46 至 57 微秒。读取整数时，Python 线程又受全局解释器锁限制，两端 CPU 利用率都低，吞吐也低。",
+      "url": "https://www.percona.com/blog/popular-programming-languages-with-mysql-cpu-cost-and-shifting-rankings/",
+      "author": "Bogdan Degtyariov",
+      "source": "Percona",
+      "source_date": "2026-12-21",
+      "image": "https://raw.githubusercontent.com/Percona-Lab-results/mysql-lang-bench/ccc40ab3d95e2d16511fe735d21c7e28feaa6475/blog/png/post-2-w1-cpu.png",
+      "domain": "db",
+      "tags": [
+        "MySQL",
+        "性能测试",
+        "客户端"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Cloudflare 开放跨机房限流试用，边缘节点异步汇总请求数",
+      "summary": "同一把 API 密钥在 10 秒内分别经旧金山和伦敦发起 6 次请求，两地都没超过 10 次的限额，源站却收到了 12 次。Cloudflare 开始向部分客户提供全局限流。系统先比对计数器的指纹，发现同一计数器出现在多个机房后才同步增量。边缘节点按最近收到的总数就地判断，请求无需等待跨区往返。突发流量仍可能在同步间隙超额通过，单个机房达到阈值时会立即限流。按来源 IP 计数的规则仍在本地执行。",
+      "url": "https://blog.cloudflare.com/global-rate-limiting/",
+      "author": "Andrew Jeffery、Andrei Berlin、Daniele Molteni",
+      "source": "Cloudflare",
+      "source_date": "2026-12-21",
+      "image": "https://blog.cloudflare.com/_emdash/api/media/file/01MA5RPN05YF7KNV5281N7ZTZ9.png",
+      "domain": "cloud",
+      "tags": [
+        "限流",
+        "分布式系统",
+        "网络"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 截断提交时间戳文件前先推进最低恢复点",
+      "summary": "此前备库崩溃恢复后若过早提升，查询已清理的事务提交时间可能报文件缺失，按规定应返回 NULL。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=2e7abffd76c186eac4169cbdc37ad04bedeaa594",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "恢复",
+        "备库"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 修正并发 MERGE 的实际行数统计",
+      "summary": "并发更新使原本匹配的行不再匹配时，EXPLAIN ANALYZE 可能多算跳过的行数和外层计划返回的行数。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=ab30053466f83812b1e3f42dbcc3e567424bc32d",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "MERGE",
+        "执行计划"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 修复更新视图时的 RETURNING 子查询规划错误",
+      "summary": "对可自动更新的视图执行写操作时，若嵌套查询通过 OLD 或 NEW 引用由子查询生成的列，规划器可能在估算代价时报错。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=23099861b51ce37dab7c8cea03ba9f6be5fed2f2",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "视图",
+        "查询规划"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 修复增量备份把短读误判为文件截断的问题",
+      "summary": "旧实现可能将当前块及后续块全部补零，若这些块此后没再修改，回放 WAL 也无法恢复其内容，补丁注明回补至 PostgreSQL 17。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=2f2e51e9a28be3e7f2febd41d9a404c02462ae24",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "增量备份",
+        "短读"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Stormatics 复盘 tiket.com 的库存写入瓶颈",
+      "summary": "针对酒店库存表积累的逾 30 亿个死元组，作者建议先跳过值未变的更新、按分区调整自动清理，再重测写入能力。",
+      "url": "https://stormatics.tech/blogs/why-tiket-did-not-need-to-replace-postgres",
+      "author": "",
+      "source": "Stormatics",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "表膨胀",
+        "自动清理"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Neon Functions 支持 Python 3.14 运行时",
+      "summary": "开发者可以为每个函数选择运行时，让 FastAPI 或 Django 应用和同一分支的 TypeScript 服务共用数据库连接配置。",
+      "url": "https://neon.com/blog/build-your-python-backend-on-neon",
+      "author": "",
+      "source": "Neon",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Neon",
+        "Python",
+        "ASGI"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Amazon SQS 单条消息的属性上限从 10 个增至 100 个",
+      "summary": "标准队列、FIFO 队列及启用原始消息投递的 SNS 订阅均适用，属性和正文合计仍须控制在 1 MiB 以内。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-sqs-100-message-attributes/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "消息队列",
+        "SQS"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Cloudflare CLI 改用账户级 SQL 接口",
+      "summary": "脚本可用 CLOUDFLARE_ACCOUNT_ID 临时切换账户，查询指定区域时还要核对该区域是否归此账户所有。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-21-sql-account-scoped-endpoints/",
+      "author": "",
+      "source": "Cloudflare",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "SQL",
+        "命令行"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "pg_stat_io 修正缓冲区逐出与复用次数虚高的问题",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=f7651fed4c972caefe306e275091b5b77691ad38",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "统计",
+        "缓冲区"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "PostgreSQL 修复 io_uring 合并读取临时表时的断言误报",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=b737f47d98d58786404b0cdc99d40a04ed7091e7",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "io_uring",
+        "临时表"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "COPY FROM 跳过错误行时不再计算省略列的默认值",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=e619d88032b60d2c915c5106ea06efb780f98425",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "COPY",
+        "默认值"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "EDB 用三个实例演示 CloudNativePG 主备切换",
+      "summary": "",
+      "url": "https://www.enterprisedb.com/blog/postgresql-kubernetes-cloudnativepg-101",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "CloudNativePG",
+        "Kubernetes"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "PGConf.EU 的 PostgreSQL 值班事故圆桌录像已公开",
+      "summary": "",
+      "url": "https://vyruss.org/blog/panel-discussion-postgres-on-call-confessions-pgconfeu-2026.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "运维",
+        "PGConf.EU"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "S3 文件网关可通过 LDAPS 连接微软 AD",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/storage-gateway-ldaps-s3-file-gateway/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "S3",
+        "LDAPS"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "AWS Lambda 持久函数可按版本批量停止执行",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/lambda-bulk-stop-executions/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Lambda"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "VPC IPAM 策略可为公网 NLB 指定 IPv4 地址池",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/vpc-ipam-policies-support-nlb/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "AWS",
+        "IPAM"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 容器单实例默认上限翻倍至 8 vCPU",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-17-double-default-instance-limits/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "容器"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 为可观测数据和仪表盘增设三种账户角色",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-21-observability-and-dashboards-roles/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "可观测性"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 公测按策略分别授权四类 SSH 操作",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-infrastructure-ssh-allowed-actions/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "SSH"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 可将 API 令牌限定到指定 AI 网关",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-gateway-scoped-tokens/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "AI",
+        "Gateway"
+      ],
+      "position": 26
+    }
+  ]
+}
