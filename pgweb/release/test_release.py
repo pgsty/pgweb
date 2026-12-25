@@ -234,7 +234,8 @@ class ReleaseProcessingTests(TestCase):
         orgtype = OrganisationType.objects.create(typename='项目')
         org = Organisation.objects.create(name='PostgreSQL', orgtype=orgtype, url='https://postgresql.org')
         news = NewsArticle.objects.create(org=org, title='PostgreSQL 19 RC 1 发布', content='已审核的中文公告', modstate=2)
-        pinned = PinnedNewsArticle.objects.get()
+        # TransactionTestCase flushes the singleton seeded by news.0009 on --keepdb runs.
+        pinned, _ = PinnedNewsArticle.objects.get_or_create()
         release = {'date': date(2026, 10, 15), 'type': 'rc', 'versions': [ParsedVersion('19rc1')], 'news': {'id': news.pk}}
         with patch.object(CurrentRelease, 'get', return_value=release), patch.object(NewsArticle, 'on_approval') as email:
             call_command('process_release', dry_run=True, stdout=StringIO())
