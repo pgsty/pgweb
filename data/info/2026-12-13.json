@@ -1,0 +1,415 @@
+{
+  "date": "2026-12-13",
+  "origin": "PostgreSQL.org / Planet; PGNexus #345–358; Google Search/News attempts with Bing and web-search fallback; official feeds, GitHub and HN; cutoff 2026-12-13T23:29:34Z; archive 2026-12-13",
+  "items": [
+    {
+      "tier": 1,
+      "title": "RLS 子查询包装可能隐藏租户数据倾斜",
+      "summary": "将 RLS 策略中的用户函数包进子查询，能减少无索引扫描的逐行求值，却未必适合已有索引的查询。Radim Marek 在 PostgreSQL 19 上用百万行、多租户数据实测：索引条件本就可只求值一次，额外的 InitPlan 反而会隐藏大租户的高频值统计，使行数估算大幅偏低，改变连接计划并增加缓冲区访问。文中的热缓存测试并未证明耗时必然变差；调优应同时查看过滤位置、估算偏差与实际访问量。",
+      "url": "https://boringsql.com/posts/auth-uid-cargo-cult/",
+      "author": "Radim Marek",
+      "source": "boringSQL",
+      "source_date": "2026-12-13",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "RLS",
+        "查询优化"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "Hibernate 7 改变多类 PostgreSQL 异常",
+      "summary": "从 Hibernate 6.6 升到 7.4，应用即使编译通过，也可能改变数据库错误的重试行为。Chris van Eijk 对 34 类 PostgreSQL 语句错误做对照测试，发现其中 10 类异常类型变化，而 SQLSTATE 均保持不变：死锁与序列化失败改归悲观锁异常，权限错误改归认证异常，语句超时也不再沿用原来的类型。依赖异常类、日志级别或消息前缀的重试与告警规则，需要结合底层 SQLSTATE 重新回归。",
+      "url": "https://now-next.nl/en/insights/hibernate-6-to-7-postgresql-exceptions-changed/",
+      "author": "Chris van Eijk",
+      "source": "Now-Next",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Hibernate",
+        "客户端",
+        "迁移"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "Aurora DSQL 预览在线切换大版本",
+      "summary": "AWS 为 Aurora DSQL 预览在线大版本升级，首个目标是兼容 PostgreSQL 18 的 MVR 2026.1。新旧版本可同时访问同一份数据，应用先用指定版本的连接测试，再调整默认版本；旧版本退役前仍可切回，省去复制一套数据后再切换的步骤。目前预览仅适用于单区域临时集群，集群最长保留七天并会自动删除，尚不能当作生产升级方案。评估重点是客户端兼容、查询行为以及旧版本退役前的回退验证。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-major-version-upgrades-preview/",
+      "author": "AWS",
+      "source": "AWS",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Aurora DSQL",
+        "升级",
+        "预览"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "CouchDB 3.5.4 收紧复制权限并修复数据一致性",
+      "summary": "Apache CouchDB 3.5.4 修复九个安全漏洞，项目建议用户在公告后一周内升级，并计划随后公开漏洞详情。新版本要求复制接口使用管理员凭据与完整 URL，默认关闭重写处理器，同时修正带过滤条件的变更流跳过记录、复制修订树不一致和清除记录传播等问题。Nouveau 搜索也移出实验状态。已有部署升级前应检查复制账户、重写配置及下游变更订阅，避免权限收紧或行为修正影响现有数据管道。",
+      "url": "https://blog.couchdb.org/2026/12/08/3-5-4/",
+      "author": "Jan Lehnardt",
+      "source": "Apache CouchDB",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "安全",
+        "复制",
+        "数据完整性"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "MongoDB 9.0.9 修复越权与聚合数据错误",
+      "summary": "MongoDB 9.0.9 集中修复权限边界和数据正确性问题，包括部分分片命令绕过读取权限、证书内嵌角色未执行继承的认证限制，以及嵌套视图解析遗漏过滤条件。更新还处理聚合写入把输入误作操作符而损坏数据、集合迁移并发时建索引误报成功，以及异常关机后恢复反复崩溃。使用复杂视图、聚合写入和分片运维的团队，应将权限回归、结果校验与故障恢复一并纳入升级验收，不能仅以服务重启成功判断完成。",
+      "url": "https://www.mongodb.com/docs/manual/release-notes/9.0/#909---dec-8-2026",
+      "author": "MongoDB",
+      "source": "MongoDB 发布说明",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "安全",
+        "数据完整性",
+        "恢复"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "rqlite 将写入时钟纳入 Raft 日志",
+      "summary": "基于语句复制的 rqlite 原先需要改写 SQL 中的时间函数，否则各副本执行同一语句也可能写入不同时间。10.9.0 改为把时间戳放进 Raft 日志，再用定制 SQLite VFS 在写入执行与重放期间固定时钟，连默认值、触发器和绑定参数里的当前时间也可保持一致。读取连接仍使用正常时钟。这个变化减少了 SQL 改写遗漏，但本地时区转换与自行读取系统时钟的扩展仍需单独处理，不能推导成所有非确定性函数都已解决。",
+      "url": "https://philipotoole.com/teaching-distributed-sqlite-to-agree-on-what-time-it-is/",
+      "author": "Philip O’Toole",
+      "source": "Philip O’Toole",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SQLite",
+        "复制",
+        "一致性"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "db2_fdw 19.0 修复大对象丢字节并支持 PG19",
+      "summary": "修正 BLOB 分块丢字节、空大对象导致崩溃及数值类型导入失真，并让不支持下推的表达式留在本地执行。",
+      "url": "https://github.com/pg-fdw/db2_fdw/releases/tag/19.0.0",
+      "author": "db2_fdw 团队",
+      "source": "db2_fdw",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "FDW",
+        "数据完整性"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "pg_conduit 0.2 为任务编排加入故障转移恢复",
+      "summary": "测试版用租约与时间线隔离失效协调者，支持接管孤儿任务；运行状态默认写 WAL，升级需停下正在执行的任务。",
+      "url": "https://github.com/brunolnetto/pg_conduit/releases/tag/v0.2.0",
+      "author": "Bruno Peixoto",
+      "source": "pg_conduit",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "任务编排",
+        "高可用"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "Atlys 把事件校验前移，再迁入 ClickHouse",
+      "summary": "事件先经 API 校验与转换，再通过 NATS 缓冲写入；PostgreSQL 业务表走 CDC，迁移以双写和结果核对分阶段切换。",
+      "url": "https://clickhouse.com/blog/atlys-rebuilds-data-stack-on-clickhouse-cloud",
+      "author": "ClickHouse",
+      "source": "ClickHouse",
+      "source_date": "2026-12-03",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "数据管道",
+        "迁移"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "BOSS 用统一表示组合不同数据库执行内核",
+      "summary": "新论文将查询计划与数据放入同一表示，用成本优化器组合 Arrow 存储和 Velox 等执行内核，减少跨系统转换开销。",
+      "url": "https://link.springer.com/article/10.1007/s00778-026-01018-x",
+      "author": "Hubert Mohr-Daurat 等",
+      "source": "The VLDB Journal",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "查询优化",
+        "研究"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Meilisearch 1.60 收紧索引改名权限",
+      "summary": "新版校验改名目标的授权并隐藏日志中的 API 密钥，同时稳定向量存在性及嵌入错误过滤接口。",
+      "url": "https://github.com/meilisearch/meilisearch/releases/tag/v1.60.0",
+      "author": "Meilisearch 团队",
+      "source": "Meilisearch",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "搜索",
+        "安全"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Bigtable 按访问模式拆解查询延迟",
+      "summary": "正式功能将请求分成点查、稀疏扫描等十类，可按表与应用配置关联尾延迟和扫描效率，定位聚合指标掩盖的慢查询。",
+      "url": "https://cloud.google.com/blog/products/databases/understanding-your-bigtable-traffic-with-bigtable-access-patterns",
+      "author": "Anton Gething、Kanchi Pardhi",
+      "source": "Google Cloud",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "监控",
+        "性能"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "AWS STS 允许身份提供方约束联合会话",
+      "summary": "OIDC 令牌中的可选声明可限制允许承担的角色、会话名称与最长时长，为临时凭据增加身份提供方侧控制。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/sts-oidc-federation-controls/",
+      "author": "AWS",
+      "source": "AWS",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "身份认证",
+        "权限"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "PostgresAI v4 用 Parquet 保留数据库实验指标",
+      "summary": "公测版以 Rust 采集器写入本地或 S3，再由受资源限制的只读 DuckDB 进程查询，实验库销毁后仍可分析监控记录。",
+      "url": "https://postgres.ai/blog/20261208-monitoring-v4",
+      "author": "Denis Morozov",
+      "source": "PostgresAI",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "PostgreSQL",
+        "监控"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "pgbreaker 按查询、数据库和角色限制并发与速率",
+      "summary": "",
+      "url": "https://github.com/cwj2001/pgbreaker/releases/tag/v0.1.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-05",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "限流"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "PLJS 1.0.6 保留 SQLSTATE 并修正域类型转换",
+      "summary": "",
+      "url": "https://github.com/plv8/pljs/blob/main/docs/CHANGELOG.md",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "JavaScript"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "IBM 的 PG Gen1 至 Gen2 迁移新增六个区域",
+      "summary": "",
+      "url": "https://cloud.ibm.com/docs/databases-for-postgresql-gen2?topic=databases-for-postgresql-gen2-postgresql-relnotes#cloud-databases-for-postgresql-gen2-10dec2026",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "云数据库"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "RDS Oracle 引入十月补丁，覆盖 14 项安全修复",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/rds-oracle-oct-2026-ru-spb/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "安全"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "S3 Tables 单桶表数上限增至十万",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/s3-tables-100k-per-bucket/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Iceberg"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "CloudFormation 可向整个组织共享私有资源类型",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/cloudformation-registry-org-sharing/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "基础设施即代码"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Route 53 支持第二代多机架 Outposts 的 DNS",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/route-53-resolver-outpost-gen-2/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "DNS"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "HealthOmics 可从 S3 文件传入六万条输入 URI",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-healthomics-run-parameters-by-reference/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "工作流"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 可记录实际协商的 TLS 密钥交换组",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-11-tls-client-key-exchange-group/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "TLS"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Radar 可查 CVE 利用概率的变化历史",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-10-radar-zero-wire-cve-insights/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "漏洞情报"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "NeptuneMemory 用图数据库保存跨会话代理记忆",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/neptunememory-amazon-neptune/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "图数据库"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare AI Gateway 支持按策略设置预算告警",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-10-policy-spend-alerts/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "成本控制"
+      ],
+      "position": 26
+    }
+  ]
+}

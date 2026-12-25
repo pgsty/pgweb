@@ -1,0 +1,423 @@
+{
+  "date": "2026-12-12",
+  "origin": "PostgreSQL.org news/events/security; Planet PostgreSQL; PGNexus #344–357; official blogs/RSS/GitHub releases; HN Top/New/Show/Ask; Bing and web search; collected before 2026-12-13 07:30:34 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "用 DWARF 与 eBPF 追踪生产版 PostgreSQL",
+      "summary": "生产环境中的 PostgreSQL 通常经过编译优化，函数内联、参数改写和符号剥离会让常规探针失效。Jan Nidzwetzki 为 pg-lock-tracer 0.8.1 加入实验性支持，利用匹配构建的调试符号与 DWARF 信息定位优化后的函数和参数，让锁行为分析更接近实际部署。它仍有明确边界：调用栈需要帧指针，完全内联的函数缺少返回探针，被优化掉的参数也无法恢复；使用前应核对二进制与调试信息是否对应。",
+      "url": "https://jnidzwetzki.github.io/2026/12/12/tracing-postgresql-production-builds-ebpf-dwarf.html",
+      "author": "Jan Nidzwetzki",
+      "source": "Jan Nidzwetzki",
+      "source_date": "2026-12-12",
+      "image": "https://jnidzwetzki.github.io/assets/img/ebpf-dwarf/header_thumbnail.png",
+      "domain": "pg",
+      "tags": [
+        "性能",
+        "可观测性",
+        "锁"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "DBLab 5 测试版加入数据库保存点与原地回退",
+      "summary": "PostgresAI 发布 DBLab 5 与 DBLab Cloud 测试版，在写时复制克隆之上增加命名保存点和回退，便于反复验证数据修改与迁移。回退可保留连接地址，但会重启 PostgreSQL，客户端仍需重连。新版还利用 PG18 及以上版本的同实例子克隆降低额外内存开销，并引入逻辑 CDC 同步及写入前按列脱敏。团队可在接近生产的数据上重复实验，但脱敏范围取决于规则配置，共享算力和 I/O 也不代表性能隔离。",
+      "url": "https://postgres.ai/blog/20261211-dblab-5-and-dblab-cloud",
+      "author": "Nikolay Samokhvalov",
+      "source": "PostgresAI",
+      "source_date": "2026-12-11",
+      "image": "https://postgres.ai/assets/blog/20261210-dblab-5-and-dblab-cloud-og.png",
+      "domain": "pg",
+      "tags": [
+        "开发测试",
+        "克隆",
+        "脱敏"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "InfluxData 披露 CI 入侵与部分支持数据外泄",
+      "summary": "InfluxData 披露，12 月 8 日发现 CI 系统遭未授权访问，已撤销涉事 GitHub 令牌并开展调查。公司确认少数客户交给支持团队的工作负载分析数据被下载；部分历史支持凭据曾暴露，但尚未发现这些凭据被读取或外传的证据。Cloud 1 少数集群的疑似访问仍在核查，Cloud 2、Cloud 3 及已发布软件未发现受侵证据。公告建议撤销或轮换曾提交给支持团队且仍有效的凭据，并检查相关访问日志。",
+      "url": "https://www.influxdata.com/blog/influxdata-ci-systems-security-advisory/",
+      "author": "Peter Albert",
+      "source": "InfluxData",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "安全",
+        "供应链",
+        "凭据"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "QuestDB 10.3 降低乱序写入开销并收紧 HTTP 访问",
+      "summary": "QuestDB 10.3 默认对分区 WAL 表启用合并追加机制，让迟到数据只追加受影响的时间范围，并增加 5 至 30 分钟分区及实时视图恢复改进。升级同时改变 HTTP 默认行为：跨源浏览器请求和未启用认证时的自定义主机名需要显式配置，否则可能收到 403。旧版本无法直接打开经新版修改的表，新增分钟分区也不兼容旧版。运维团队应先核对客户端来源、代理设置与降级准备，再安排切换。",
+      "url": "https://github.com/questdb/questdb/releases/tag/10.3.0",
+      "author": "QuestDB",
+      "source": "QuestDB",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "版本发布",
+        "时序数据",
+        "兼容性"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Cloudflare 将提前重签托管证书并切换 P-384",
+      "summary": "Cloudflare 公布托管证书的具体换发安排：计划在 2027 年 1 月 15 日前，将访客连接中使用 P-256 的托管证书提前重签，证书链中的 CA 密钥与叶证书密钥一并改用 P-384，不等待正常续期。自行上传证书的客户则需在 2 月 23 日前处理含 P-256 CA 的证书链。本次是此前迁移计划的新执行步骤；P-384 仍是传统椭圆曲线，只为后量子证书普及前提供过渡，不能等同于已完成后量子认证。",
+      "url": "https://blog.cloudflare.com/pq-your-domain/",
+      "author": "Sharon Goldberg、Alex Krivit、Steve Goldsmith",
+      "source": "Cloudflare",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "TLS",
+        "证书",
+        "迁移"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Prometheus 3.17 修复恢复丢样本与摄入假成功",
+      "summary": "Prometheus 3.17 修复多条影响监控数据完整性的路径：新时序并发追加及逐出后重建可能导致 WAL 重放丢样本，低流量实例的块文件编号复用也可能让重启后的乱序样本消失。新版保持文件编号单调，并修正对应重放逻辑。OTLP 摄入提交失败时将返回错误，避免发送端收到成功响应而放弃重试；promtool 检查到损坏块也不再成功退出。这批变化涉及实际数据恢复与告警依据，升级验证应覆盖重启、乱序写入和失败重试。",
+      "url": "https://github.com/prometheus/prometheus/releases/tag/v3.17.0",
+      "author": "Prometheus",
+      "source": "Prometheus",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "监控",
+        "数据完整性",
+        "恢复"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PostgresAI 集成 pgprism 执行计划诊断",
+      "summary": "保存的计划可在浏览器本地展示五种视图、七项指标和十二类诊断，并关联数据库版本、表结构与具体计划节点。",
+      "url": "https://postgres.ai/blog/20261211-sql-optimization-history-pgprism",
+      "author": "Tanya Samokhvalova",
+      "source": "PostgresAI",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "执行计划",
+        "诊断"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "RLS 审查应把视图访问纳入可重复的租户测试",
+      "summary": "UnitAutogen 用视图所有者权限改变隔离结果的案例，说明应固定角色、租户与预期行数，随迁移重跑验证。",
+      "url": "https://unitautogen.com/blog/manual-rls-review-is-an-opinion.html",
+      "author": "Munaf Khatri",
+      "source": "UnitAutogen",
+      "source_date": "2026-12-12",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "行级安全",
+        "测试"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "pganalyze 给出年度 PostgreSQL 性能体检清单",
+      "summary": "讲座从等待事件、检查点触发原因和 SLRU 缓存入手，并提醒删除索引前合并考察主库与只读副本的使用统计。",
+      "url": "https://pganalyze.com/webinars/postgres-performance-best-practices",
+      "author": "Lukas Fittl",
+      "source": "pganalyze",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "性能",
+        "运维"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "epilot 用事件流水线与行策略隔离租户分析",
+      "summary": "业务变更经 EventBridge、SQS 和 Lambda 写入 ClickHouse，以租户用户和行策略隔离数据，内部负载另配算力。",
+      "url": "https://clickhouse.com/blog/epilot-clickhouse-data-platform",
+      "author": "ClickHouse",
+      "source": "ClickHouse",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "数据管道",
+        "多租户"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "MySQL 行锁诊断需关联阻塞链与事务寿命",
+      "summary": "Umesh Shastry 的生产案例将锁等待、锁内存与热点行联系起来，结合等待关系和事务年龄定位根因，并给出持续告警方法。",
+      "url": "https://ushastry.blogspot.com/2026/12/diagnosing-mysql-at-scale-part-4-row.html",
+      "author": "Umesh Shastry",
+      "source": "MySQL under_the_hood",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "锁",
+        "诊断"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "OpenSearch 域可直接摄入 S3 结构化数据",
+      "summary": "支持 JSON 回填与新对象持续摄入，处理使用现有域算力并沿用细粒度访问控制，初期覆盖七个区域。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-opensearch-intelligent-ingestion-domain-structured-data-s3/",
+      "author": "AWS",
+      "source": "AWS",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "摄入",
+        "对象存储"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "NetBird 0.85.1 收紧企业集成的私网端点访问",
+      "summary": "事件流、EDR 与身份提供商集成默认拒绝私网目标，依赖内部服务的部署升级前需检查并显式允许相应端点。",
+      "url": "https://github.com/netbirdio/netbird/releases/tag/v0.85.1",
+      "author": "NetBird",
+      "source": "NetBird",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络",
+        "兼容性"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Encore 将数据库与队列声明抽成开放 Cloud SDK",
+      "summary": "新 SDK 可接入既有应用，用真实本地服务验证代码，再由平台部署到自有 AWS 或 GCP，代理无需直接持有云凭据。",
+      "url": "https://encore.dev/blog/introducing-cloud-sdk",
+      "author": "Marcus Kohlberg",
+      "source": "Encore",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "开发工具",
+        "基础设施"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "TablePlus 27.5 支持 PG 自定义类型与 PG19 备份",
+      "summary": "",
+      "url": "https://api.tableplus.com/blog/2017/02/changelogs.html#version-2750-862---postgresql-types-and-motherduck",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "客户端"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "P2D2 2027 定于 5 月 18—19 日举行",
+      "summary": "",
+      "url": "https://pgsql.cc/about/news/postgresql-2027-5-1819-3475/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "社区活动"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "RDS SQL Server 自带介质部署支持大版本升级",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/rds-sql-server-byom-and-developer-edition-enhancements/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "升级"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "S3 Tables 增加分钟级复制进度指标",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/s3-tables-cloudwatch-metrics/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "复制",
+        "监控"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "MSK Express 支持按偏移量提前删除 Kafka 记录",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/msk-express-deleterecords-api/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "消息队列"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "CloudFront 私网源站支持 NLB 的 TLS 监听器",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-cloudfront-vpc-origins-nlb-tls/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络",
+        "TLS"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "AWS 工作负载凭据提供器可跨区域读取备用密钥",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-workload-credentials-provider-failover/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "凭据",
+        "容灾"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Direct Connect 用 BGP 社区值通告计划维护",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/direct-connect-maintenance-bgp/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络",
+        "维护"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "EKS 可逐节点检查 CA 轮换就绪状态",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/eks-cluster-insights-ca-rotation-status/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Kubernetes",
+        "证书"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 安全联系信息与扫描设置可用 Terraform 管理",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-09-security-center-terraform/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "配置管理"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Browser Run 修复脚本与等待参数未生效问题",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-09-br-quick-actions-validation/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-09",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "浏览器",
+        "接口"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Traefik 3.8.2 补充上游传输的 TLS 配置选项",
+      "summary": "",
+      "url": "https://github.com/traefik/traefik/releases/tag/v3.8.2",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "代理",
+        "TLS"
+      ],
+      "position": 26
+    }
+  ]
+}

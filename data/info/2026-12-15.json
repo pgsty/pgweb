@@ -1,0 +1,410 @@
+{
+  "date": "2026-12-15",
+  "origin": "PGSQL.CC independent collection; cutoff 2026-12-16 07:26:28 Asia/Shanghai; PostgreSQL.org, Planet, PGNexus #347–360, official sources and searches",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PG 修复大关系分段的增量备份偏移溢出",
+      "summary": "PostgreSQL 已合入一项增量备份修复：自行编译时若把关系文件分段设为大于 4 GB，部分文件偏移计算会因使用 32 位整数而溢出。改动涉及基础备份、增量备份及备份合并后的文件重建路径，并回补至首次提供增量备份的 PG17。这个条件针对非默认分段构建，不能据此判断所有实例的备份都有问题。采用大分段的团队应核对构建选项与备份恢复链，关注包含此修复的后续小版本；本次确认的是源码提交，并非新的正式版本发布。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=adf981f7f6be8c23f39a6f04895d86285d0e6d64",
+      "author": "Heikki Linnakangas",
+      "source": "PostgreSQL",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "数据完整性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "PgBouncer 1.26.2 修复十项安全漏洞",
+      "summary": "PgBouncer 发布 1.26.2，修复十项安全漏洞，项目建议所有用户升级。问题覆盖认证绕过、连接池中的权限隔离，以及多种内存错误和拒绝服务风险；其中包含对早期安全修复不完整之处的补正。不同漏洞受认证方式、连接池模式和配置影响，不能只凭使用 SCRAM 或会话池便认为整体安全。维护团队应尽快安排升级，核对认证与池化配置，并回归登录、预备语句和故障重连流程；本版还修复数据库关闭过程中的崩溃及 OpenSSL 4.0 构建问题。",
+      "url": "https://www.pgbouncer.org/2026/12/pgbouncer-1-26-2",
+      "author": "PgBouncer 项目组",
+      "source": "PgBouncer",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "连接池"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "Patroni 4.1.6 支持 PG19 并加固主备切换",
+      "summary": "Patroni 4.1.6 补齐 PG19 配置校验、恢复状态识别和主机配置文件管理，同时修复同步复制法定人数变更、Kubernetes 主节点锁与 watchdog 的边界情况。配置文件改为原子替换，降低写入中断留下残缺配置的风险；要求 watchdog 的部署若无法设置安全超时，将拒绝升主。REST API 新增握手与请求超时，避免连接长期停滞。另有 4.0.12 维护版同步发布，升级前应分别核对对应版本说明与切换行为。",
+      "url": "https://github.com/patroni/patroni/releases/tag/v4.1.6",
+      "author": "Patroni Contributors",
+      "source": "Patroni",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "高可用",
+        "复制"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Cygnet 1.3 修正 SQL 语义与事务假成功",
+      "summary": "Python 异步 ORM Cygnet 发布 1.3.0，重点修正可能改变查询结果或掩盖事务失败的行为。嵌套表达式现在保留括号，混合集合操作按调用顺序求值；两个驱动适配器都会识别提交实际返回回滚的情况，提前退出结果流也不再中止外层事务。新版本还加入行值比较、复合 IN 与带条件的冲突更新，并提前拒绝多类无效查询。由于生成 SQL 和校验规则均有变化，既有应用需要核对行为变更，尤其是复杂表达式、流式读取和事务错误处理。",
+      "url": "https://github.com/Xof/cygnet/blob/main/RELEASE_NOTES.md",
+      "author": "PGX, Inc.",
+      "source": "Cygnet",
+      "source_date": "2026-12-12",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "开发",
+        "事务"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "配置 PG 内存与检查点须联合估算最坏开销",
+      "summary": "Data Egret 以 PG18 实测说明内存、WAL 与检查点如何相互影响。work_mem 限制的是单个排序或哈希操作，并行工作进程还会扩大总消耗，不能当作每个连接的统一预算。文章结合源码解释 WAL 量触发检查点的提前量，以及写入节奏同时受时间和 WAL 进度约束的原因。减少检查点可以降低全页镜像与写入压力，却增加恢复时间和磁盘需求；参数示例应结合并发、存储能力和恢复目标评估，再用检查点日志与统计视图验证。",
+      "url": "https://dataegret.com/2026/12/default-postgresql-conf-part-2-memory-wal-checkpoints/",
+      "author": "Ilya Kosmodemiansky",
+      "source": "Data Egret",
+      "source_date": "2026-12-15",
+      "image": "https://dataegret.com/wp-content/uploads/2026/12/og-postgresql-conf-part-2-checkpoint_2.png",
+      "domain": "pg",
+      "tags": [
+        "配置",
+        "性能"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Kafka ClickPipes 以可重放批次实现恰好一次",
+      "summary": "ClickHouse 详解 Kafka 恰好一次摄入模式：写入前先在事务元数据存储中记录分区和偏移范围，成功后推进高水位；故障重读时按原有边界重建批次，再利用去重令牌避免重复入库。这解决了数据库写入成功但 Kafka 位移提交未确认的窗口，仅对重试请求做内容哈希并不足够。新模式必须按单分区组织批次，厂商称分区合理时吞吐代价约为 4%—5%；低流量分区过多仍会制造细碎数据块，容量规划需同时考虑分区分布、合并压力和副本规格。",
+      "url": "https://clickhouse.com/blog/a-deep-dive-into-exactly-once-ingestion-in-kafka-clickpipes",
+      "author": "Geoff Genz",
+      "source": "ClickHouse",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "流处理",
+        "一致性"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "pg_log_streamer 通过 QUIC 输出结构化 PG 日志",
+      "summary": "后台进程发送 MessagePack 记录；缓冲区满时丢弃并计数，避免日志传输阻塞数据库后端。",
+      "url": "https://pgsql.cc/about/news/pg_log_streamer-100-3490/",
+      "author": "",
+      "source": "PGX, Inc.",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "日志",
+        "扩展"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "定位 PG 阻塞链须区分持锁者与排队者",
+      "summary": "实测说明等待中的表结构变更也能挡住后续读取，取消排队的变更有时即可解除拥堵，无需终止最初事务。",
+      "url": "https://www.oreonit.com/how-to-find-blocking-queries-postgresql/",
+      "author": "",
+      "source": "Oreon",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "锁",
+        "运维"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "ClickHouse 托管 PG 支持自助配置 PrivateLink",
+      "summary": "端点须显式加入允许列表，可连接 PostgreSQL 与 PgBouncer，入口随主库切换，且仅承接来自客户 VPC 的入站连接。",
+      "url": "https://clickhouse.com/blog/self-service-aws-privatelink-for-clickhouse-managed-postgres",
+      "author": "",
+      "source": "ClickHouse",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "云数据库",
+        "网络"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "TAF 5.0 串联源码构建与数据库性能回归",
+      "summary": "新增历史结果 Web 界面和持续性能变化检测；框架支持多种数据库，当前源码构建与深入诊断以 MariaDB 最完整。",
+      "url": "https://mariadb.org/taf-5-0-connecting-the-pieces-of-database-performance-engineering/",
+      "author": "",
+      "source": "MariaDB Foundation",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "性能",
+        "测试"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "AccessMRF 用浏览器查询十 TB 医疗价格数据",
+      "summary": "原始数据转为 Parquet 与每日冻结的 DuckLake 快照，DuckDB-Wasm 在客户端执行 SQL，只获取查询所需的数据。",
+      "url": "https://duckdb.org/2026/12/15/accessmrf-browser-healthcare-prices",
+      "author": "",
+      "source": "DuckDB",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "分析",
+        "湖仓"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "ClickHouse Cloud 横向自动扩缩容正式可用",
+      "summary": "副本数量随并发负载变化；单条查询超出副本内存时，增加副本仍无法替代纵向扩容，客户端连接也需及时重新分布。",
+      "url": "https://clickhouse.com/blog/horizontal-autoscaling-in-clickhouse-cloud",
+      "author": "",
+      "source": "ClickHouse",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "扩缩容"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "OpenEverest 实测 DuckDB 查询节点缩容至零",
+      "summary": "只读端点由常驻网关唤醒计算节点，PG 目录和对象存储继续运行；冷启动与并发限制仍需客户端预算和重试。",
+      "url": "https://openeverest.io/blog/duckdb-scale-to-zero-tested/",
+      "author": "",
+      "source": "OpenEverest",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "湖仓",
+        "Kubernetes"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "AWS 托管 Flink 以蓝绿交接减少更新停顿",
+      "summary": "Flink 2.2 起自动采用新流程；厂商称更新、维护与伸缩的停顿较开源实现至少减少 70%，并保留原处理语义。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/managed-flink-reduces-downtime/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "流处理",
+        "运维"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "pgmetrics 1.20 采集 PG19 恢复与锁统计",
+      "summary": "",
+      "url": "https://github.com/rapidloop/pgmetrics/releases/tag/v1.20.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "监控"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "Basin SQL 可启用自动表统计改善连接计划",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-15-automatic-statistics/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "优化器"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "AWS Private CA 可在一次调用中返回证书链",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/private-ca-synchronous-issuance/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "证书"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "Deadline Cloud 单个托管机群支持跨区域运行",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/deadline-cloud-multi-region-fleets/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "调度"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "SES 日志标明 SMTP 中继拒收的收件人",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/ses-mail-manager-smtp-relay-logs/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "日志"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "FSx for Lustre 增加自动导入导出成败指标",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-fsx-lustre-cloudwatch-metrics/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "存储",
+        "监控"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "EKS 向 EventBridge 发布集群生命周期事件",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-eks-event-notifications-eventbridge/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Kubernetes"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "EKS Auto Mode 支持自定义 CoreDNS 配置",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/eks-auto-mode-custom-coredns/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "DNS"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "AWS 防火墙容器筛选支持 OR 与 NOT 条件",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/network-firewall-logical-operators/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "OpenEverest 用户插件可引用外部凭据 Secret",
+      "summary": "",
+      "url": "https://openeverest.io/new/2026-12-12-plugin-user-management-external-credential-secrets/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-12",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "凭据"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 浏览器隔离公测屏幕水印",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-14-screen-watermarking/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "访问控制"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "AI Gateway 自定义域名可承接统一 REST API",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-15-custom-domains-rest-api/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "网关"
+      ],
+      "position": 26
+    }
+  ]
+}

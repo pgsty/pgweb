@@ -1,0 +1,442 @@
+{
+  "date": "2026-12-20",
+  "origin": "PGSQL.CC 主动采集；截稿 2026-12-21 07:28:06 Asia/Shanghai；覆盖 2026-12-07 至截稿（14 天）；官方新闻/安全/活动、Planet PostgreSQL、PG Git、PGNexus #352–365、AWS、MariaDB、Percona、Kubernetes、Cloudflare 及其他项目一手页面。",
+  "items": [
+    {
+      "tier": 1,
+      "title": "LogIndex Part III 拆解主库写入路径扩展",
+      "summary": "共享存储写入路径受 flush list、缓冲区映射、XLog 队列和 LogIndex 哈希锁竞争影响。Awide 将 flush list 拆为 64 个分区，把 buffer map 提到 4096 个分区、哈希锁提到 1024 个，并用最小 LSN 堆维护一致 LSN；XLog 队列把等待移出临界区，以 128 位 CAS 分配 WAL 与队列位置。文章还分析伪共享和多 worker 扫描代价。",
+      "url": "https://awide.tech/blog/scaling-primary-write-path",
+      "author": "Semyon Binev",
+      "source": "Awide Labs",
+      "source_date": "2026-12-20",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "性能",
+        "存储",
+        "并发"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "磁盘耗尽时 PostgreSQL 如何报错与恢复",
+      "summary": "PostgreSQL 报 53100 不等于数据库已损坏：数据文件和临时文件耗尽通常只回滚语句，pg_wal 写满则会触发 PANIC 并让恢复消耗空间。Now-Next 在 PostgreSQL 16.15、17.11、18.6 上填满 data、pg_wal 和 /dev/shm，记录 COPY、CREATE INDEX、VACUUM、TRUNCATE、关机与重启表现。文章说明失败批量写入会留下死元组，排查必须结合路径和严重级别。",
+      "url": "https://now-next.nl/en/insights/postgresql-could-not-extend-file-no-space-left-on-device/",
+      "author": "Chris van Eijk",
+      "source": "Now-Next",
+      "source_date": "2026-12-20",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "运维",
+        "存储",
+        "数据完整性"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "ProxySQL 3.1.14 成为最新稳定系列",
+      "summary": "ProxySQL 3.1.14 成为社区最新稳定系列，3.0 及更早版本转入遗留维护；它为 PostgreSQL 代理加入 PROXY protocol v1 地址透传、SCRAM-SHA-256-PLUS TLS channel binding 和生成兼容 verifier 的管理函数，并改善连接池排空。同期 4.0.14 仍是预览版，加入 TCP 代理和集群 leader election。升级前要检查前端 TLS 证书信任。",
+      "url": "https://www.proxysql.com/blog/releasing-proxysql-v3-1-14-and-v4-0-14",
+      "author": "ProxySQL",
+      "source": "ProxySQL",
+      "source_date": "2026-12-19",
+      "image": "https://proxysql.com/blog/releasing-proxysql-v3-1-14-and-v4-0-14/hero.webp",
+      "domain": "pg",
+      "tags": [
+        "代理",
+        "认证",
+        "高可用"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "MariaDB DuckDB 2.0.1 收紧 SQL 执行并简化装载",
+      "summary": "MariaDB DuckDB 2.0.1 更新嵌入式 DuckDB 库，修复表达式默认值的 SQL 注入解释歧义，并让符合条件的 SELECT 通过 PEG 解析器决定是否下推；同时修正 TIME、跨引擎转换和锁定查询等兼容性问题。引擎可从 Parquet、CSV、JSON 装载到 DuckDB 表，再用 INSERT … SELECT 写回 InnoDB。升级前需核对 TIMESTAMP/时区修正。",
+      "url": "https://mariadb.org/mariadb-duckdb-2-0-1-safer-sql-execution-and-easier-data-loading/",
+      "author": "Roman Nozdrin",
+      "source": "MariaDB",
+      "source_date": "2026-12-20",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MariaDB",
+        "DuckDB",
+        "安全",
+        "数据装载"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "AWS 用 Iceberg 物化视图串起 SQL 数据管线",
+      "summary": "AWS 为 Glue 6.1 和 EMR 8.2 增加 Iceberg 物化视图，可用 SQL 把原始、清洗和服务层串成增量刷新的数据管线。当前刷新覆盖投影、过滤和内连接，只合并变更行；Lake Formation 权限会限制视图可见数据，CREATE OR REPLACE 可原位修改而不中断读者。AWS 测试称代表性分析套件比直接查询底表快 9 倍，实际收益仍取决于变更比例和负载。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/iceberg-materialized-views-for-data-pipelines/",
+      "author": "Amazon Web Services",
+      "source": "AWS",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Iceberg",
+        "数据管线",
+        "物化视图"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Aurora DSQL 支持三活多地域集群互联",
+      "summary": "Aurora DSQL 将多地域集群从“两活一见证”扩展到三活互联：三个区域各有独立端点和完整数据副本，应用可在任一区域读写同一个强一致数据库。旧拓扑的见证区只保存加密事务日志、没有端点和数据访问；新拓扑创建集群时直接选择三个活动区域。该能力覆盖 Aurora DSQL 已支持多地域集群的 AWS 区域，适合评估跨区域写入和故障切换，但三份数据副本也要重新核算延迟、容量与区域成本。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-three-active-multi-region-cluster-peering/",
+      "author": "Amazon Web Services",
+      "source": "AWS",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Aurora DSQL",
+        "多地域",
+        "一致性"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "pg_search_path_guard 首次发布保护执行路径",
+      "summary": "1.0.0 通过扩展在检测到不安全的 search_path 时阻止执行，面向防止对象劫持的连接与函数环境。",
+      "url": "https://github.com/okbob/pg_search_path_guard/releases/tag/1.0.0",
+      "author": "Pavel Stehule",
+      "source": "GitHub",
+      "source_date": "2026-12-20",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "扩展"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "Cloudflare CWS proxy 0.4.0 调整策略匹配与敏感头",
+      "summary": "新版本改用最具体的 Domain ACL，向策略提供原始敏感请求头并新增资源过滤字段；升级需检查依赖这些字段的规则。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-cws-proxy-0-4-0/",
+      "author": "Cloudflare",
+      "source": "Cloudflare",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全",
+        "代理"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "pg_dump 修复依赖排序性能回退",
+      "summary": "提交优化依赖排序的数据结构与遍历，修复近期回退，减少大型转储生成时的额外开销。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=1afc18a28eb9ca80d1fcfb96a9d7d18aa1f32371",
+      "author": "Nathan Bossart",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "pg_dump",
+        "性能"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "并行 VACUUM 无 DSM 段时回退串行",
+      "summary": "动态共享内存段耗尽时，VACUUM 现在放弃并行上下文并使用本地 TidStore，避免因无法创建 DSA 段而直接失败。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=db428715000fc4de77b93bb69ae4cf5e431c5865",
+      "author": "Ayush Tiwari",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "VACUUM",
+        "可靠性"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "RDS for Db2 支持原地升级到 Db2 12.1",
+      "summary": "AWS RDS for Db2 可从 11.5 原地升级到 12.1.5 及以上，升级会改变应用行为，官方建议先在非生产实例演练。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-db2-major-version-upgrade/",
+      "author": "Amazon Web Services",
+      "source": "AWS",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Db2",
+        "升级"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "ALTER TABLE 重建统计信息时保留目标值",
+      "summary": "扩展统计对象因 ALTER COLUMN TYPE 或 SET EXPRESSION 重建时，提交保留此前设置的统计目标，不再悄悄恢复为默认值。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=22dd21956ce8eaa96918e530f2fe15143e877399",
+      "author": "Michael Paquier",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-20",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "统计信息",
+        "DDL"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "PG 修正 SASLprep 禁止字符检查顺序",
+      "summary": "pg_saslprep 现在先做 NFKC 归一化，再按 RFC 3454 检查禁止和双向字符，部分密码字符的接受规则因此改变。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=16951c4ef81fb923448c2ff14a9f3a831a0289ff",
+      "author": "Michael Paquier",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "认证",
+        "安全"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Aurora DSQL 增加 PostgreSQL 触发器",
+      "summary": "Aurora DSQL 支持行级或语句级 BEFORE、AFTER、INSTEAD OF 触发器、WHEN 条件、转换表和可延迟约束触发器。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-triggers/",
+      "author": "Amazon Web Services",
+      "source": "AWS",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Aurora DSQL",
+        "触发器"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 2,
+      "title": "Percona PMM 高可用故障切换实测完成",
+      "summary": "PMM 3.11.0 把监控元数据与指标组件拆成复制集群；作者测试删除 leader 后，HAProxy 在 7–11 秒内完成切换，图表和告警继续工作。",
+      "url": "https://www.percona.com/blog/what-happens-when-pmm-goes-down-testing-pmm-high-availability/",
+      "author": "Tibor Korocz",
+      "source": "Percona",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "监控",
+        "高可用",
+        "Kubernetes"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "检查点排序键加入数据库 OID",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=da13b11c83c08ec956623ae71dc265dcce7fc05e",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "检查点"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Access 基础设施目标支持主机名",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-hostname-targets/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Access",
+        "网络"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "postgres_fdw 导入虚拟生成列",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=63ff11a408febbc7c8a835bddbb2af2d07cac8f0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "postgres_fdw"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Tunnel 支持精确主机名路由",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-exact-hostname-routes/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络",
+        "路由"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "MERGE 分区表修复 EXPLAIN 输出",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=8043be0fe579f1940f8dcc51afde63ded9127aef",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "EXPLAIN",
+        "MERGE"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "PG 测试改用显式错误处理替代 Assert",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=5c6276d533ed519c615c5d60692c95888f171340",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-19",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "测试"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "PG 统一 EAGAIN 与 errno 处理",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=f413d3eb2a31815536924a1f1bb5d2171b407500",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-19",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "可移植性"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Kubernetes 1.38 工作负载调度核心进入 Beta",
+      "summary": "",
+      "url": "https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kubernetes",
+        "调度"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Kubernetes 1.38 支持为卷文件指定 UID",
+      "summary": "",
+      "url": "https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kubernetes",
+        "容器"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Gateway 支持区域证书自助切换",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-regional-gateway-certificates/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全",
+        "网络"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare MCP 门户支持事件推送",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-mcp-portals-events/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "MCP",
+        "事件"
+      ],
+      "position": 26
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Access 支持 OAuth 设备授权",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-access-oauth-device-flow/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "OAuth",
+        "开发者工具"
+      ],
+      "position": 27
+    }
+  ]
+}

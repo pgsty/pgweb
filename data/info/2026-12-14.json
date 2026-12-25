@@ -1,0 +1,410 @@
+{
+  "date": "2026-12-14",
+  "origin": "PostgreSQL.org news/Planet; PGNexus #346–359; official blogs/releases; Google/Bing/web search; HN Top/New/Show/Ask; cutoff 2026-12-15 07:34:33 Asia/Shanghai; 14-day review",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PostgreSQL 压测也会卡在 Python 客户端",
+      "summary": "数据库压测吞吐偏低，瓶颈未必在服务端。Richard Yen 对比同一数据库上的 Python 与 Go 驱动程序，发现前者大量会话停在事务内等待客户端；改用多进程后，同一组短事务的吞吐达到原来的约 5.3 倍。进一步用同一个自由线程版 CPython 切换 GIL，关闭后吞吐达到开启时的约 16.7 倍。这说明压测工具自身的调度与并发方式足以改变结论，但尚不能把最初两种语言的全部差距都归因于 GIL。",
+      "url": "https://richyen.com/postgres/2026/12/14/benchmarking_the_python_benchmark.html",
+      "author": "Richard Yen",
+      "source": "Richard Yen",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "性能",
+        "压测"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "Awide Polar 用原子读优化副本逐页回放",
+      "summary": "共享存储副本读取数据页前，要反复确认回放位置和恢复起点，这使原本短暂的锁操作进入高频读路径。Awide 介绍其 Polar 分支的优化：用序列锁一致读取 LSN 与时间线编号，把只需单值的访问改为原子读，并配合内存屏障与缓存行隔离。文章区分了不同上游基础：PG17 分支中的一致性 LSN 已经是原子字段，不能把旧分支的三处锁都算成新增优化。这项工作关注减少读侧竞争，同时保留位置成对读取的正确性。",
+      "url": "https://awide.tech/blog/three-locks-replica-read-path",
+      "author": "Semyon Binev",
+      "source": "Awide",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "复制",
+        "性能"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "auto_explain 捕获慢查询计划须控制采样开销",
+      "summary": "慢查询过后再手工执行 SQL，拿到的计划可能已与事故现场不同。Ryan Booz 梳理 auto_explain 的生产配置：执行时采集才能保留当时的参数、统计信息与实际计划，但开启分析后，未达到日志阈值的已采样查询也要付出统计开销。关闭逐节点计时仍可保留行数与循环次数，缓冲区统计则须单独开启。控制采样比例比单纯提高慢查询阈值更能减少采集成本，也能帮助排查预备语句通用计划造成的偶发退化。",
+      "url": "https://pganalyze.com/blog/postgres-auto-explain-for-sql-server-dbas",
+      "author": "Ryan Booz",
+      "source": "pganalyze",
+      "source_date": "2026-12-14",
+      "image": "https://pganalyze.com/blog/postgres-auto-explain-for-sql-server-dbas/pganalyze_OG_postgres-auto-explain-for-sql-server-dbas.png",
+      "domain": "pg",
+      "tags": [
+        "可观测性",
+        "执行计划"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "check_pgbackrest 2.5 检测孤儿备份与时间线分叉",
+      "summary": "备份监控不仅要确认最近一次任务成功，还要识别仓库残留与归档来源异常。check_pgbackrest 2.5 新增孤儿检查，提示过期清理应移除的备份目录和旧 WAL；保留策略检查可显示正在进行的备份进度，并输出耗时、大小和仓库占用指标。归档检查还能提前发现不同实例写入同一仓库造成的时间线分叉。升级后要求 pgBackRest 2.55.0 及以上，命令失败改报 UNKNOWN，依赖旧告警文本的监控规则也需同步调整。",
+      "url": "https://github.com/pgstef/check_pgbackrest/releases/tag/REL2_5",
+      "author": "Stefan Fercot",
+      "source": "check_pgbackrest",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "监控"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "DynamoDB 支持带数据表在线转为跨区强一致",
+      "summary": "已有业务采用跨区域强一致复制，以往往往需要另建表并迁移数据。DynamoDB 现可把已有数据的单区域表转换为多区域强一致全局表，原表在新副本复制数据期间仍可处理读写，无需另外切换应用流量。转换完成后，跨区读取保持强一致，已确认写入的恢复点目标为零。延迟影响则从转换开始就出现：写入与强一致读取会采用多区域表的较高延迟水平，团队可在复制完成前验证应用是否适应；功能覆盖已支持该模式的 15 个商业区域。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/dynamodb-mrsc-convert-tables-data/",
+      "author": "Amazon Web Services",
+      "source": "AWS",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "复制",
+        "高可用"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Cloudflare 开放自定义 UDP 流量防护程序",
+      "summary": "自定义 UDP 协议缺少通用应用层特征，单纯按端口限速容易影响正常连接。Cloudflare 将 Programmable Flow Protection 正式开放给 Magic Transit 客户，允许把协议判断逻辑编译为 eBPF，在边缘用户态执行。正式版着重补齐上线前验证：开源校验器检查内存访问与程序终止性，抓包回放和监测模式用于核对实际判定，再按区域逐步启用。参数映射可独立更新，使多租户服务能够调整协议策略而不必重新编译程序。",
+      "url": "https://blog.cloudflare.com/programmable-flow-protection-ga/",
+      "author": "Cloudflare",
+      "source": "Cloudflare",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络",
+        "安全"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "pg_rowbranch 修复分支读取的行安全漏检",
+      "summary": "0.1.1 修复锁等待后和内联 SQL 函数读取时的策略漏检，避免表内分支绕过应有的行级访问限制。",
+      "url": "https://github.com/JoongHyuk-Shin/pg_rowbranch/releases/tag/v0.1.1",
+      "author": "",
+      "source": "pg_rowbranch",
+      "source_date": "2026-12-12",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "安全"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "pgfmt 2.3.6 修复格式化改变 SQL 语义的问题",
+      "summary": "保留含引号常量的类型转换与 CHECK 括号，原地写文件改用临时文件替换，避免写入失败损坏原稿。",
+      "url": "https://github.com/gmr/pgfmt/releases/tag/v2.3.6",
+      "author": "",
+      "source": "pgfmt",
+      "source_date": "2026-12-04",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "工具",
+        "数据完整性"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "Jarwis 将 Patroni 切换与升级纳入托管控制台",
+      "summary": "节点代理仅向外建立连接；控制台整合带延迟保护的主备切换、pgBackRest 备份与大版本升级操作。",
+      "url": "https://pgsql.cc/about/news/jarwis-clusterops-postgresql-patroni-3481/",
+      "author": "",
+      "source": "Jarwis",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "高可用",
+        "运维"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "CodeBuild 新计算环境为每次构建分配独立微虚机",
+      "summary": "Lambda MicroVM 支持 Docker 和最长 8 小时构建，既有 buildspec 文件无需修改。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/codebuild-lambda-microvm-support/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "持续集成",
+        "隔离"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Transit Gateway 在美政府云开放策略路由",
+      "summary": "规则可结合源与目标地址、端口和协议选择路由表，按顺序首条匹配；本次覆盖 GovCloud 东西两个区域。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-transit-gateway-policy-based-routing/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Cloudflare 组织权限改用显式角色与范围",
+      "summary": "组织与账号角色分别授权；旧超级管理员权限保留，新增成员请求省略策略字段时仍沿用旧的宽权限行为。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-11-organization-user-roles/",
+      "author": "",
+      "source": "Cloudflare",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "权限"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "radar-analyst 用确定性规则约束数据库诊断",
+      "summary": "先从离线快照产生检查结果，再让模型解释；模型不能把结论严重程度降到规则发现的问题之下。",
+      "url": "https://vyruss.org/blog/radar-radar-analyst-diagnosing-postgresql-from-one-zip-file.html",
+      "author": "",
+      "source": "Jimmy Angelakos",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "PostgreSQL",
+        "诊断"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Oracle 数据库 MCP 服务支持外部身份登录",
+      "summary": "可映射外部身份到全局数据库用户，工具访问范围继续受映射用户与模式的授权约束。",
+      "url": "https://docs.oracle.com/en-us/iaas/releasenotes/autonomous-database-serverless/2026-12-extauth-support-mcp.htm",
+      "author": "",
+      "source": "Oracle",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "数据库",
+        "身份认证"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "Perseid 0.2 增加扩展、序列与索引的模式同步",
+      "summary": "",
+      "url": "https://pgsql.cc/about/news/perseid-02-3480/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "模式管理"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "PGDay Boston 2027 征稿将于 1 月 15 日截止",
+      "summary": "",
+      "url": "https://2027.pgdayboston.org/call-for-papers/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "活动"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "Oracle Data Safe 可按数据库组管理审计采集",
+      "summary": "",
+      "url": "https://docs.oracle.com/en-us/iaas/releasenotes/data-safe/audit-collection.htm",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "审计"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "K2 加快读取规划，进一步降低积压消费延迟",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-14-consume-read-throughput/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "流处理"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "Instaclustr Kafka 正式支持 Azure 私网连接",
+      "summary": "",
+      "url": "https://www.instaclustr.com/support/managed-applications/kafka/getting-started-with-kafka/creating-a-kafka-cluster-with-azure-private-link/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Kafka",
+        "网络"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Cognito JavaScript 新版 SDK 支持通行密钥",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/cognito-js-sdk-v10/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "身份认证"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "AWS Sign-In 在美政府云支持私网端点",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-sign-in-vpc-govcloud-us/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "AWS 组织邀请可要求账号邮箱验证码批准",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-orgs-one-time-passcode-verification/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-08",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "权限"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "HealthOmics 可指定工作流输出的 S3 前缀",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-healthomics-custom-output-prefixes/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-07",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "工作流"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloud Connector 可连接 AWS 中国区 S3",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-11-cloud-connector-aws-china/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-11",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "对象存储"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Oracle ZPR 新增显式拒绝网络流量的策略",
+      "summary": "",
+      "url": "https://docs.oracle.com/en-us/iaas/releasenotes/zero-trust-packet-routing/add-zpr-deny-statements-for-explicit-resource-protection.htm",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-10",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 浏览器实验会话支持软件 WebGL",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-14-lab-webgl/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "开发工具"
+      ],
+      "position": 26
+    }
+  ]
+}

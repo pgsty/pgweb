@@ -1,0 +1,423 @@
+{
+  "date": "2026-12-16",
+  "origin": "Primary-source editorial; PostgreSQL Git/Planet/news; PGNexus #348–362; official vendor feeds; web search; HN Top/New/Show/Ask; cutoff 2026-12-17T01:51:55Z; 14-day review from 2026-12-03",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PG 从备份生成端修复截断后旧数据复活",
+      "summary": "表被 VACUUM 截断后又由 COPY 扩展，新增零页可能没有进入 WAL 摘要，恢复增量备份时便会误用旧备份中的数据块。继此前修正合并工具对中间截断的处理后，PostgreSQL 这次在备份生成端记录可复用上界，并在必要时携带末块，避免旧行复活及表与索引不一致。补丁已合入并注明回补至 PG17；更新到包含修复的版本也不能修好已有备份，仍须从健康数据库重新做全量备份，建立新备份链。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=248ecaffc879230b40498ad5016c8a312887a691",
+      "author": "Zhijie Hou、Fujii Masao",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "内核",
+        "数据完整性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "Patroni 5.0 增加站点感知与严格同步约束",
+      "summary": "Patroni 5.0 正式发布，为跨站点集群增加克隆来源、切换候选及同步副本的站点偏好，并支持在 Citus 集群中管理多个数据库。严格同步模式不再以通配符兜底，不合资格的副本或外部 WAL 接收器不能解除提交等待。升级也有兼容边界：必须先升级所有成员，再配置站点或多数据库列表；PG17 及以后版本的备库还会清理部分未同步的逻辑故障转移槽。运维团队应先核对同步策略、复制槽和分阶段升级顺序。",
+      "url": "https://github.com/patroni/patroni/releases/tag/v5.0.0",
+      "author": "Patroni 团队",
+      "source": "Patroni",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "高可用",
+        "发布",
+        "同步复制"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "pg_duckdb 导出宽行时可能耗尽排序内存",
+      "summary": "将含大文本字段的数据导出为 Parquet，内存充足也未必能避免失败。Jeremy Schneider 追踪 pg_duckdb 的导出任务，发现排序归并按固定行数划分分区，遇到宽行后需要锁定的缓冲区远超预期；减少线程可以缓解，却会显著拉长运行时间。文章给出结合行宽估算排序与写出内存的方法，说明线程数、分区行数和字段体积必须一起考虑。作者提出按线程内存预算调整分区的补丁，但截至截稿尚未合并，不能视为已修复。",
+      "url": "https://ardentperf.com/2026/12/16/pg_duckdb-copy-parquet-out-of-memory-error/",
+      "author": "Jeremy Schneider",
+      "source": "Ardent Performance Computing",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "Parquet",
+        "内存"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Patroni 切换完成后，旧连接仍可能写向备库",
+      "summary": "新主库已经接管，应用却持续收到只读事务错误，原因可能藏在连接池。Aleksei Aleinikov 复盘一套 Patroni、HAProxy 与 PgBouncer 架构：旧主库降级后仍可接受连接，既有 TCP 会话没有因路由更新而迁移，连接池继续把写请求送到它。修复需要同时处理角色健康检查、降级节点上的旧会话和客户端失效连接淘汰。多主机连接参数也只在建连时判断可写性，因此故障演练应覆盖连接复用，不能只验证新连接能否找到主库。",
+      "url": "https://www.alekseialeinikov.com/en/blog/topics/data/postgresql-patroni-failover-read-only-writes",
+      "author": "Aleksei Aleinikov",
+      "source": "Aleksei Aleinikov",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "高可用",
+        "连接池",
+        "故障复盘"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Redis 开发系统遭入侵，备份泄露并更换签名密钥",
+      "summary": "Redis 披露，开发测试系统凭据遭窃后，攻击者取得了 26 个经第三方购买的入门档数据库备份，总量为 8.4 MB。公司称目前审查尚未确认软件包或容器镜像被篡改，核查仍在继续。后续更新宣布替换签名密钥，将 APT 与 RPM 的密钥分开，并改用 AWS KMS 签名。使用相关软件源的用户应在下次安装或更新前按官方指引替换信任密钥，继续保留签名验证；不能把尚未发现篡改理解为调查已结束。",
+      "url": "https://redis.io/blog/security-incident-redis-development-systems-122026/",
+      "author": "Riaz Lakhani",
+      "source": "Redis",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "安全",
+        "供应链",
+        "备份"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Kubernetes 1.38 将 Pod 原地调资源转正",
+      "summary": "Kubernetes 1.38 正式发布，共包含 69 项增强，其中 12 项进入稳定阶段。Pod 级资源预算及 CPU、内存原地调整在 Linux 节点默认启用，工作负载可改变资源额度而不必重建 Pod；流式列表读取也转为稳定功能，减轻大型集群 API 服务的内存压力。设备动态分区与命令行 WebSocket 通道同样转正。升级时仍须区分功能成熟度：工作负载拓扑调度处于需主动开启的测试阶段，动态增删 Pod 容器则仍是实验功能。",
+      "url": "https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/",
+      "author": "Kubernetes v1.38 Release Team",
+      "source": "Kubernetes",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "容器",
+        "发布",
+        "资源管理"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PG 修复事务状态截断前的恢复边界",
+      "summary": "已合入补丁在删除事务与多事务状态文件前推进最低恢复点，防止备库过早判定一致而出现读表或 VACUUM 失败。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=65ac47ad684fa498e4a73f260acf816e689f0253",
+      "author": "Ewan Young、Michael Paquier",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "恢复",
+        "数据完整性"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "PG 修复序列重新加入订阅后的旧值同步",
+      "summary": "序列移出后再加入订阅，旧同步进程可能误判状态；已合入修复会停止该进程并重新同步，注明回补至 PG19。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=f32e57ca10796d4b26172a5f4ff651e389243593",
+      "author": "Vignesh C、Amit Kapila",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "序列"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "逻辑迁移切换前，应先处理冻结欠账",
+      "summary": "案例中批量装载期间停用自动清理，导致防事务回卷清理在切换夜阻塞 ANALYZE 与 DDL，准备阶段需检查事务年龄。",
+      "url": "https://stormatics.tech/blogs/postgresql-logical-replication-cutover-migration-part-3",
+      "author": "Uche Nnodim",
+      "source": "Stormatics",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "迁移",
+        "VACUUM"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "延后内存填充可缩短 MySQL 启动等待",
+      "summary": "Percona 称，关闭预填充并延迟初始化页锁后，测试中的 128 GB 缓冲池约 4 秒启动，但内存落点与 NUMA 均衡需另行评估。",
+      "url": "https://www.percona.com/blog/innodb-buffer-pool-populate/",
+      "author": "Yunus Shaikh",
+      "source": "Percona",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MySQL",
+        "内存",
+        "性能"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "ClickHouse 自动并行副本正式可用",
+      "summary": "查询先在单副本收集代价信息，再决定后续执行是否分配更多副本，以减少逐条查询手调并行度的工作。",
+      "url": "https://clickhouse.com/blog/automatic-parallel-replicas-is-ga-faster-heavy-queries-without-per-query-tuning",
+      "author": "Andriy Yakovlev、Nikita Taranov",
+      "source": "ClickHouse",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "查询",
+        "并行",
+        "性能"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "ElastiCache 节点式集群支持 Valkey 9.2",
+      "summary": "托管服务新增 Path Hash、热点键分析及 Search 1.3 混合排序能力，适用于节点式部署。",
+      "url": "https://aws.amazon.com/blogs/database/announcing-valkey-9-2-for-amazon-elasticache/",
+      "author": "Amazon Web Services",
+      "source": "AWS",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "缓存",
+        "Valkey"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Workers 公测由运行时保管联合身份凭据",
+      "summary": "联合凭据绑定可让运行时交换并持有短期云凭据，Worker 通过受限请求接口访问资源，减少应用直接接触令牌。",
+      "url": "https://blog.cloudflare.com/oidc-workers-bindings/",
+      "author": "Cloudflare",
+      "source": "Cloudflare",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "身份",
+        "凭据"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "PHP 预告关键安全更新，覆盖受支持分支",
+      "summary": "计划于 12 月 17 日 22:00–22:30（北京时间）发布；最高风险需非默认配置，截至截稿尚未公布修复版本。",
+      "url": "https://www.php.net/archive/2026.php#2026-12-16-1",
+      "author": "PHP 安全团队",
+      "source": "PHP",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "SpotOn 用统一订单宽表持续核对报表金额",
+      "summary": "",
+      "url": "https://clickhouse.com/blog/spoton-restaurant-reporting-postgres-to-clickhouse-cloud",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "建模",
+        "数据校验"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "Databricks 公测面向高并发读取的实时 SQL 仓库",
+      "summary": "",
+      "url": "https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "湖仓",
+        "查询"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "RDS 向伊斯坦布尔与河内本地区域开放",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-local-zones-istanbul-hanoi/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "RDS"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "AWS 跨组织委托可限定支持人员的访问期限",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-crossorgdelegationaccess/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "IAM",
+        "权限"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "ECS 托管实例可指定数据卷类型与吞吐",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/ecs-managed-instance-ebs-configuration/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "ECS",
+        "存储"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 提示 GraphQL 弃用名称的替代项",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-16-graphql-canonical-names/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "API"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Gateway 可按 WebSocket 升级请求过滤",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-16-websocket-upgrade-filtering/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网关"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Workers 入站 UDP 处理进入公测",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-16-inbound-udp/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Durable Objects 同步存储不再自动生成追踪跨度",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-15-sync-durable-object-storage-spans/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "可观测性"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Workers 指标页加入冷启动与垃圾回收观测",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-16-new-workers-metrics-page/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "可观测性"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "dux 预览版将 DuckDB 与本地模型装进桌面应用",
+      "summary": "",
+      "url": "https://duckdb.org/2026/12/16/dux-preview",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "DuckDB",
+        "本地计算"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "MCP 门户新注册服务统一 OAuth 回调地址",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-15-mcp-dcr-shared-callback-url/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "MCP",
+        "身份"
+      ],
+      "position": 26
+    }
+  ]
+}
