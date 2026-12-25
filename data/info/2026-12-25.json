@@ -1,0 +1,412 @@
+{
+  "date": "2026-12-25",
+  "origin": "PGSQL.CC 主动采编，截稿 2026-12-26 07:28:05 Asia/Shanghai，PostgreSQL Git、Planet、PGNexus #370、PGXN、项目公告与工程博客",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PostgreSQL 修复备库回放删库操作时的恢复边界",
+      "summary": "备库回放 DROP DATABASE 时，会删除逻辑复制槽、丢弃缓冲区并移除数据库目录。如果执行到一半发生崩溃，重启后的恢复过程可能在这条日志之前就判定数据已一致。此时系统目录仍允许连接，库里的文件或复制槽却已消失。PostgreSQL 已将推进最低恢复点的操作移到清理之前，这样即使清理途中崩溃，备库也要回放完这条删库记录，待被删的数据库标为无效后才能达到一致状态。修复已回补至 15 分支。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=7a473b426b4e1a733b4bedd0338dc5ee91bcbfcf",
+      "author": "Ayush Tiwari",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "恢复",
+        "WAL",
+        "数据完整性"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "PostgreSQL 超级用户的权限可延伸至服务器文件",
+      "summary": "应用原型常用超级用户连接数据库，投入生产后却忘了换账号。Chris Travers 从扩展和文件操作解释了风险。非受信语言函数能在数据库进程内运行代码，服务端 COPY 读写文件时，使用的也是运行 PostgreSQL 的操作系统账号。只要拿到这类权限，影响范围就可能超出当前数据库。日常管理可以把读文件、写文件和执行程序分别授权。审计时还要检查这些预定义角色的成员，单查超级用户清单会漏掉一部分高权限账号。",
+      "url": "https://stormatics.tech/blogs/postgresql-superuser",
+      "author": "Chris Travers",
+      "source": "Stormatics",
+      "source_date": "2026-12-25",
+      "image": "https://i0.wp.com/stormatics.tech/wp-content/uploads/2026/12/postgresql-superuser.png?fit=1600%2C1044&ssl=1",
+      "domain": "pg",
+      "tags": [
+        "权限",
+        "运维"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "误删表后，如何选择延迟备库或时间点恢复",
+      "summary": "主库误删订单表，普通流复制备库很快也会执行同一操作。Sonia Valeja 给出两条找回数据的路径。若延迟备库还看得见表，先暂停回放并确认暂停已经生效，再单独导出所需数据。延迟的是事务提交记录，备库仍会接收 WAL，磁盘要留足空间，也应把它排除在自动故障切换之外。如果发现得太晚，就在另一台主机上恢复基础备份，回放归档日志到误操作之前，再取回订单表。后者能回到多早，取决于备份和连续日志的保留时间。",
+      "url": "https://www.percona.com/blog/delayed-replicas-and-pitr-in-postgresql/",
+      "author": "Sonia Valeja",
+      "source": "Percona",
+      "source_date": "2026-12-24",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "PITR",
+        "高可用"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Adminer 修复 PostgreSQL 登录页的远程代码执行漏洞",
+      "summary": "Adminer 的登录页在用户通过身份验证之前就要处理数据库连接参数。项目安全公告确认，使用 PDO PostgreSQL 驱动时，6.3.3 及更早版本对数据库名的校验不完整，未经登录的访问者可能在运行管理界面的服务器上执行代码。官方发布的 Docker 镜像也受影响。6.3.4 已拒绝含空字节的数据库名，并修正了导入文件和执行 SQL 时的语句切分问题。排查时应核对实际部署的管理工具及容器版本，单独更新数据库服务端无法修复此漏洞。",
+      "url": "https://github.com/vrana/adminer/releases/tag/v6.3.4",
+      "author": "Adminer 项目组",
+      "source": "Adminer",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "管理工具"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "pg_trickle 修复上游尚未到期时下游刷新受阻的问题",
+      "summary": "同一条数据管线里的流表可以有不同的刷新周期。此前，一个上游分支还没到刷新时间，就可能让已经到期的下游一直等下去。pg_trickle 0.111.0 修正了这项调度判断，并让后台进程每轮批量读取调度字段，跳过暂时用不到的完整表定义。对于只改动少数键的向量检索任务，符合条件的连接可以按变更键探查源表索引。键上没有索引，或连接表达式可能报错时，扩展仍会采用保守的执行计划。",
+      "url": "https://github.com/trickle-labs/pg-trickle/releases/tag/v0.111.0",
+      "author": "Trickle Labs",
+      "source": "pg_trickle",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "增量维护",
+        "流表"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Elasticsearch 把大规模分组聚合的合并工作分给多个线程",
+      "summary": "多个线程分别算完局部结果后，若所有分组都交给一个线程合并，分组越多，最后一步就越容易拖慢整条查询。Elasticsearch 9.6 和 Serverless 的 ES|QL 改为按分组键重新分区，让相同键的局部结果都交给同一个线程，各线程可以并行合并，哈希表也更容易装进缓存。厂商称，在单节点测试中，43 条 ClickBench 查询有 12 条启用了分区，几何平均加速比超过 6 倍。其余查询分组较少，直接跳过分区。",
+      "url": "https://www.elastic.co/search-labs/blog/esql-aggregation-performance-clickbench",
+      "author": "Parker Timmins、Nhat Nguyen",
+      "source": "Elastic",
+      "source_date": "2026-12-22",
+      "image": "https://images.contentstack.io/v3/assets/bltefdd0b53724fa2ce/blt07be9d9503831f37/6b28e75fa32f8201e2bd2e21/image1.png",
+      "domain": "db",
+      "tags": [
+        "分析",
+        "查询执行"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PG 修复连接被拒时会话时长凭空多出数十年的问题",
+      "summary": "连接尚未登记就退出时，旧代码从 2000 年起算时长，修复后仅为登记过的连接累计退出统计，已回补至 15 分支。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=8a2dc9a38fa17f09e75fcb58b39420579ae7b2f9",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "监控",
+        "统计"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "pg_integrity_checksums 可限制并行校验的总读取速率",
+      "summary": "所有进程共用同一限额，TOAST 和页校验读盘均计入，命中共享缓冲区的块不占额度。",
+      "url": "https://github.com/VictorNagibator/pg_integrity_checksums/releases/tag/v2.11.0",
+      "author": "",
+      "source": "pg_integrity_checksums",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "数据校验",
+        "运维"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "PGEXT 1.11.3 将构建工具的默认版本切到 PG 19",
+      "summary": "目录工具的默认数据库也从 data 改为 pgext，沿用旧库名的服务和维护任务需显式设置 PGURL。",
+      "url": "https://github.com/pgsty/pgext/releases/tag/v1.11.3",
+      "author": "",
+      "source": "PGEXT",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "打包"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "CloudNativePG 的 Headlamp 插件首次发布稳定版",
+      "summary": "1.0 可在集群界面切换主库、隔离实例、安排备份或从对象存储恢复，操作权限仍由 Kubernetes 控制。",
+      "url": "https://cloudnative-pg.io/releases/cnpg-headlamp-plugin-1-0-0-released/",
+      "author": "",
+      "source": "CloudNativePG",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Kubernetes",
+        "备份"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "ES|QL 逻辑视图支持嵌套、分支和子查询",
+      "summary": "Elasticsearch 9.6 和 Serverless 已正式支持逻辑视图，FROM 中的通配符不再匹配视图名。",
+      "url": "https://www.elastic.co/search-labs/blog/esql-logical-views-nested-queries",
+      "author": "",
+      "source": "Elastic",
+      "source_date": "2026-12-24",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "查询",
+        "视图"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "StarRocks 4.2 在存算分离集群默认启用范围分布",
+      "summary": "建表指定键或排序键且省略分布子句时，系统按排序键划分区间，随数据增长自动拆分，合并小分片仍需单独启用。",
+      "url": "https://www.starrocks.io/blog/starrocks-4.2-now-available.html",
+      "author": "",
+      "source": "StarRocks",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "分片",
+        "数据湖"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "单个 Durable Object 的 SQLite 库可离线导出",
+      "summary": "导出不会唤醒对象或运行应用代码，命令行工具会把预写日志合入数据库文件，方便离线排查。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-durable-objects-export/",
+      "author": "",
+      "source": "Cloudflare",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "SQLite",
+        "调试"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Ruby 4.1 将大部分垃圾回收工作分到各个 Ractor",
+      "summary": "每个 Ractor 可在自己的线程上回收本地堆，只有必要时才会暂停所有线程做全局回收。",
+      "url": "https://www.ruby-lang.org/en/news/2026/12/25/ruby-4-1-0-released/",
+      "author": "",
+      "source": "Ruby",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "运行时",
+        "并发"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "数据库检查扩展 pglinter 2.0.1 支持 PostgreSQL 19",
+      "summary": "",
+      "url": "https://github.com/pmpetit/pglinter/releases/tag/2.0.1",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "PgDog 修复带 OR 条件的跨分片子查询",
+      "summary": "",
+      "url": "https://github.com/pgdogdev/pgdog/releases/tag/v0.1.69",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "分片"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "Kyber 预览版按订阅者角色重跑受提交影响的查询",
+      "summary": "",
+      "url": "https://pgxn.org/dist/kyber/0.3.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-20",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "订阅"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "Tessera 将连接聚合优化扩展到左右外连接",
+      "summary": "",
+      "url": "https://github.com/GyuyeongKim/Tessera-public/releases/tag/v1.5.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-19",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "查询优化"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "OpenSearch 3.10 可在改写混合查询时合并子查询评分",
+      "summary": "",
+      "url": "https://opensearch.org/blog/hybrid-search-as-a-building-block-enable-fusion-mode-in-opensearch-3-10/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "搜索"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "OCI Cache 的 Valkey 9.2 分片集群可建多个数据库",
+      "summary": "",
+      "url": "https://docs.oracle.com/en-us/iaas/releasenotes/oci-cache/dec2026-valkey-9-2-support.htm",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "缓存"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "OCI 消息队列支持按通道顺序投递并在指定窗口内去重",
+      "summary": "",
+      "url": "https://docs.oracle.com/en-us/iaas/releasenotes/queue/fifo-queues.htm",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "消息队列"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Workers 支持原生 gRPC 客户端双向流式通信",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-23-grpc-on-workers/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "gRPC"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Workers 可通过 VPC 与私有 Redis 服务建立 TLS 连接",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-tls-connect/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "网络"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 企业版支持分段回源缓存最大 200 GB 的文件",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-origin-range-requests-200-gb/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "缓存"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "OKE 可为公网与私网负载均衡器分别指定默认子网",
+      "summary": "",
+      "url": "https://docs.oracle.com/en-us/iaas/releasenotes/conteng/conteng_Portable-subnet-selection.htm",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Kubernetes"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Grafana 数据库观测可对照执行计划排查查询变慢的原因",
+      "summary": "",
+      "url": "https://grafana.com/whats-new/2026-12-14-see-which-databases-need-attention-with-recommendations-in-database-observability/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "监控"
+      ],
+      "position": 26
+    }
+  ]
+}
