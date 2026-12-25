@@ -3,7 +3,7 @@
 PGSQL.CC 本地与生产已发布 PostgreSQL 19.0 中文手册、A4/US PDF，并更新版本比较与对应搜索索引。`/docs/19/` 和 `/docs/current/` 均提供正式译文，RC2 提示已消失。
 
 - [中文手册](https://pgsql.cc/docs/19/index.html)
-- [A4 PDF](https://pgsql.cc/files/documentation/pdf/19/postgresql-19-A4.pdf) · [US PDF](https://pgsql.cc/files/documentation/pdf/19/postgresql-19-US.pdf)
+- 当前下载 [A4 中文 PDF](https://repo.pigsty.cc/doc/postgresql/19/postgresql-19-A4-zh_CN.pdf) · [US 中文 PDF](https://repo.pigsty.cc/doc/postgresql/19/postgresql-19-US-zh_CN.pdf)
 - [中文发行说明](https://pgsql.cc/docs/release/19.0/) · [版本比较](https://pgsql.cc/docs/compare/?release=19.0)
 
 ## 来源与最终审阅
@@ -38,7 +38,7 @@ be427be2f7a2ee8ea853b9a3f6835702a6d7b357c90b93c07b5624f5a350dc54
 
 ## PDF 与公开验收
 
-两端原子替换 PDF，保留旧文件与来源回执；随后从公网完整下载两份 PDF，字节数和 SHA-256 与冻结产物一致。
+两端原子替换 PDF，保留旧文件与来源回执，随后从公网完整下载两份 PDF，字节数和 SHA-256 与冻结产物一致。下表记录 2026-11-19 冻结批次的页数、字节数和校验值。页首链接指向仓库中后续重建的中文 PDF。
 
 | 纸型 | 页数 | 字节数 | SHA-256 |
 | --- | ---: | ---: | --- |

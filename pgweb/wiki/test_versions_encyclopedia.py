@@ -5,8 +5,6 @@ from decimal import Decimal
 import json
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from bs4 import BeautifulSoup
 from django.http import Http404
@@ -120,15 +118,15 @@ class VersionDataTests(SimpleTestCase):
         self.assertEqual(data.filter_branches(source, 'planner crash', 'supported'), [])
         self.assertEqual(data.detail_payload(source, '9.6', 'planner crash')['initial_entries'], [])
 
-    def test_only_nonempty_local_pdf_editions_are_linked(self):
-        with TemporaryDirectory() as root, override_settings(STATIC_CHECKOUT=root):
-            directory = Path(root) / 'documentation/pdf/9.6'
-            directory.mkdir(parents=True)
-            (directory / 'postgresql-9.6-A4.pdf').write_bytes(b'%PDF-1.7')
-            (directory / 'postgresql-9.6-US.pdf').write_bytes(b'')
-            result = data.manual_resources({'branch': '9.6'})
-        self.assertEqual(result, [{'label': 'A4 PDF', 'bytes': 8,
-                                  'url': '/files/documentation/pdf/9.6/postgresql-9.6-A4.pdf'}])
+    def test_chinese_pdf_editions_use_the_central_repository(self):
+        result = data.manual_resources({'branch': '9.6'})
+        self.assertEqual(
+            [(pdf['label'], pdf['url']) for pdf in result],
+            [
+                ('A4 PDF', 'https://repo.pigsty.cc/doc/postgresql/9.6/postgresql-9.6-A4-zh_CN.pdf'),
+                ('US Letter PDF', 'https://repo.pigsty.cc/doc/postgresql/9.6/postgresql-9.6-US-zh_CN.pdf'),
+            ],
+        )
 
     def test_security_prose_retains_explicit_language(self):
         releases = [release('9.6.24')]

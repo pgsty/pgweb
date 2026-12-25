@@ -18,7 +18,7 @@
 <p>{% if version.manual_url %}<a href="{{ version.manual_url }}">PostgreSQL {{ version.branch }} 本站手册</a> · 已加载 {{ version.manual_pages }} 页。{% else %}此分支尚未加载手册索引页。{% endif %}</p>
 <div class="topic-links">{% for pdf in pdfs %}<a class="btn btn-outline-secondary pg-button" href="{{ pdf.url }}">{{ pdf.label }} · {{ pdf.bytes|filesizeformat }}</a>{% endfor %}</div>
 {% if version.manual_loaded_at %}<p class="topic-footnote">手册加载时间：{{ version.manual_loaded_at }}{% if version.source_revision %}；来源修订：<code>{{ version.source_revision }}</code>{% endif %}。</p>{% endif %}
-<p class="topic-footnote">发布说明快照：{{ release_as_of }}。安全证据快照：{{ security_as_of }}。PDF 链接按本地文件是否存在提供，历史版本的语言与 HTML 手册可能不同。生命周期参见<a href="{{ policy_url }}">官方版本政策</a>。</p>
+<p class="topic-footnote">发布说明快照：{{ release_as_of }}。安全证据快照：{{ security_as_of }}。生命周期参见<a href="{{ policy_url }}">官方版本政策</a>。</p>
 </section>
 <section class="wiki-section" id="upgrade"><h2>升级注意事项</h2>
 <p>跨大版本升级需要导出／恢复或 <code>pg_upgrade</code> 等迁移方式，应阅读沿途大版本的发布说明与目标版本手册。小版本更新也可能要求额外操作，请核对对应发布的迁移说明。<a href="{{ policy_url }}">官方升级政策</a>。</p>

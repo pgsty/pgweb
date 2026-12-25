@@ -1,0 +1,3 @@
+{% for pdf in pdfs %}
+  {% if not forloop.first %}&bull; {% endif %}<a href="{{ pdf.url }}">{{ pdf.label }}</a> <span class="txtMediumGrey">({{ pdf.bytes|filesizeformat }})</span>
+{% empty %}PDF 版本不可用{% endfor %}
