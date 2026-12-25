@@ -9,7 +9,7 @@
   作者与译者保留在封面上。网页资源为 720 × 960 WebP，质量 90。
 - `howto.svg`：以 [PostgreSQL Howto 中文站的矢量标识](https://postgres-howto.cn/images/brand/symbol.svg)
   排版的索引封面；保留原标识路径，加入书名和作译者，不作为纸书出版封面。
-- 《PostgreSQL 14 内参》使用[中文站提供的原版封面](https://postgres-internals.cn/book-library/images/internals-14.png)，
+- `internals-14.png` 使用 [Postgres Professional 提供的《PostgreSQL 14 内参》原版封面缩略图](https://postgrespro.com/media/2023/03/08/internals-14-en_cover_small.png.200x282.jpg)（原文件为 197 × 282 PNG），
   阅读入口直达 <https://postgres-internals.cn/docs/>。
 
 ## 书目信息核对

@@ -28,7 +28,7 @@ books:
   description: 从存储页、MVCC 与事务隔离，到缓冲区、WAL、锁、查询执行和索引，深入理解 PostgreSQL 14 的内部机制。
   tone: teal
   url: https://postgres-internals.cn/docs/
-  image: https://postgres-internals.cn/book-library/images/internals-14.png
+  image: /media/img/tutorials/internals-14.png
   image_alt: PostgreSQL 14 Internals 原版封面
 - id: howto
   title: PostgreSQL How To

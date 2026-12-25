@@ -1,42 +1,61 @@
-<section class="pg-section pg-section--tint pg-home-resources" id="resources" aria-label="书籍与文档">
-  <div class="pg-container pg-resources">
-    <section class="pg-resources__column" aria-labelledby="home-books-title">
-      <div class="pg-section__head pg-resources__head">
-        <h2 id="home-books-title"><a href="/docs/books/">书籍 <span aria-hidden="true">→</span></a></h2>
+<section class="pg-section pg-section--tint pg-home-books" id="books" aria-labelledby="home-books-title">
+  <div class="pg-container" id="resources">
+    <div class="pg-section__head pg-resources__head">
+      <h2 id="home-books-title"><a href="/docs/books/">书籍 <span aria-hidden="true">→</span></a></h2>
+    </div>
+    <p class="pg-resources__intro">{{ tutorials.books|length }} 本中文书籍，从入门实践到内核原理。</p>
+    <ul class="pg-resources__grid">
+      {% for book in tutorials.books %}
+      <li>
+        <a class="pg-resource" href="{{ book.url }}" target="_blank" rel="noopener" title="{{ book.title }} · {{ book.author }}">
+          <img class="pg-resource__cover" src="{{ book.image }}" alt="" width="40" height="56" loading="lazy" decoding="async">
+          <span class="pg-resource__text"><strong>{{ book.title }}</strong><span>{{ book.summary|default:book.description }}</span></span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="pg-resources__training" aria-label="培训教程">
+      {% for collection in tutorials.collections %}
+      <a href="/docs/tutorials/#{{ collection.id }}"><img src="{{ collection.image }}" alt="" width="24" height="24" loading="lazy" decoding="async"><span>{{ collection.title }}</span><span class="pg-resources__count">{{ collection.items|length }} 门课程</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="pg-section pg-home-docs" id="documentation" aria-labelledby="home-docs-title">
+  <div class="pg-container">
+    <div class="pg-section__head pg-resources__head">
+      <h2 id="home-docs-title"><a href="https://doc.pg.center/zh/" target="_blank" rel="noopener">文档 <span aria-hidden="true">→</span></a></h2>
+    </div>
+    <div class="pg-projects__toolbar">
+      <p class="pg-resources__intro" role="status">{{ project_count }} 个项目的中文手册与版本说明。</p>
+      <label class="pg-projects__filter" hidden>
+        {% include "base/icon.html" with name="search" %}
+        <input type="search" placeholder="按项目名称或用途筛选" aria-label="按项目名称或用途筛选" aria-controls="home-projects" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+    <div class="pg-projects" id="home-projects">
+      {% for group in project_groups %}
+      <div class="pg-projects__group pg-projects__group--{{ group.key }}">
+        <h3 id="home-{{ group.key }}"><i class="fas fa-{{ group.icon }}" aria-hidden="true"></i>{{ group.title }}</h3>
+        <ul aria-labelledby="home-{{ group.key }}">
+          {% for project in group.projects %}
+          <li class="pg-project">
+            <a class="pg-project__link" href="{{ project.link }}"{% if project.external %} target="_blank" rel="noopener"{% endif %}>
+              <img src="{{ project.logo }}" alt="" width="32" height="32" loading="lazy" decoding="async">
+              <span><strong>{{ project.title }}</strong><small>{{ project.summary }}</small></span>
+            </a>
+            <div class="pg-project__versions">
+              {% for version, url in project.editions %}
+              <a href="{{ url }}" aria-label="{{ project.title }} {{ version }}"{% if project.external %} target="_blank" rel="noopener"{% endif %}>{{ version }}</a>
+              {% endfor %}
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
       </div>
-      <p class="pg-resources__intro">{{ tutorials.books|length }} 本中文书籍，从入门实践到内核原理。</p>
-      <ul class="pg-resources__grid">
-        {% for book in tutorials.books %}
-        <li>
-          <a class="pg-resource" href="{{ book.url }}" target="_blank" rel="noopener" title="{{ book.title }} · {{ book.author }}">
-            <span class="pg-resource__image pg-resource__image--book"><img src="{{ book.image }}" alt="" width="34" height="46" loading="lazy" decoding="async"></span>
-            <span class="pg-resource__text"><strong>{{ book.title }}</strong><span>{{ book.summary|default:book.description }}</span></span>
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
-      <div class="pg-resources__training" aria-label="培训教程">
-        {% for collection in tutorials.collections %}
-        <a href="/docs/tutorials/#{{ collection.id }}"><img src="{{ collection.image }}" alt="" width="24" height="24" loading="lazy" decoding="async"><span>{{ collection.title }}</span><span class="pg-resources__count">{{ collection.items|length }} 门课程</span></a>
-        {% endfor %}
-      </div>
-    </section>
-    <section class="pg-resources__column" aria-labelledby="home-docs-title">
-      <div class="pg-section__head pg-resources__head">
-        <h2 id="home-docs-title"><a href="/docs/third-party/">文档 <span aria-hidden="true">→</span></a></h2>
-      </div>
-      <p class="pg-resources__intro">{{ third_party_docs|length }} 个常用组件，部署、运维与扩展随用随查。</p>
-      <ul class="pg-resources__grid">
-        {% for component in third_party_docs %}
-        <li>
-          <a class="pg-resource" href="{{ component.link }}" target="_blank" rel="noopener" title="{{ component.description }}">
-            <span class="pg-resource__image pg-resource__image--logo"><img src="{{ component.logo }}" alt="" width="34" height="34" loading="lazy" decoding="async"></span>
-            <span class="pg-resource__text"><strong>{{ component.title }}</strong><span>{{ component.summary|default:component.description }}</span></span>
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
-      <div class="pg-resources__more"><a href="/docs/third-party/">浏览三方文档 <span aria-hidden="true">→</span></a></div>
-    </section>
+      {% endfor %}
+    </div>
+    <div class="pg-resources__more"><a href="/docs/third-party/">浏览三方文档 <span aria-hidden="true">→</span></a></div>
   </div>
 </section>

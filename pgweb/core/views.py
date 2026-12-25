@@ -26,7 +26,8 @@ import hashlib
 import logging
 
 from pgweb.util.decorators import cache, nocache
-from pgweb.util.contexts import THIRD_PARTY_DOCS, render_pgweb, get_nav_menu, PGWebContextProcessor
+from pgweb.util.contexts import render_pgweb, get_nav_menu, PGWebContextProcessor
+from pgweb.docs.projects import PROJECT_GROUPS
 from pgweb.docs.tutorials import tutorialsdata
 from pgweb.util.helpers import PgXmlHelper
 from pgweb.util.moderation import get_all_pending_moderations, get_moderation_model, ModerationState
@@ -98,7 +99,8 @@ def home(request):
         'manuals': manual_groups(),
         'info_home': home_highlights(),
         'tutorials': tutorialsdata.get(),
-        'third_party_docs': THIRD_PARTY_DOCS,
+        'project_groups': PROJECT_GROUPS,
+        'project_count': sum(len(group['projects']) for group in PROJECT_GROUPS),
         'planet': planet,
         'release': release,
         'og': {

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="128" height="128" viewBox="0 0 128 128"
+     preserveAspectRatio="xMidYMid meet"
+     role="img" aria-labelledby="pig-title pig-desc"
+     shape-rendering="geometricPrecision">
+  <title id="pig-title">PIG emblem</title>
+  <desc id="pig-desc">An isometric package cube framed by a PostgreSQL-blue circular arc and a coiled copper spiral loop.</desc>
+
+  <defs>
+    <linearGradient id="pig-arc" x1="14" y1="112" x2="80" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#14497A"/>
+      <stop offset="0.55" stop-color="#2476B5"/>
+      <stop offset="1" stop-color="#3CA4DF"/>
+    </linearGradient>
+    <linearGradient id="pig-curl" x1="78" y1="14" x2="118" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6BC6E"/>
+      <stop offset="1" stop-color="#C2782C"/>
+    </linearGradient>
+    <linearGradient id="pig-lid" x1="32" y1="49" x2="72" y2="71" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6BC6E"/>
+      <stop offset="1" stop-color="#C47A2D"/>
+    </linearGradient>
+    <linearGradient id="pig-left" x1="30" y1="62" x2="50" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3995DA"/>
+      <stop offset="1" stop-color="#1D5C94"/>
+    </linearGradient>
+    <linearGradient id="pig-right" x1="54" y1="62" x2="74" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#256FA9"/>
+      <stop offset="1" stop-color="#14436E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer architectural C-arc (cx=57.5, cy=68, R=49) -->
+  <path d="M 98.1 95.4 A 49 49 0 1 1 63.7 19.4"
+        fill="none" stroke="url(#pig-arc)" stroke-width="11.5" stroke-linecap="round"/>
+
+  <!-- Coiled copper spiral loop at upper-right (abstract curl & dependency seal) -->
+  <path d="M 82.0 20.5
+           C 102.5 24.0, 116.5 39.2, 113.5 55.5
+           C 111.0 67.8, 97.8 72.6, 88.4 65.8
+           C 81.6 60.8, 82.2 50.4, 89.5 46.0
+           C 94.8 42.8, 101.0 45.4, 101.6 51.2"
+        fill="none" stroke="url(#pig-curl)" stroke-width="9.8" stroke-linecap="round"/>
+
+  <!-- Isometric 3-face package cube centered at (52.5, 72.5) with clean moat from curl -->
+  <path d="M 52.5 69.5 L 33.0 58.2 L 52.5 47.0 L 72.0 58.2 Z" fill="url(#pig-lid)"/>
+  <path d="M 49.9 74.0 L 30.4 62.7 L 30.4 85.3 L 49.9 96.5 Z" fill="url(#pig-left)"/>
+  <path d="M 55.1 74.0 L 74.6 62.7 L 74.6 85.3 L 55.1 96.5 Z" fill="url(#pig-right)"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="PgDog">
+  <g fill="#3367E5">
+    <path d="M51 50c14 0 26 7 31 19 4 10 2 22-4 32-5 9-15 16-28 17-12 1-23-4-30-13-7-9-10-21-7-33 3-13 13-22 38-22Z"/>
+    <ellipse cx="38" cy="28" rx="15" ry="17" transform="rotate(-10 38 28)"/>
+    <ellipse cx="72" cy="32" rx="15" ry="16" transform="rotate(8 72 32)"/>
+    <ellipse cx="98" cy="56" rx="16" ry="15" transform="rotate(14 98 56)"/>
+    <ellipse cx="101" cy="89" rx="15" ry="16" transform="rotate(-8 101 89)"/>
+  </g>
+</svg>

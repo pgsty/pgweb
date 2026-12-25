@@ -19,9 +19,17 @@
 | etcd | https://doc.pg.center/zh/etcd/ |
 | HAProxy | https://doc.pg.center/zh/haproxy/ |
 
-Logo 使用各项目官网或已有文档站提供的原始图片，URL 同样集中在 `THIRD_PARTY_DOCS`，浏览器直接加载，不在构建时抓取。固定浅色图标底板用于兼容亮暗主题；图标为装饰性图片，卡片名称与简介在图片加载失败时仍可阅读。2026-10-30 已核验上述十二个入口均返回 HTTP 200，六个 `doc.pg.center` 入口及 pig、pg_exporter 均为简体中文页面。
+三方文档页和首页使用同一套本地 Logo。素材放在 `media/img/docs/projects/`，来源见 [SOURCES.md](../media/img/docs/projects/SOURCES.md)。三方文档页的卡片保留浅色图标底板，兼容亮暗主题。
 
-链接直接指向外站。旧 `/docs/patroni/`、`/docs/pgbouncer/`、`/docs/pgbackrest/` 及其版本、语言、章节地址统一 301 到各自 `https://doc.pg.center/zh/<组件>/` 文档首页；不保留本站正文，也不把旧版本号和章节路径拼到外站地址。旧 pgBadger 阅读入口返回 404，新入口为介绍页上的外链卡片。sitemap 收录组件介绍页，不收录三方正文或这些兼容跳转地址。
+## 首页文档目录
+
+首页的书籍（`/#books`）和文档（`/#documentation`）各占一节。书目来自 `data/tutorials.yaml`，桌面每行四本。文档目录按 [doc.pg.center 中文首页](https://doc.pg.center/zh/) 的顺序展示数据库内核、运维工具和扩展，每组 11 项。项目名链接到中文文档，版本号链接到相应手册或发布说明。PostgreSQL 使用本站中文手册。文档区下方保留三方文档页入口。
+
+更新目录时，在 `pgweb/docs/projects.py` 的 `PROJECT_GROUPS` 中核对名称、简介、版本号和实际目标路径。版本号与手册目录名可能不同，例如 PgBouncer 的 `v1.26.2` 对应 `v1.26/`。PGSTY SUITE 统一以 `v0.1` 占位，链接到自研扩展总览。首页不在请求时访问外站。筛选由 `media/js/home-projects.js` 在当前页完成，禁用 JavaScript 时仍展示全部项目。
+
+## 旧地址兼容
+
+旧 `/docs/patroni/`、`/docs/pgbouncer/`、`/docs/pgbackrest/` 及其版本、语言、章节地址统一 301 到各自 `https://doc.pg.center/zh/<组件>/` 文档首页；不保留本站正文，也不把旧版本号和章节路径拼到外站地址。旧 pgBadger 阅读入口返回 404，新入口为介绍页上的外链卡片。sitemap 收录组件介绍页，不收录三方正文或这些兼容跳转地址。
 
 ## 2026-09-09 撤回与归档
 
