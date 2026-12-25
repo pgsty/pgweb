@@ -5,7 +5,7 @@ from django.shortcuts import render
 from django.conf import settings
 from django.core.cache import cache
 
-from pgweb.docs.projects import project_logo
+from pgweb.docs.projects import PROJECTS_BY_SLUG
 from pgweb.util.seo import page_metadata
 from pgweb.wiki.columns import nav_items as wiki_nav_items
 from pgweb.wiki.columns import nav_sections as wiki_nav_sections
@@ -14,91 +14,23 @@ from pgweb.wiki.columns import nav_sections as wiki_nav_sections
 TOPBAR_CACHE_KEY = 'pgweb:topbar-news'
 _CACHE_MISS = object()
 
+# The sidebar and the curated cards use the same destinations as the home directory.
 THIRD_PARTY_DOCS = [
-    {
-        'title': 'Pigsty',
-        'summary': '开源 PostgreSQL 发行版',
-        'link': 'https://pigsty.cc/',
-        'logo': project_logo('pigsty'),
-        'description': '开源 PostgreSQL 发行版，提供部署、监控、高可用、备份恢复与扩展管理。',
-    },
-    {
-        'title': 'Patroni',
-        'summary': '高可用与故障切换',
-        'link': 'https://doc.pg.center/zh/patroni/',
-        'logo': project_logo('patroni'),
-        'description': 'PostgreSQL 高可用管理工具，支持集群管理、主从切换与故障恢复。',
-    },
-    {
-        'title': 'PgBouncer',
-        'summary': '轻量级数据库连接池',
-        'link': 'https://doc.pg.center/zh/pgbouncer/',
-        'logo': project_logo('pgbouncer'),
-        'description': '轻量级 PostgreSQL 连接池，通过复用连接降低连接开销。',
-    },
-    {
-        'title': 'pgBackRest',
-        'summary': '备份、归档与恢复',
-        'link': 'https://doc.pg.center/zh/pgbackrest/',
-        'logo': project_logo('pgbackrest'),
-        'description': 'PostgreSQL 备份与恢复工具，提供备份管理、WAL 归档与恢复功能。',
-    },
-    {
-        'title': 'pgBadger',
-        'summary': '日志分析与性能报告',
-        'link': 'https://doc.pg.center/zh/pgbadger/',
-        'logo': project_logo('pgbadger'),
-        'description': 'PostgreSQL 日志分析工具，生成可视化报告，帮助排查慢查询与数据库性能问题。',
-    },
-    {
-        'title': 'PostGIS',
-        'summary': '地理信息与空间分析',
-        'link': 'https://postgis.net/docs/manual-dev/zh_Hans/',
-        'logo': project_logo('postgis'),
-        'description': '为 PostgreSQL 提供几何与地理类型、空间索引和空间分析能力。',
-    },
-    {
-        'title': 'TimescaleDB',
-        'summary': '时序数据与连续聚合',
-        'link': 'https://docs.timescaledb.cn/',
-        'logo': project_logo('timescale'),
-        'description': '面向时序数据的 PostgreSQL 扩展，提供超表、连续聚合与数据压缩等功能。',
-    },
-    {
-        'title': 'Citus',
-        'summary': '分布式查询与水平扩展',
-        'link': 'https://learn.microsoft.com/zh-cn/postgresql/citus/?view=citus-14',
-        'logo': project_logo('citus'),
-        'description': '将 PostgreSQL 扩展为分布式数据库，支持在多个节点间分发数据与查询。',
-    },
-    {
-        'title': 'pig',
-        'summary': '内核与扩展管理工具',
-        'link': 'https://pig.pgsty.com/zh/',
-        'logo': project_logo('pig'),
-        'description': 'PostgreSQL 命令行工具，用于安装和管理 PostgreSQL 内核与扩展。',
-    },
-    {
-        'title': 'pg_exporter',
-        'summary': '监控指标采集与告警',
-        'link': 'https://exp.pgsty.com/zh/',
-        'logo': project_logo('pg_exporter'),
-        'description': '采集 PostgreSQL 与 PgBouncer 监控指标，供 Prometheus 抓取并用于监控与告警。',
-    },
-    {
-        'title': 'etcd',
-        'summary': '配置存储与服务发现',
-        'link': 'https://doc.pg.center/zh/etcd/',
-        'logo': project_logo('etcd'),
-        'description': '强一致的分布式键值存储，为 Patroni 等组件提供配置存储、服务发现与主节点选举支持。',
-    },
-    {
-        'title': 'HAProxy',
-        'summary': '负载均衡与流量转发',
-        'link': 'https://doc.pg.center/zh/haproxy/',
-        'logo': project_logo('haproxy'),
-        'description': '高性能 TCP/HTTP 负载均衡与反向代理，通过健康检查和流量转发提供高可用访问入口。',
-    },
+    dict(PROJECTS_BY_SLUG[slug], description=description)
+    for slug, description in [
+        ('pigsty', '部署 PostgreSQL 集群，配置监控、高可用、备份与扩展。'),
+        ('patroni', '管理高可用集群，执行主从切换与故障恢复。'),
+        ('pgbouncer', '配置会话池和事务池，限制客户端与数据库的连接数。'),
+        ('pgbackrest', '配置备份仓库与 WAL 归档，按时间点恢复数据库。'),
+        ('pgbadger', '分析 PostgreSQL 日志，定位慢查询、锁等待和连接异常。'),
+        ('postgis', '使用几何与地理类型、空间索引和函数处理地理数据。'),
+        ('timescale', '用超表存储时序数据，配置连续聚合与数据保留策略。'),
+        ('citus', '创建分布式表和参考表，管理分片与跨节点查询。'),
+        ('pig', '从命令行安装和管理 PostgreSQL 内核、工具与扩展。'),
+        ('pg_exporter', '采集 PostgreSQL 和 PgBouncer 指标，供 Prometheus 抓取。'),
+        ('etcd', '管理分布式键值存储，为 Patroni 提供配置存储与选主协调。'),
+        ('haproxy', '配置 TCP 和 HTTP 代理、负载均衡与后端健康检查。'),
+    ]
 ]
 
 # This is the whole site navigation structure. Stick in a smarter file?

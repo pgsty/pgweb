@@ -27,7 +27,7 @@ import logging
 
 from pgweb.util.decorators import cache, nocache
 from pgweb.util.contexts import render_pgweb, get_nav_menu, PGWebContextProcessor
-from pgweb.docs.projects import PROJECT_GROUPS
+from pgweb.docs.projects import HOSTED_EDITION_COUNT, HOSTED_PROJECT_COUNT, PROJECT_GROUPS
 from pgweb.docs.tutorials import tutorialsdata
 from pgweb.util.helpers import PgXmlHelper
 from pgweb.util.moderation import get_all_pending_moderations, get_moderation_model, ModerationState
@@ -100,6 +100,8 @@ def home(request):
         'info_home': home_highlights(),
         'tutorials': tutorialsdata.get(),
         'project_groups': PROJECT_GROUPS,
+        'hosted_projects': HOSTED_PROJECT_COUNT,
+        'hosted_editions': HOSTED_EDITION_COUNT,
         'project_count': sum(len(group['projects']) for group in PROJECT_GROUPS),
         'planet': planet,
         'release': release,

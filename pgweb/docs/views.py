@@ -682,8 +682,8 @@ def third_party(request):
     return render(request, 'docs/third_party.html', {
         'navmenu': navmenu,
         'components': THIRD_PARTY_DOCS,
-        'source_url': 'https://www.postgresql.org/docs/',
-        'source_label': 'PostgreSQL 官方文档',
+        'source_url': 'https://doc.pg.center/zh/',
+        'source_label': 'PostgreSQL 文档中心',
         'og': {
             'url': '/docs/third-party/',
             'type': 'website',

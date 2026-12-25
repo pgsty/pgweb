@@ -5,22 +5,26 @@
 <div id="pg-third-party">
   <header class="third-party-hero">
     <h1>三方文档</h1>
-    <p>PostgreSQL 生态组件的中文文档，涵盖部署、高可用、备份恢复、监控与扩展。</p>
+    <p>点击项目名打开中文文档，点击版本号直达手册或发行说明。<a href="/#documentation">查看全部项目</a></p>
   </header>
 
   <div class="third-party-grid">
     {% for component in components %}
     <article class="third-party-card">
-      <a class="third-party-card__link" href="{{component.link}}" target="_blank" rel="noopener" aria-label="阅读 {{component.title}} 中文文档（在新标签页打开）">
+      <div class="third-party-card__content">
         <span class="third-party-logo">
           <img src="{{component.logo}}" alt="" width="72" height="72"{% if forloop.counter > 2 %} loading="lazy"{% endif %} decoding="async">
         </span>
         <div class="third-party-card__body">
-          <h2>{{component.title}}</h2>
-          <p>{{component.description}}</p>
-          <span class="third-party-read">前往文档 <span aria-hidden="true">↗</span></span>
+          <h2><a class="third-party-card__link" href="{{ component.link }}" target="_blank" rel="noopener">{{ component.title }} <span aria-hidden="true">↗</span></a></h2>
+          <p>{{ component.description }}</p>
+          <div class="third-party-editions">
+            {% for version, url in component.editions %}
+            <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ component.title }} {{ version }}">{{ version }}</a>
+            {% endfor %}
+          </div>
         </div>
-      </a>
+      </div>
     </article>
     {% endfor %}
   </div>
