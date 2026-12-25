@@ -111,6 +111,32 @@ class TopicIntegrationTests(TestCase):
         self.assertEqual(result[0]['source'], source)
         self.assertEqual(rows[0]['versions']['19']['release']['label'], '19rc1')
 
+    def test_neighbour_cache_is_shared_and_forget_invalidates_it(self):
+        model = topics.TOPICS['operator']['model']
+        slugs = [f'op-{i:02}' for i in range(14)]
+        model.objects.bulk_create([
+            model(slug=slug, name=slug, category='operators', versions={'18': {'release': {'major': '18'}}})
+            for slug in slugs
+        ])
+        with self.assertNumQueries(1):
+            first = topics.neighbour_rows('operator', 'operators', '18', slugs[0])
+            self.assertEqual([row['slug'] for row in first], slugs[1:13])
+        with self.assertNumQueries(0):
+            second = topics.neighbour_rows('operator', 'operators', '18', slugs[-1])
+            self.assertEqual([row['slug'] for row in second], slugs[:12])
+        self.assertEqual(topics.neighbour_rows('operator', 'operators', '17'), [])
+        self.assertEqual(topics.neighbour_rows('operator', 'other', '18'), [])
+        topics.forget('operator')
+        with self.assertNumQueries(1):
+            second = topics.neighbour_rows('operator', 'operators', '18', slugs[0])
+            self.assertEqual(first, second)
+
+    def test_release_inventory_matches_full_records(self):
+        root = '/wiki/role/'
+        expected = topics.releases(topics.records('role'), root)
+        with patch.object(topics, 'records', side_effect=AssertionError('loaded full records')):
+            self.assertEqual(topics.release_inventory('role', root), expected)
+
     def test_four_columns_have_navigation_routes_filters_and_safe_output(self):
         for kind in ('hook', 'relopts', 'role', 'oid'):
             with self.subTest(kind=kind):
@@ -138,9 +164,11 @@ class TopicIntegrationTests(TestCase):
         self.assertEqual(report['role'], 16)
         self.assertIn('QueryCompletion', SearchEntry.objects.get(source='hook', name='ProcessUtility_hook').body)
         self.assertIn('nextval', SearchEntry.objects.get(source='oid', name='regclass').body)
-        SearchEntry.objects.create(source='pg', version=18, key='manual-regclass',
+        SearchEntry.objects.create(
+            source='pg', version=18, key='manual-regclass',
             entity_key='type:regclass', kind='type', subtype='', name='regclass', name_key='regclass',
-            aliases=['regclass'], heading='数据类型', signature='', body='手册定义', preview='', anchor='')
+            aliases=['regclass'], heading='数据类型', signature='', body='手册定义', preview='', anchor='',
+        )
         catalogue = (18, [{'key': 'pg18', 'version': 18, 'label': '18'},
                           {'key': 'pg19', 'version': 19, 'label': '19'}])
         with patch.object(service, 'catalog', return_value=catalogue):

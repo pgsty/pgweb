@@ -4,6 +4,7 @@ from collections import Counter
 from copy import deepcopy
 import hashlib
 import json
+from uuid import uuid4
 
 from django.core.cache import cache
 from django.db.models import JSONField
@@ -25,12 +26,13 @@ TOPICS = {kind: dict(spec, model=MODELS[kind]) for kind, spec in TOPIC_SPECS.ite
 
 
 def cache_key(kind):
-    return 'pgweb:wiki:topics:2:' + kind
+    return 'pgweb:wiki:topics:3:' + kind
 
 
 def forget(kind):
     cache.delete(cache_key(kind))
     cache.delete(cache_key(kind) + ':releases')
+    cache.delete(cache_key(kind) + ':neighbours')
 
 
 def records(kind):
@@ -42,7 +44,7 @@ def records(kind):
             # documents. Collection navigation only needs small factual
             # projections, not hundreds of copies of complete chapters.
             projection = RawSQL("""(SELECT jsonb_object_agg(v.key,
-                (v.value - 'manual_html' - 'sections' - 'operators' - 'casts' - 'operator_classes' - 'ranges' - 'comparison_data') ||
+                (v.value - ARRAY['manual_html', 'sections', 'operators', 'casts', 'operator_classes', 'ranges', 'comparison_data']::text[]) ||
                 jsonb_build_object('description', jsonb_build_array(v.value->'description'->0),
                     'attribute_hash', md5((v.value->'catalog')::text ||
                     coalesce((v.value->'casts')::text, '') || coalesce((v.value->'operators')::text, '') ||
@@ -74,11 +76,46 @@ def row_url(kind, row):
     return '/wiki/{}/{}/'.format(kind, row['slug'])
 
 
+def neighbour_rows(kind, category, major, exclude=''):
+    """Return the first 13 candidates so excluding the current row preserves
+    the old query's first-12 ordering."""
+
+    # Each category expires independently. Forgetting the generation
+    # invalidates all its entries without scanning the cache.
+    namespace = cache_key(kind) + ':neighbours'
+    generation = cache.get_or_set(namespace, uuid4, 300)
+    key = '{}:{}:{}:{}'.format(namespace, generation, major, hashlib.sha256(category.encode()).hexdigest())
+    rows = cache.get(key)
+    if rows is None:
+        model = TOPICS[kind]['model']
+        rows = list(model.objects.filter(category=category, versions__has_key=major)
+                    .order_by('category', 'name', 'slug')
+                    .values('slug', 'name', 'name_zh')[:13])
+        cache.set(key, rows, 300)
+    return [row for row in rows if row['slug'] != exclude][:12]
+
+
 def releases(rows, root):
     sampled = {}
     for row in rows:
         for major, snapshot in row['versions'].items():
             sampled.setdefault(major, snapshot['release'])
+    return _release_rows(sampled, root)
+
+
+def release_inventory(kind, root):
+    """Only transfer release metadata for the detail page's version selector."""
+    projection = RawSQL("""(SELECT jsonb_object_agg(v.key, v.value->'release')
+                            FROM jsonb_each(versions) AS v)""", [], output_field=JSONField())
+    model = TOPICS[kind]['model']
+    sampled = {}
+    for versions in model.objects.annotate(builds=projection).values_list('builds', flat=True):
+        for major, release in (versions or {}).items():
+            sampled.setdefault(major, release)
+    return _release_rows(sampled, root)
+
+
+def _release_rows(sampled, root):
     result = version_rows(sampled)
     for version in result:
         major = version['major']
@@ -210,7 +247,7 @@ def domain_detail(kind, slug, wanted=''):
     key = cache_key(kind) + ':releases'
     versions = cache.get(key)
     if versions is None:
-        versions = releases(records(kind), root)
+        versions = release_inventory(kind, root)
         cache.set(key, versions, 300)
     versions = deepcopy(versions)
     version = choose_version(versions, wanted)
@@ -225,8 +262,7 @@ def domain_detail(kind, slug, wanted=''):
                  url=row_url(kind, row) + '?v=' + v['major'])
     available = [v for v in versions if v['present']]
     neighbours = [dict(name=r['name'], name_zh=r['name_zh'], url=row_url(kind, r) + '?v=' + major)
-                  for r in model.objects.filter(category=row['category'], versions__has_key=major)
-                  .exclude(pk=slug).values('slug', 'name', 'name_zh')[:12]]
+                  for r in neighbour_rows(kind, row['category'], major, slug)]
     return dict(topic=TOPICS[kind], kind=kind, root=root, item=row, versions=versions,
                 version=version, major=major, snapshot=snapshot, available=available,
                 first=available[0], last=available[-1], neighbours=neighbours,

@@ -190,9 +190,9 @@ def _release_node_text(node):
             if link_text == '§':
                 continue
             if 'xref' in classes and (
-                link_text.lower().startswith('section')
-                or link_text.startswith('章节')
-                or 'release-' in href
+                link_text.lower().startswith('section') or
+                link_text.startswith('章节') or
+                'release-' in href
             ):
                 continue
 
@@ -304,10 +304,10 @@ def _release_fallback_prose(root):
             continue
         ancestors = list(_release_ancestors(node))
         if any(
-            ancestor.tag in ('nav', 'header', 'footer')
-            or 'navheader' in ancestor.attrs.get('class', '').split()
-            or 'navfooter' in ancestor.attrs.get('class', '').split()
-            or 'toc' in ancestor.attrs.get('class', '').split()
+            ancestor.tag in ('nav', 'header', 'footer') or
+            'navheader' in ancestor.attrs.get('class', '').split() or
+            'navfooter' in ancestor.attrs.get('class', '').split() or
+            'toc' in ancestor.attrs.get('class', '').split()
             for ancestor in ancestors
         ):
             continue
@@ -491,7 +491,7 @@ def docpage(request, version, filename):
             return _versioned_404("Page not found", ver)
 
     versions = DocPage.objects.select_related('version').extra(
-        where=["file=%s OR file IN (SELECT file2 FROM docsalias WHERE file1=%s) OR file IN (SELECT file1 FROM docsalias WHERE file2=%s)"],
+        where=["file IN (SELECT %s::varchar UNION SELECT file2 FROM docsalias WHERE file1=%s UNION SELECT file1 FROM docsalias WHERE file2=%s)"],
         params=[fullname, fullname, fullname],
     ).order_by('-version__supported', 'version').only('version', 'file')
 
