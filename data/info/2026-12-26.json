@@ -1,0 +1,419 @@
+{
+  "date": "2026-12-26",
+  "origin": "PostgreSQL Git, Planet PostgreSQL, PGXN, project releases and engineering blogs, PGNexus #359–373 · 2026-12-28 23:35:26 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PostgreSQL 修复 ts_rewrite 连续替换时的漏匹配",
+      "summary": "全文检索函数 ts_rewrite 的双参数形式会按查询返回的顺序应用替换规则。前一条规则改写了查询树，后一条却可能认不出刚生成的子树。原因在于替换后，上层节点仍保留旧的哈希值，比较时就排除了本该命中的分支。Tom Lane 把重算哈希的步骤放进原有的标记清理过程，省去一次额外遍历。修复已回补至 PostgreSQL 15，使用多级同义词规则的应用可用连续替换的用例核对结果。",
+      "url": "https://github.com/postgres/postgres/commit/6eaeecdaa7fe484f2a85b7f2eaf240b3e4b19cd1",
+      "author": "Tom Lane",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "全文检索"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "pg_upgrade 改写目录查询，避免反复扫描 pg_class",
+      "summary": "当一个数据库包含大量表和多个用户模式时，pg_upgrade 光是收集关系信息就可能耗时很长。系统目录 pg_namespace 的统计信息有时还停留在初始化阶段，规划器据此估计只有一个模式符合条件，于是选择嵌套循环，实际却要为每个模式重扫一次 pg_class。David Rowley 在主干改写了这条查询，去掉对模式目录的连接，并让大对象表能按 OID 走索引。升级工具也会查询旧集群，因此旧库的统计信息同样影响升级耗时。",
+      "url": "https://github.com/postgres/postgres/commit/2ea5a7aa5b377c13fd8dd70e7cb978ebd2144638",
+      "author": "David Rowley",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "升级",
+        "执行计划"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "普通表复制到分区表，更新和删除还要核对复制标识",
+      "summary": "把 PostgreSQL 14 的普通表复制到 18 的分区表时，初始拷贝和新增行都能进入正确分区，第一条更新或删除却可能让复制停下来。Semab Tariq 的演练指出，目标表主键必须包含分区键，源表原有的复制标识可能少了这一列。在源端改用覆盖相同列的唯一索引作为复制标识后，更新、删除和跨分区移动都能同步。切换前还要建齐所需分区，验证新行在目标端有处可写。",
+      "url": "https://stormatics.tech/blogs/blue-green-upgrade-questions",
+      "author": "Semab Tariq",
+      "source": "Stormatics",
+      "source_date": "2026-12-24",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "分区",
+        "升级"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "pg_parallel_bulkload 并行写入堆表和构建索引",
+      "summary": "pg_parallel_bulkload 把 PostgreSQL 18 的批量导入拆成多份工作。进程各自读取、解压和转换输入帧，写入分配到的堆表区域，再按键值范围归并索引条目，最后拼成一棵 B 树。项目作者公布的测试中，导入 955 万余行并构建 6 个索引，使用 1 个和 16 个 CPU 分别耗时 41.17 秒和 4.05 秒。作者文中更大数据量的耗时由约 8 GiB 样本外推，且未计入预压缩时间。",
+      "url": "https://zenn.dev/xtakei/articles/pg-parallel-bulkload",
+      "author": "xtakei",
+      "source": "Zenn",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "批量导入",
+        "索引"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Supabase 行级安全策略改用数组后走上了索引",
+      "summary": "按团队成员身份限制文档访问时，明明建了团队编号索引，查询仍可能扫描整张表。Kiran Sabne 在 PostgreSQL 17 上用千万行模拟数据测试，发现 IN 子查询只用来过滤扫描结果。把团队编号先收集成数组，再用 ANY 匹配，规划器便把条件交给位图索引扫描。作者实测，取回 20 行的耗时从 756 毫秒降至 2 毫秒。测试用户只能看到约 0.05% 的文档，改写前还要核对不同角色可见的行是否一致。",
+      "url": "https://walstack.io/insights/supabase-rls-in-vs-any-array",
+      "author": "Kiran Sabne",
+      "source": "Walstack",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "行级安全",
+        "索引",
+        "执行计划"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Dataflow 拆分状态提交队列，减少热点键阻塞",
+      "summary": "流处理作业按键重分配数据时，一次慢写可能拖住同一范围内其他键的提交。Google 介绍了 Dataflow 流式引擎的两项改动。相互通信的工作进程改用长连接传送多批消息，接收方变慢时通过背压调节发送速度。引擎还把每段键空间拆成多个独立提交的子分片，慢写只阻塞所在的队列。两项改动均已默认启用，运行中调整子分片数量时，引擎会等在途提交完成，再重新分配排队的写入。",
+      "url": "https://cloud.google.com/blog/products/data-analytics/how-dataflow-streaming-engine-rebuilt-shuffle-and-state-commits",
+      "author": "Tom Stepp、Sam Whittle",
+      "source": "Google Cloud",
+      "source_date": "2026-12-15",
+      "image": "https://storage.googleapis.com/gweb-cloudblog-publish/images/5_-_Sub-sharded_commits_after.max-1600x1600.png",
+      "domain": "cloud",
+      "tags": [
+        "流处理",
+        "数据分片"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 修复 trim_array 清空时返回原数组的问题",
+      "summary": "数组下界为最小的 32 位整数时，旧算法会算错切片上界，新实现直接返回空数组，修复回补至 15。",
+      "url": "https://github.com/postgres/postgres/commit/dab44045ce0f9b99b9f9e6eadde1bfb07d33bf9b",
+      "author": "",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "数组",
+        "正确性"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "迁移 DATEDIFF 的天数计算时，跨午夜一小时也要算一天",
+      "summary": "SQL Server 按跨过的日期边界计数，迁到 PostgreSQL 时可先把两个时间戳转成日期再相减。",
+      "url": "https://www.procproof.com/articles/datediff-sql-server-postgresql",
+      "author": "",
+      "source": "ProcProof",
+      "source_date": "2026-12-24",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "迁移",
+        "日期"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "ON CONFLICT 跳过重复报名时，返回值可能为空",
+      "summary": "给学员和课程场次加联合唯一约束后，DO NOTHING 会跳过冲突行，RETURNING 也不会返回原有记录。",
+      "url": "https://java-architect.blogspot.com/2026/12/postgresql-on-conflict-prevent-duplicate-inserts.html",
+      "author": "",
+      "source": "Java Architect",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "约束",
+        "并发"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "pgvectorfast 0.3.0 为高维向量加入共享缓存",
+      "summary": "MorphCache 默认对至少 256 维的 HNSW 索引启用，按内存压力调整向量精度，并缓存图中的邻居信息。",
+      "url": "https://pgxn.org/dist/pgvectorfast/0.3.0/",
+      "author": "",
+      "source": "PGXN",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "向量检索",
+        "扩展"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "RDS 为 PostgreSQL 11、12、13 发布延长支持更新",
+      "summary": "三个分支的新版本分别为 11.22-rds.20261202、12.22-rds.20261113 和 13.23-rds.20261112。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-postgresql-extended-support/",
+      "author": "",
+      "source": "AWS",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "RDS",
+        "版本"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "MariaDB 的性能测试也追查意外提速",
+      "summary": "吞吐量突增可能源于漏做事务处理步骤，团队建议先复现变化并验证结果，再更新性能基线。",
+      "url": "https://mariadb.org/automated-database-development-performance-change-detection/",
+      "author": "",
+      "source": "MariaDB Foundation",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "性能测试",
+        "回归"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Confluent Cloud 支持通过 S3 备份完整 Kafka 记录",
+      "summary": "托管连接器新增配套的备份和恢复模式，除消息值外还保留键、消息头和元数据。",
+      "url": "https://docs.confluent.io/cloud/current/connectors/object-storage-backup-restore.html#cc-object-storage-backup-restore",
+      "author": "",
+      "source": "Confluent",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Kafka",
+        "备份"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Cloudflare 测试跨请求识别攻击模式的防火墙",
+      "summary": "Autonomous WAF 面向企业客户封测，目前只发送告警和建议规则，拦截与否由用户决定。",
+      "url": "https://blog.cloudflare.com/autonomous-waf/",
+      "author": "",
+      "source": "Cloudflare",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "WAF",
+        "安全"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "PG 备份工具修复收紧检查后误拒合法表空间路径的问题",
+      "summary": "",
+      "url": "https://github.com/postgres/postgres/commit/5f5f42a37374b1256b1631b15e0ae6648cfdcc20",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "pg_lock_tree 1.6 可按锁类型汇总 PG 19 的等待次数",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_lock_tree/1.6.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "锁",
+        "监控"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "domain_names 支持域名与 Punycode 双向转换",
+      "summary": "",
+      "url": "https://pgxn.org/dist/domain_names/1.0.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "域名",
+        "扩展"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "arabic 扩展可统一阿拉伯字母异体和电话号码格式",
+      "summary": "",
+      "url": "https://pgxn.org/dist/arabic/1.0.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "文本处理"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "MariaDB 实测同为 TLS 1.3 的连接可协商不同密钥交换组",
+      "summary": "",
+      "url": "https://mariadb.org/post-quantum-cryptography-in-mariadb-you-might-already-be-using-it/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "TLS"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "富士通给出数据库迁移从评估到切换后验证的五阶段验收清单",
+      "summary": "",
+      "url": "https://www.postgresql.fastware.com/blog/the-enterprise-database-migration-checklist",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "迁移"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "AWS 组织管理账号更改主邮箱可要求多人审批",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/multi-party-approval-primary-email/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "账户管理"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Amazon SES 的 SMTP 和 API 端点支持混合后量子密钥交换",
+      "summary": "",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ses-supports-post-quantum-tls/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "邮件",
+        "TLS"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "FreeBSD 15.2 推荐用软件包安装基本系统",
+      "summary": "",
+      "url": "https://www.freebsd.org/releases/15.2R/announce/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "操作系统"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Python 3.15 的 abi3t 同时兼容常规和自由线程构建",
+      "summary": "",
+      "url": "https://blog.python.org/2026/12/abi3t/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-14",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Python"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Deno 2.9.10 改用 JSR 命令行工具发布和打包",
+      "summary": "",
+      "url": "https://github.com/denoland/deno/releases/tag/v2.9.10",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "开发工具"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "GitHub 新增 Anthropic 令牌和 Baseten 密钥检测",
+      "summary": "",
+      "url": "https://blog.github.com/changelog/2026-12-26-secret-scanning-adds-anthropic-and-baseten-detectors/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "开发工具",
+        "安全"
+      ],
+      "position": 26
+    }
+  ]
+}
