@@ -1,0 +1,430 @@
+{
+  "date": "2026-12-28",
+  "origin": "Planet PostgreSQL、PGXN、项目公告与工程博客，PGNexus #360–373",
+  "items": [
+    {
+      "tier": 1,
+      "title": "指定备库掉线后，主库仍可写，逻辑订阅却停了",
+      "summary": "主库还能写，另一台备库也在回放日志，逻辑订阅却停了。Percona 在 PostgreSQL 19 上用一主两备和一个订阅端复现了这一现象。主库把其中一台备库的物理槽列入 synchronized_standby_slots 后，必须等它确认收到相应的 WAL，才能把变更发给订阅端。这样即使主库失效，订阅端的进度也不会超过准备升主的备库。计划切换前，还要确认目标备库上的逻辑槽已经同步、持久化且没有失效。",
+      "url": "https://www.percona.com/blog/logical-failover-slots-for-subscriptions-a-postgresql-part1-built-in-features/",
+      "author": "Breno Baima、Jobin Augustine",
+      "source": "Percona",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "逻辑复制",
+        "复制槽",
+        "故障切换"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "ClickHouse 开源同步日志接收器 WalListener",
+      "summary": "本月初，ClickHouse 公布了托管 PostgreSQL 的单热备方案。如今，团队按 Apache 2.0 许可开源了其中的日志接收器 WalListener。主库把它和热备列为两个同步候选，任一方把 WAL 写入磁盘即可确认提交。热备正常时，接收器合并刷盘以减少磁盘争用。一旦只剩它能确认提交，就改成每收到一帧便刷盘。主库故障后，若备库回放还没进入接收器最后确认的日志段，系统会阻止升主。",
+      "url": "https://clickhouse.com/blog/inside-wallistener-open-source-technical-deep-dive",
+      "author": "Manan Gupta、Andrey Chudnovskiy",
+      "source": "ClickHouse",
+      "source_date": "2026-12-28",
+      "image": "https://clickhouse.com/uploads/inside_wallistener_open_source_technical_deep_dive_wal_listener_torn_segment_replay_0dcc52caed.gif",
+      "domain": "pg",
+      "tags": [
+        "WAL",
+        "同步复制",
+        "高可用"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "RDS 从 PostgreSQL 17 升到 18 可保留逻辑复制槽",
+      "summary": "AWS 分别用原生订阅和数据库迁移服务 DMS 演示了跨大版本升级后如何接着同步数据。保留复制槽的条件取决于升级前的版本。从 PostgreSQL 16 升到 17 仍需重建槽，从 17 起往上升级才会迁移主库上的持久逻辑槽。升级前要暂停应用写入，等消费者读完积压的变更，再停用订阅或暂停迁移任务，否则预检查可能失败。升级完成后，DMS 可从原检查点续传，省去重建任务和全量装载。",
+      "url": "https://aws.amazon.com/blogs/database/keep-logical-replication-slots-across-rds-for-postgresql-upgrades/",
+      "author": "Dione Ewang、Colins Chi Tangie",
+      "source": "AWS Database Blog",
+      "source_date": "2026-12-28",
+      "image": "https://d2908q01vomqb2.cloudfront.net/887309d048beef83ad3eabf2a79a64a389ab1c9f/2026/12/17/DBBLOG-5785-1.png",
+      "domain": "pg",
+      "tags": [
+        "RDS",
+        "版本升级",
+        "逻辑复制"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "WarehousePG 把哈希连接的过滤条件下推到扫描阶段",
+      "summary": "查询某类商品的销售额时，扫描销售明细表就能排除大量无关行。WarehousePG 7.7 在构建哈希表时，用入选商品的连接键生成布隆过滤器，交给同一执行分片内的顺序扫描。确定不匹配的行当场丢弃，可能匹配的行仍由哈希连接核对。若明细表需要先跨节点重分布，这条路径便用不上。厂商称，在规模因子为 100 的 TPC-DS 测试中，99 条查询有 65 条用上过滤器，这组查询的总耗时减少了 16.4%。",
+      "url": "https://www.enterprisedb.com/blog/filter-early-join-less-how-runtime-filters-speed-hash-joins-warehousepg",
+      "author": "Wen Lin",
+      "source": "EDB",
+      "source_date": "2026-12-19",
+      "image": "https://www.enterprisedb.com/sites/default/files/styles/general_image_extra_large_1170px_webp/public/2026-12/bloomfilter.png.webp?itok=2REgXR_7",
+      "domain": "pg",
+      "tags": [
+        "WarehousePG",
+        "哈希连接",
+        "布隆过滤器"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Percona 测试用 MongoDB 自身的恢复流程回放操作日志",
+      "summary": "从物理备份恢复到指定时刻，Percona Backup for MongoDB 通常要把备份后的操作逐条发回数据库。实验性的原生恢复模式改为把日志片段写入本地 oplog，再让 mongod 启动时自行回放。厂商称，在约 150 万条日志的测试中，只有数据变更时，回放耗时从 16 分 8 秒降到 1 分 59 秒，加入建索引等操作后则需 5 分 35 秒。测试使用了临时构建的版本，目前该模式仅适用于非分片副本集。",
+      "url": "https://www.percona.com/blog/mongodb-point-in-time-recovery-native-pitr/",
+      "author": "Ivan Groenewold",
+      "source": "Percona",
+      "source_date": "2026-12-28",
+      "image": "https://www.percona.com/wp-content/uploads/2026/12/image2-1024x556.png",
+      "domain": "db",
+      "tags": [
+        "MongoDB",
+        "备份恢复",
+        "PITR"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "GitHub 重构内部 DNS，每台主机都能就地应答",
+      "summary": "过去，GitHub 的一次内部域名查询可能经过三套系统，缓存、权威服务和记录同步出错时，客户端看到的症状却很相似。新架构把递归解析和权威服务放到同一台主机上，查询直接读取本地数据。各节点通过 Lightning Stream 把 LMDB 快照写入 Azure 对象存储，再拉取并合并其他节点的更新。即使对象存储暂时不可用，已有记录仍能解析。切流前，团队复制真实查询比对两套系统的答案，客户端始终只收到旧系统的响应。",
+      "url": "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/",
+      "author": "Fabian Aguilar Gomez",
+      "source": "GitHub Engineering",
+      "source_date": "2026-12-28",
+      "image": "https://blog.github.com/media/blog/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/excelsior.png",
+      "domain": "infra",
+      "tags": [
+        "DNS",
+        "PowerDNS",
+        "LMDB"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "DbSaci 代理下的重复键异常缺少 Oracle 错误标识",
+      "summary": "同一 Python 客户端拿到的数字错误码都是 1，但经代理连接时 full_code 为空，依赖 ORA-00001 的分支会走错。",
+      "url": "https://www.klioba.com/oracle-to-postgresql-sql-proxies",
+      "author": "",
+      "source": "Taras Kloba",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "Oracle",
+        "迁移",
+        "兼容性"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "租户隔离测试收到 404 后还得查另一方的数据",
+      "summary": "Easinvy 故意在测试副本里引入缺陷，删除请求虽返回 404，比对操作前后的 PostgreSQL 记录却发现另一家店的商品已被删掉。",
+      "url": "https://easinvy.com/notes/test-tenant-isolation",
+      "author": "",
+      "source": "Easinvy",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "多租户",
+        "测试"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "跨数据库比较 HNSW 性能，先对齐召回率",
+      "summary": "Percona 对比 pgvector 等五种实现时发现，相同的 ef_search 下各引擎访问的节点数不同，直接比查询速度会失真。",
+      "url": "https://www.percona.com/blog/hnsw-vector-search-at-500k-percona-server-9-7-vs-mariadb-pgvector-myvector-and-villagesql/",
+      "author": "",
+      "source": "Percona",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "向量检索",
+        "HNSW"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "OpenEverest 将数据库引擎的适配代码拆出核心",
+      "summary": "新版共用 Instance 描述拓扑、存储和副本，各引擎的适配组件独立发布，还能用 YAML 定义界面表单。",
+      "url": "https://www.cncf.io/blog/2026/12/24/how-to-build-your-own-dbaas/",
+      "author": "",
+      "source": "CNCF",
+      "source_date": "2026-12-24",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "OpenEverest",
+        "Kubernetes"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Aurora MySQL 提交变慢，先分清瓶颈再换存储",
+      "summary": "AWS 建议在 I/O 费用占比达到 25% 时评估优化模式，若要改善写入性能，还应排除 CPU 饱和和二进制日志等待。",
+      "url": "https://aws.amazon.com/blogs/database/know-when-to-switch-amazon-aurora-mysql-compatible-edition-to-aurora-i-o-optimized/",
+      "author": "",
+      "source": "AWS Database Blog",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Aurora",
+        "MySQL",
+        "性能"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "消息头带着追踪信息，消费端仍可能另起一条链路",
+      "summary": "Signadot 测试了九套配置，其中五套在消费 Kafka 或 RabbitMQ 消息时丢失追踪上下文或随请求传递的附加信息。",
+      "url": "https://www.cncf.io/blog/2026/12/25/when-opentelemetry-context-survives-a-message-broker-and-when-it-doesnt/",
+      "author": "",
+      "source": "CNCF",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "OpenTelemetry",
+        "Kafka",
+        "RabbitMQ"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Git 2.98 可增量检查推送和拉取的对象是否齐全",
+      "summary": "新模式逐个比较提交与父提交的目录树，跳过没有变化的子目录，默认仍做全量检查。",
+      "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
+      "author": "",
+      "source": "GitHub Blog",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Git",
+        "版本控制"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Kyverno 可在路由生效前核对租户获准使用的模型",
+      "summary": "共享推理集群可在准入阶段检查 HTTPRoute 指向的每个模型池，避免租户把请求切到未经批准的高配实例。",
+      "url": "https://www.cncf.io/blog/2026/12/28/policy-as-code-for-multi-tenant-ai-inference-with-kyverno-and-the-gateway-api/",
+      "author": "",
+      "source": "CNCF",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "Kyverno",
+        "Kubernetes",
+        "推理"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "微软五表实测，PG 19 自动清理先处理更新行数最多的表",
+      "summary": "",
+      "url": "https://techcommunity.microsoft.com/blog/adforpostgresql/postgresql-19-autovacuum-prioritization-how-smarter-scheduling-changes-who-gets-/4581093",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-15",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "自动清理",
+        "PostgreSQL"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "SLES 与 Leap 16.1 已有 PG 15 至 19 的软件包",
+      "summary": "",
+      "url": "https://zypp.postgresql.org/news/sles-16.1-leap-16.1-packages-available/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "软件包",
+        "SUSE"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "pg_config_risk 列出可能导致数据丢失的配置及重启要求",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_config_risk/0.1.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-27",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "配置"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "pg_limit_runway 可报告 PG 19 快速路径锁槽位不足",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_limit_runway/0.7.3/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "锁"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "HorizonDB 引入 pg_textsearch，支持关键词与向量混合检索",
+      "summary": "",
+      "url": "https://techcommunity.microsoft.com/blog/adforpostgresql/hybrid-search-with-bm25-now-in-azure-horizondb-pg-textsearch-comes-to-azure/4579979",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "检索",
+        "扩展"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "DigitalOcean API 可查询团队实际生效的资源限额",
+      "summary": "",
+      "url": "https://docs.digitalocean.com/notes/2026/api-team-resource-limits/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "配额"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Craig Ringer 建议用准入策略调整 Operator 创建的 Pod",
+      "summary": "",
+      "url": "https://www.enterprisedb.com/blog/kubernetes-operators-should-support-overriding-arbitrary-pod-fields",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kubernetes",
+        "准入控制"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare WAN 支持站点间流量沿原隧道回程",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-17-arr-wan-to-wan/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络",
+        "WAN"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 拦截规则可为响应添加最多 30 个 HTTP 头",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-custom-response-headers/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "WAF",
+        "HTTP"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare One 可按用户撤销第三方应用的 OAuth 授权",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-oauth-permission-grants/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "OAuth"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "GitHub 推送保护默认拦截 Confluent Cloud API 密钥",
+      "summary": "",
+      "url": "https://blog.github.com/changelog/2026-12-22-secret-scanning-adds-a-detector-for-confluent/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "GitHub",
+        "凭据"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "OpenSearch 可用文字描述检索未加标签的视频和音频",
+      "summary": "",
+      "url": "https://opensearch.org/blog/search-images-and-video-by-description-using-amazon-nova-multimodal-embeddings-in-opensearch/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "多模态",
+        "检索"
+      ],
+      "position": 26
+    }
+  ]
+}
