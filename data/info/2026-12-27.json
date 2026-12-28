@@ -1,0 +1,424 @@
+{
+  "date": "2026-12-27",
+  "origin": "PostgreSQL Git, Planet PostgreSQL, PGXN, project releases and engineering blogs, PGNexus #359–373 · 2026-12-28 23:35:26 Asia/Shanghai",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PostgreSQL 修复扩展统计表达式重建后语义改变的问题",
+      "summary": "PostgreSQL 在修改表结构或导出数据库时，需要把扩展统计对象中的表达式还原为 SQL。旧代码为了便于阅读会省去部分括号，重新解析时可能报错，也可能把子句归给另一个表达式。例如在 PostgreSQL 16 起支持的一种写法中，本应约束 JSON_OBJECT 的唯一键子句可能被解析成内层 IS JSON 判断的一部分。修复让重建和导出路径保留必要的括号，纯展示接口维持原样，补丁已回补至 15。",
+      "url": "https://github.com/postgres/postgres/commit/3ad2af9495aa1e3ef924a23e0b5cd947e884d85c",
+      "author": "Osama Abdul Qader",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "扩展统计",
+        "备份"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "PostgreSQL 修复备库回放删除表空间后重启失败的问题",
+      "summary": "备库回放删除表空间的 WAL 记录时，过去会直接移除目录。若此时崩溃，重启后可能在回放到这条记录之前就宣布数据已一致，先前重建的目录反而会让恢复进程报错退出。继删除数据库的回放路径修正后，PostgreSQL 也在删除表空间目录之前推进最低恢复点，修复已回补至 15。提交说明还指出，若时间点恢复恰好停在删除记录与事务提交之间，系统目录和磁盘仍可能不一致。",
+      "url": "https://github.com/postgres/postgres/commit/9a96fa1fb5bb237355a81ae9580365c4193bb0fe",
+      "author": "Shihao Zhong",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-27",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "WAL",
+        "恢复"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "PostgreSQL 主干禁止用含逻辑订阅的数据库作模板",
+      "summary": "用现有数据库作模板建库时，PostgreSQL 会复制整套文件。逻辑订阅保存在集群共享目录中，订阅本身不会复制，库内的表同步状态和依赖关系却会留在新库里。这些残留记录可能让 pg_upgrade 失败，还会妨碍删除表或外部服务器。主干现已在建库前检查模板，只要其中存在订阅便拒绝复制。由于这一限制会改变用户可见的行为，开发者明确决定不回补到已发布分支。",
+      "url": "https://github.com/postgres/postgres/commit/9d8fbcc2cb5a602247070efaa3a5222a3e066f2a",
+      "author": "Nisha Moond",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "逻辑复制",
+        "模板库"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "查询卡在 ClientWrite 时，语句超时也得等客户端读取",
+      "summary": "应用停止读取结果后，两端的套接字缓冲区会逐渐填满，PostgreSQL 后端只能等客户端腾出空间。此时即使语句已经超时，或 pg_cancel_backend 返回成功，查询也可能仍显示为活跃。Shridhar Khanal 在 PostgreSQL 16 至 19 上复现了这一现象。后端可能只发出了半行数据，发送中途无法插入报错消息。等客户端恢复读取，取消才会生效，而终止后端会直接断开连接。",
+      "url": "https://stormatics.tech/blogs/postgresql-clientwrite-statement-timeout",
+      "author": "Shridhar Khanal",
+      "source": "Stormatics",
+      "source_date": "2026-12-28",
+      "image": "https://stormatics.tech/wp-content/uploads/2026/12/postgresql-clientwrite-statement-timeout.png?wsr",
+      "domain": "pg",
+      "tags": [
+        "运维",
+        "超时",
+        "客户端"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "pg_ddlsync 2.0 切换 DDL 协议，各节点须协调升级",
+      "summary": "在 PostgreSQL 19 上，pg_ddlsync 能把已登记表的结构变更与行变更放进同一条逻辑复制流。发布端先记录加列操作，再写入使用新列的数据，订阅端通过通道表的自定义访问方法按顺序重放，两项改动一起提交。2.0 版换用第二版协议，统一了金额的表示格式。协议不匹配会停止重放，从旧版升级时须暂停写入和迁移，等各段积压事件处理完毕，再统一安装新版并重启。",
+      "url": "https://pgxn.org/dist/pg_ddlsync/2.0.0/",
+      "author": "wals5",
+      "source": "PGXN",
+      "source_date": "2026-12-27",
+      "image": "https://api.pgxn.org/src/pg_ddlsync/pg_ddlsync-2.0.0/docs/images/pg-ddlsync-flow.svg",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "逻辑复制",
+        "DDL"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "PolarDB 修复按页回放漏标更新和升主后停机挂起的问题",
+      "summary": "PolarDB 的只读副本按需回放日志。单页记录省去小事务锁后，读进程可能在回放进度尚未追上新记录时，就清掉页面的待更新标记。Semyon Binev 解释了修复办法。每个缓冲区记下最新相关记录的结束位置，回放没到这里就重新置位，让后续读者补齐。另一处修复处理在线升主后立即快速停机的情形，后台进程要等升主收尾工作完成才能退出，避免停机一直等到超时。",
+      "url": "https://awide.tech/blog/logindex-outdate-online-promote-fixes",
+      "author": "Semyon Binev",
+      "source": "Awide Labs",
+      "source_date": "2026-12-27",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "PolarDB",
+        "日志回放",
+        "高可用"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 报只读事务错误，未必是连到了备库",
+      "summary": "作者实测八种情况都能触发 25006，排查时要一起查看恢复状态、当前事务和会话默认的只读设置。",
+      "url": "https://now-next.nl/en/insights/postgresql-cannot-execute-in-a-read-only-transaction/",
+      "author": "",
+      "source": "Now-Next",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "运维",
+        "只读事务"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "pg_track_optimizer 0.9.3 测试版收紧统计访问权限",
+      "summary": "扩展对象固定在 pgto 模式下，查询文本和统计默认仅超级用户可读，监控角色需要单独授权。",
+      "url": "https://pgxn.org/dist/pg_track_optimizer/0.9.3/",
+      "author": "",
+      "source": "PGXN",
+      "source_date": "2026-12-27",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "权限"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "pg_lag_cause 从主备两端分别诊断物理复制延迟",
+      "summary": "在主库检查发送进度和复制槽，在备库核对接收、回放、恢复冲突和阻塞锁，报告会标明当前节点看不到的证据。",
+      "url": "https://pgxn.org/dist/pg_lag_cause/0.1.0/",
+      "author": "",
+      "source": "PGXN",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "复制",
+        "监控"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "pg_migration_guard 预判 DDL 会被哪些会话阻塞",
+      "summary": "它按已支持的语句形式判断锁级别、是否扫表或重写表，不执行变更，遇到无法识别的写法会明确提示。",
+      "url": "https://pgxn.org/dist/pg_migration_guard/0.1.0/",
+      "author": "",
+      "source": "PGXN",
+      "source_date": "2026-12-27",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "迁移",
+        "锁"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Debezium Platform 支持在裸机和虚拟机上部署管道",
+      "summary": "团队还为管道指标加入可配置的告警规则，用户能指定阈值、聚合方式和评估周期。",
+      "url": "https://debezium.io/blog/2026/12/21/debezium-platform-eoy-update/",
+      "author": "",
+      "source": "Debezium",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "CDC",
+        "运维"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "OpenSearch 在近邻搜索沙箱中测试 Intel SVS 引擎",
+      "summary": "厂商称，在召回率相同的测试中，SVS 的吞吐量达到半精度 HNSW 的 1.5 至 2.6 倍，图内存用量减少 37% 至 40%。",
+      "url": "https://opensearch.org/blog/faster-vector-search-in-opensearch-avx-512-optimizations-and-the-intel-svs-engine/",
+      "author": "",
+      "source": "OpenSearch",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "向量检索",
+        "性能"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Atlas 将节点间数据校验扩展到使用客户自管密钥的集群",
+      "summary": "服务在同一区域的隔离节点上恢复快照并比对副本哈希，校验期间会产生额外的密钥管理服务解密请求。",
+      "url": "https://www.mongodb.com/company/blog/technical/atlas-extends-data-validation-customer-managed-keys",
+      "author": "",
+      "source": "MongoDB",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "MongoDB",
+        "数据校验"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Cloudflare 缩短日志与链路追踪的查询等待时间",
+      "summary": "厂商称，查询的第 99 百分位延迟从 2.56 秒降至 1.23 秒，遥测数据写入延迟中位数降至 12 秒。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-faster-observability-queries/",
+      "author": "",
+      "source": "Cloudflare",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "可观测性",
+        "日志"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "pg_wal_pressure 区分复制槽滞留、归档失败和备库停收",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_wal_pressure/0.1.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "WAL",
+        "监控"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "pg_slow_cause 读取 JSON 执行计划定位慢查询瓶颈",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_slow_cause/0.1.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "查询计划"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "pg_bloat_cause 修正对空闲事务仅建议取消查询的问题",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_bloat_cause/0.7.2/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "清理",
+        "事务"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "pg_index_waste 可识别重复索引和并发创建失败留下的无效索引",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_index_waste/0.1.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-27",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "索引"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "pg_query_regress 比较两份语句统计快照，按新增耗时排序",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_query_regress/0.1.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-27",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "性能",
+        "监控"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "Neon 用咖啡店查询演示空间连接如何复用街区多边形",
+      "summary": "",
+      "url": "https://neon.com/blog/geospatial-data-in-postgres",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "PostGIS",
+        "空间查询"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "DigitalOcean 预览为托管 Valkey 集群添加独立用户和访问规则",
+      "summary": "",
+      "url": "https://docs.digitalocean.com/notes/2026/dbaas-valkey-users/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "Valkey",
+        "权限"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "DigitalOcean 云主机可用 TLS 1.3 挂载网络文件共享",
+      "summary": "",
+      "url": "https://docs.digitalocean.com/notes/2026/nfs-tls-mounts/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "NFS",
+        "TLS"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 托管 OHTTP 网关向三种付费套餐开放选购",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-10-ohttp-gateway-launch/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "隐私",
+        "网关"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 命令行工具可将已部署的 Worker 导入本地项目",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-17-import-a-deployed-worker/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "开发工具"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "GitHub 企业版公开代码监控新增数据库连接串和私钥告警",
+      "summary": "",
+      "url": "https://blog.github.com/changelog/2026-12-22-public-monitoring-adds-alerts-for-generic-patterns/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "安全",
+        "开发工具"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "GitHub 可在 SARIF 分析完成时通过 Webhook 通知集成方",
+      "summary": "",
+      "url": "https://blog.github.com/changelog/2026-12-21-new-webhook-event-for-sarif-processing-completion/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "开发工具"
+      ],
+      "position": 26
+    }
+  ]
+}
