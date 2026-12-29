@@ -1,0 +1,425 @@
+{
+  "date": "2026-12-29",
+  "origin": "PGSQL.CC 主动采编，截稿 2026-12-30 07:34:22 Asia/Shanghai，PostgreSQL Git、官网新闻、Planet、PGXN、项目发布说明与工程博客",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PostgreSQL 修复备库重放关系映射时的启动故障",
+      "summary": "备库已经回放过删库操作，重启时却可能还得往那个库里写文件。如果恢复要从更早的重启点开始，备库会先重放一条关系映射更新。此时数据库目录已被删除，临时映射文件无法创建，恢复就此中断。PostgreSQL 现在会在达到一致状态前按需重建目录，让后续的删库记录再将它清理掉。达到一致状态后，目录缺失仍会报错。修复已合入主干，并回补至 PostgreSQL 15。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=bd97ae1a9c2a3ac788eeb2c432009e1501f29af4",
+      "author": "Shihao Zhong",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备库",
+        "WAL",
+        "恢复"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "DBT-5 调整交易查询索引，压测吞吐量最高达原来的 3.8 倍",
+      "summary": "按账户查询某段时间的交易时，旧版 DBT-5 只按账户建索引。PostgreSQL 得读完该账户的全部交易，再筛出目标时段。Mark Wong 调整了账户和证券两类查询的索引。仅改索引，5000 名客户、16 个用户的测试吞吐量就达到原来的 2.7 倍，45000 名客户、40 个用户时达到 3.8 倍。他还发现，模拟交易所只开了一条连接，交易结果只能逐笔处理，增加数据库并发也绕不过这一限制。",
+      "url": "https://markwkm.blogspot.com/2026/12/sizing-oltp-tpc-e-like-workload-part-2.html",
+      "author": "Mark Wong",
+      "source": "Mark Wong's Blog",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "索引",
+        "性能",
+        "DBT-5"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "pg_dbms_job 2.2 封堵定时任务切换身份的漏洞",
+      "summary": "在 PostgreSQL 中用 pg_dbms_job 调度任务，任务代码和计算下次运行时间的表达式都需要明确的权限边界。2.2 版禁止任务自行切换或重置角色，并让工作进程以任务所有者的身份计算执行间隔。表达式出错时，调度器会标记并停用这项任务，其他任务继续运行。项目要求全部 2.x 用户更新库文件并重启 PostgreSQL。升级时列出的多余授权仍需管理员手动撤销。",
+      "url": "https://github.com/HexaCluster/pg_dbms_job/releases/tag/v2.2",
+      "author": "Gilles Darold",
+      "source": "HexaCluster",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "权限",
+        "任务调度"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "pgBadger 14.0 可汇总审计日志并标出近期新出现的查询",
+      "summary": "一条 SQL 访问多张表时，pgAudit 可能为每个对象分别写一条日志。pgBadger 14.0 会合并同一语句的多条审计记录，按用户、数据库和应用等维度汇总，还能列出被拒绝的语句。增量报告默认回看此前有日志的 30 天，标出榜单中每条查询出现过多少天，便于区分新增查询和常见负载。部分周报的编号和目录也有变化，沿用旧版增量报告的用户需用 --rebuild 重建周报。",
+      "url": "https://github.com/darold/pgbadger/releases/tag/v14.0",
+      "author": "Gilles Darold",
+      "source": "pgBadger",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "日志",
+        "审计",
+        "查询分析"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "pgCurfew 汇总数据库和连接池的登录失败记录，按地址拦截",
+      "summary": "同一来源在连接池和数据库之间轮流试密码，分别查看两份日志容易低估失败次数。pgCurfew 读取 PostgreSQL 和 PgBouncer 的日志，按来源地址累计失败次数。按文中的配置启用拦截后，某个地址在 10 分钟内失败超过 5 次，Linux 防火墙就会阻断它对数据库端口的访问。新安装的服务默认只报告。办公室、应用服务器或连接池共用出口时，管理员可以先核对会被拦下的地址，避免一个人输错密码影响整组用户。",
+      "url": "https://cortexridge.com/blog/pgcurfew-block-postgresql-brute-force-attacks/",
+      "author": "Dinesh Kumar",
+      "source": "CortexRidge",
+      "source_date": "2026-12-29",
+      "image": "https://cortexridge.com/_astro/hero.BMaDRjtq.png",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "PgBouncer",
+        "日志"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "PostgreSQL 的 RPM 仓库今年新增 161 个软件包",
+      "summary": "截至 12 月 28 日，PostgreSQL 的 RPM 仓库今年新增 161 个软件包。同一软件跨发行版、跨大版本只计一次。其中 88 个是 Python 模块，按 PostgreSQL 大版本分别构建的有 30 个。维护者用 Release Radar 跟踪超过 440 个上游项目。从 10 月 9 日到 12 月 28 日，它为新版本开了 690 张工单，同一项目已有未结工单时就直接更新。",
+      "url": "https://people.planetpostgresql.org/devrim/index.php?/archives/141-The-PostgreSQL-RPM-repositories-in-2026,-in-numbers.html",
+      "author": "Devrim GÜNDÜZ",
+      "source": "Devrim's PostgreSQL Blog",
+      "source_date": "2026-12-29",
+      "image": "https://people.planetpostgresql.org/devrim/uploads/2026-12-pgdg-rpms-in-2026-cover.png",
+      "domain": "pg",
+      "tags": [
+        "RPM",
+        "打包",
+        "自动化"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "pg_migration_guard 0.2.0 修复同名表误判和权限风险",
+      "summary": "预检按调用者的搜索路径解析表名，扩展内部函数则限制查找范围，避免误用普通用户创建的同名对象。",
+      "url": "https://api.pgxn.org/src/pg_migration_guard/pg_migration_guard-0.2.0/CHANGELOG.md",
+      "author": "",
+      "source": "PGXN",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "迁移",
+        "权限"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "PostgREST 18 默认禁用两种行数估算方式",
+      "summary": "服务端需在 db-count-allowed 中显式放行 planned 或 estimated，否则相应请求会收到 PGRST130 错误。",
+      "url": "https://github.com/PostgREST/postgrest/releases/tag/v18.0",
+      "author": "",
+      "source": "PostgREST",
+      "source_date": "2026-12-25",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "API",
+        "兼容性"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "pgCluu 5.1 按复制槽列出保留的 WAL 大小",
+      "summary": "首页突出显示不活跃和已失效的槽，在 PostgreSQL 14 及以上版本还能查看每个槽的逻辑解码和磁盘溢写量。",
+      "url": "https://github.com/darold/pgcluu/releases/tag/v5.1",
+      "author": "",
+      "source": "pgCluu",
+      "source_date": "2026-12-27",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "监控",
+        "复制槽"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "ParadeDB 修复 VACUUM 等待旧读者时阻塞新搜索的问题",
+      "summary": "0.28.5 还允许为聚合计数设置上限，连表查询也能在达到指定行数时停止计数。",
+      "url": "https://github.com/paradedb/paradedb/releases/tag/v0.28.5",
+      "author": "",
+      "source": "ParadeDB",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "全文检索",
+        "并发"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "pg_kazsearch 2.4 修正哈萨克语词干，升级后需重建检索数据",
+      "summary": "项目方估计，连续文本中约 2% 的词会得到不同词干，沿用原有 tsvector 列可能漏掉包含这些词的文档。",
+      "url": "https://github.com/darkhanakh/pg-kazsearch/releases/tag/v2.4.0",
+      "author": "",
+      "source": "pg-kazsearch",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "全文检索",
+        "哈萨克语"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "rqlite 10.11.1 修复只读用户可创建临时视图的问题",
+      "summary": "临时视图不会改动主数据库，却可能影响所有用户的查询结果，项目建议启用权限控制的部署升级。",
+      "url": "https://github.com/rqlite/rqlite/releases/tag/v10.11.1",
+      "author": "",
+      "source": "rqlite",
+      "source_date": "2026-12-27",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "权限",
+        "SQLite"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Dragonfly 2.2.1 修复重放追加日志时提前删除键的问题",
+      "summary": "恢复时不再按当前时钟判断键是否过期，停机期间到期的键会保留到日志中的删除操作生效。",
+      "url": "https://github.com/dragonflydb/dragonfly/releases/tag/v2.2.1",
+      "author": "",
+      "source": "Dragonfly",
+      "source_date": "2026-12-16",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "AOF",
+        "恢复"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Seaweed Block 1.2.1 修复大卷换盘后无法打开的问题",
+      "summary": "旧版在还原或重新挂载超过 256 GiB 的卷时可能只认首次启动的磁盘，存储端的数据仍然完好。",
+      "url": "https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.2.1",
+      "author": "",
+      "source": "SeaweedFS",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "块存储",
+        "恢复"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "PIG 1.15 在新主机默认选用 PG 19，EL 8 仍选 PG 18",
+      "summary": "",
+      "url": "https://github.com/pgsty/pig/releases/tag/v1.15.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安装",
+        "软件包"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "pg_bloat_cause 可为 PG 19 生成并发重写表的命令",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_bloat_cause/0.8.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "表膨胀",
+        "REPACK"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "pg_index_waste 可查出外键引用列缺少可用索引的表",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_index_waste/0.2.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "外键",
+        "索引"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "pg_query_regress 可按超出基线的临时块写入量排列查询",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_query_regress/0.2.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "查询",
+        "临时文件"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "LibreDB Studio 2.8 本机启动时默认用 SQLite 保存设置",
+      "summary": "",
+      "url": "https://github.com/libredb/libredb-studio/releases/tag/2.8.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SQL",
+        "客户端"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "ClickHouse 用数组函数找出每位选手最快和最慢的几圈",
+      "summary": "",
+      "url": "https://clickhouse.com/blog/new-functions-2026",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "数组",
+        "SQL"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "韩国 DuckDB 用户组将从 2027 年 1 月 30 日起每周线上交流",
+      "summary": "",
+      "url": "https://duckdb.org/2026/12/29/duckdb-korea-community-roadmap-2027",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "社区"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "VictoriaMetrics 新增 Linux 内存映射区域上限指标",
+      "summary": "",
+      "url": "https://github.com/VictoriaMetrics/VictoriaMetrics/releases/tag/v1.159.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "监控",
+        "Linux"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Netdata 2.13.2 修复监控数据多级转发时的父节点崩溃",
+      "summary": "",
+      "url": "https://github.com/netdata/netdata/releases/tag/v2.13.2",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "监控"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "pkgsrc 2026Q4 默认使用 Python 3.14，移除 3.10",
+      "summary": "",
+      "url": "https://mail-index.NetBSD.org/pkgsrc-users/2026/12/26/msg043966.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "包管理",
+        "Python"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 签发 TURN 凭据可用 Cookie 省去重复查找密钥",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-turn-credential-keys/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "WebRTC"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 试行通过 SIP 将电话直接接入 WebRTC 应用",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-16-sip-dial-in/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "SIP",
+        "WebRTC"
+      ],
+      "position": 26
+    }
+  ]
+}
