@@ -1,0 +1,427 @@
+{
+  "date": "2026-12-30",
+  "origin": "PostgreSQL Git、Planet PostgreSQL、PGXN、项目发布说明、工程博客与 Hacker News 原文，上海时间 2026-12-31 09:48:16 截稿",
+  "items": [
+    {
+      "tier": 1,
+      "title": "PostgreSQL 恢复统计信息时改用列号核对目标列",
+      "summary": "恢复列统计信息需要解析输入数组。PostgreSQL 在这一步可能执行用户定义的代码，目标列也可能随之改名或被删除。旧逻辑按列名复查，单纯改名会被误判为删列。如果原列被删，另一列又改用旧名，检查反而能通过，在 pg_statistic 里为已删除的列留下一条孤立记录。新代码按列号复查，与统计信息的存储方式一致。这项修复已提交到主干，并回补至 PostgreSQL 18 分支。",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=c2d4d393e6d3dd0745c7c54867dc5537508ef7de",
+      "author": "Ilya Staroverov",
+      "source": "PostgreSQL Git",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内核",
+        "统计信息",
+        "恢复"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "pg_uri_rs 2.0 改变排序规则，旧索引需重建",
+      "summary": "使用 uri 类型存储资源标识符的应用，升级 pg_uri_rs 前要先清点索引。2.0.0 改用与 pguri 一致的比较顺序，按旧规则排好的 B 树索引无法继续配合新比较函数使用。受影响的还包括以 URI 为部分键的多列索引、表达式索引和支撑约束的索引。项目升级指南要求在替换扩展库文件前暂停读写，用新版扩展重建相关索引后再恢复查询。维护窗口还要留出锁等待时间和重建所需的磁盘空间。",
+      "url": "https://github.com/mrl5/pg_uri_rs/releases/tag/v2.0.0",
+      "author": "Jakub Kołodziejczak",
+      "source": "pg_uri_rs",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "索引",
+        "升级"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "Klio 从集群内的备份卷恢复 3 TB 数据耗时约一小时",
+      "summary": "Klio 先把基础备份和 WAL 存在 Kubernetes 集群内的卷上，再异步复制到 S3。作者在 Amazon EKS 上用 3 TB 的测试库对两条恢复路径各做了一次测量。从集群内的卷恢复用了 62.8 分钟，从 S3 恢复用了 4.4 小时。初次装载数据时，WAL 生成速度超过了上传速度，装载结束后又花了 6 小时 15 分钟才追平。评估整个集群丢失时能恢复到哪一刻，还得看远端归档进度。",
+      "url": "https://www.gabrielebartolini.it/articles/2026/12/klio-in-numbers-backing-up-a-3-tb-postgresql-database-on-kubernetes/",
+      "author": "Gabriele Bartolini",
+      "source": "Gabriele Bartolini 的博客",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "恢复",
+        "Kubernetes"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "pg_upgrade_ready 可查出依赖已移除设置或函数的对象",
+      "summary": "大版本升级通过 pg_upgrade --check 后，恢复表结构时仍可能碰到新版已经移除的配置项或系统函数。pg_upgrade_ready 0.3.0 在源库查询系统目录，列出受影响的角色、数据库、视图和约束。例如，角色保留了旧参数，工具会给出相应的 RESET 语句。对只在函数体文本中出现的旧函数名，工具会提醒人工复核，因为这类调用可能在升级后首次执行时才报错。检查过程无需连接目标库。",
+      "url": "https://pgxn.org/dist/pg_upgrade_ready/0.3.0/",
+      "author": "Piotr Adamiak",
+      "source": "PGXN",
+      "source_date": "2026-12-31",
+      "image": "https://raw.githubusercontent.com/apjapj/pg_incident_watch/main/images/pg_upgrade_ready.png",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "升级",
+        "系统目录"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "Seaweed Block 1.2.2 修复检查点成功却漏写数据的问题",
+      "summary": "卷刚迁移到新主机或从快照启动时，部分数据要等到访问时才从后端存储读回。Seaweed Block 1.0.1 至 1.2.1 在写入后紧接着读回同一个 4 MiB 数据块时，检查点可能漏掉客户机已刷盘的写入，却仍返回成功。原主机读到的是新值，换台主机就可能读到旧值。项目建议仍保有原数据目录的 1.2.0 和 1.2.1 用户就地升级，在再次迁移前手动做一次检查点，重新制作快照。升级不会修正旧快照。",
+      "url": "https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.2.2",
+      "author": "SeaweedFS",
+      "source": "SeaweedFS",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "块存储",
+        "数据完整性",
+        "快照"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Kubernetes 1.38 减少内存分配，提高控制面写入吞吐量",
+      "summary": "即使只更新 Pod 的一个状态字段，Kubernetes API 服务器也要处理完整对象。请求密集时，Go 垃圾回收可能先于 etcd 成为瓶颈。1.38 减少了向监听客户端分发事件时的深拷贝，处理策略性合并补丁时也只转换涉及的顶层字段。项目组用一万个 30 KB 的 Pod 和十个持续监听的客户端做压测，稳定写入的上限从 1.37 的每秒 3000 次提高到 4800 次。",
+      "url": "https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/",
+      "author": "Marek Siarkowicz、Jeffrey Ying",
+      "source": "Kubernetes Blog",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kubernetes",
+        "控制面",
+        "性能"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "pg_corruption_scope 追查坏页涉及哪些表和索引",
+      "summary": "从日志中的文件号定位关系后，可用 amcheck 检查表、TOAST 表和索引，结果区分发现损坏、未发现异常和未能检查。",
+      "url": "https://pgxn.org/dist/pg_corruption_scope/0.1.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展",
+        "数据校验"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "pg_privilege_drift 新增行级安全策略失效检查",
+      "summary": "能找出已建策略却未启用行级安全的表，也会提示可登录的表主在未强制启用行级安全时可以绕过策略。",
+      "url": "https://pgxn.org/dist/pg_privilege_drift/0.2.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "权限",
+        "行级安全"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "pg_lag_cause 0.2 区分回放暂停和从归档恢复",
+      "summary": "备库若设有恢复目标，工具会省去恢复回放的建议命令，以免在到达目标后意外结束恢复并升主。",
+      "url": "https://pgxn.org/dist/pg_lag_cause/0.2.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备库",
+        "WAL"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "rqlite 10.11.2 分别限制读写连接可执行的 PRAGMA",
+      "summary": "过去只在文档中说明部分操作有风险，现在读连接和写连接各有一份允许执行的命令清单。",
+      "url": "https://github.com/rqlite/rqlite/releases/tag/v10.11.2",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SQLite",
+        "权限"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "Prisma 8 首个稳定包以 8.0.1 发布",
+      "summary": "从 rc.29 或更早的候选版升级时，要先让每个数据库完成 rc.29 的全部迁移，再按指南过渡到 rc.30 和正式版。",
+      "url": "https://github.com/prisma/orm/releases/tag/v8.0.1",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "ORM",
+        "迁移"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "containerd 2.4.4 修补三项安全漏洞",
+      "summary": "新版本还修复了使用旧版 registry.mirrors 配置时，并发拉取多个镜像引发的数据竞争。",
+      "url": "https://github.com/containerd/containerd/releases/tag/v2.4.4",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "容器",
+        "安全"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "Cloudflare Access 试用后量子 JWT 签名",
+      "summary": "管理员可按应用启用 ML-DSA-44，用它签署 Access 发往源站的身份令牌。",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-30-access-post-quantum-jwt-signing/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "身份认证",
+        "JWT"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "BloodHouse 复用 ClickHouse 数据文件比较查询性能",
+      "summary": "Al Brown 用编程智能体试做数据库原型，让两个引擎读取同一批磁盘数据分片，排除导入方式对查询测试的影响。",
+      "url": "https://clickhouse.com/blog/a-database-written-in-blood",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "数据库开发",
+        "ClickHouse"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 3,
+      "title": "PostgreSQL 主干统计 Slab 内存块时补计空块",
+      "summary": "",
+      "url": "https://git.postgresql.org/gitweb/?p=postgresql.git;a=commit;h=d3121828e7c81720655e122e158e081e343ac1d2",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "内存",
+        "监控"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 3,
+      "title": "pg_connection_cause 可预估空闲超时会影响多少连接",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_connection_cause/0.1.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "连接池",
+        "超时"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "pg-clusterbackup 修复 Bash 版漏掉带空格数据目录的问题",
+      "summary": "",
+      "url": "https://api.pgxn.org/src/pg-clusterbackup/pg-clusterbackup-1.9.1/CHANGELOG.md",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "备份",
+        "Bash"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "pg_limit_runway 可按角色和数据库记录连接数峰值",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_limit_runway/0.8.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "容量规划",
+        "监控"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "pg_wal_pressure 可判断 WAL 增长是否迫使检查点提前",
+      "summary": "",
+      "url": "https://pgxn.org/dist/pg_wal_pressure/0.2.0/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "WAL",
+        "检查点"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "pg_lock_tree 1.7 可按查询标识汇总锁等待样本",
+      "summary": "",
+      "url": "https://api.pgxn.org/src/pg_lock_tree/pg_lock_tree-1.7.0/CHANGELOG.md",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "锁等待",
+        "采样"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "Arrow 27 修复 Gandiva 算错负整数常量的问题",
+      "summary": "",
+      "url": "https://arrow.apache.org/release/27.0.0.html",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Arrow",
+        "Gandiva"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "Cilium 1.20.6 修复代理启动时服务流量可能短暂中断的问题",
+      "summary": "",
+      "url": "https://github.com/cilium/cilium/releases/tag/v1.20.6",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-17",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "网络",
+        "负载均衡"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare Access 每个账户默认可用的服务令牌增至 1000 个",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-service-token-limit-increase/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "访问控制"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "GitHub 新增 CrowdStrike 和 GoDaddy 凭据泄露检测",
+      "summary": "",
+      "url": "https://blog.github.com/changelog/2026-12-23-secret-scanning-adds-crowdstrike-and-godaddy-detectors/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "GitHub",
+        "密钥检测"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Unute 团队用 Rocq 实现并验证 WebAssembly 编译器",
+      "summary": "",
+      "url": "https://arxiv.org/abs/2612.42643",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Wasm",
+        "形式化验证"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "OpenSearch 演示用模型按用户偏好改写查询，沿用 BM25 索引",
+      "summary": "",
+      "url": "https://opensearch.org/blog/same-query-three-shoppers-three-different-results-agentic-search-with-opensearch/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "ai",
+      "tags": [
+        "搜索",
+        "OpenSearch"
+      ],
+      "position": 26
+    }
+  ]
+}
