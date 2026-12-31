@@ -1,0 +1,491 @@
+{
+  "date": "2026-12-31",
+  "origin": "PGXN、项目发布说明、AWS Database Blog、Cloudflare 更新日志等一手来源，上海时间 2027-01-01 07:34:26 截稿",
+  "items": [
+    {
+      "tier": 1,
+      "title": "pg_fts 修复越权读取，旧索引需重建才能找回空文档",
+      "summary": "全文检索扩展 pg_fts 在同一天发布了两个版本。1.18.8 收紧了词频统计等函数的权限，防止用户从无权读取的表或受行级安全策略保护的行中推知原文。1.19.0 修复了否定查询漏掉空文本和只含停用词的文档的问题。新版能为这类文档建立索引，但要补齐旧数据，仍需重建相关索引。一旦存入这类文档，索引格式就会升到第 5 版，使用物理复制的集群应先在备库安装新版扩展库。",
+      "url": "https://api.pgxn.org/src/pg_fts/pg_fts-1.19.0/CHANGELOG.md",
+      "author": "Greg Burd",
+      "source": "PGXN",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "全文检索",
+        "权限",
+        "索引升级"
+      ],
+      "position": 1
+    },
+    {
+      "tier": 1,
+      "title": "pg_turbovec 2.19 修复大型磁盘向量索引漏行问题",
+      "summary": "pg_turbovec 搜索磁盘上的 IVF 索引时，先沿图寻找离查询向量最近的分区。分区数达到 4096 个后，旧版可能找不到离起点较远的分区，即使过滤查询标为精确搜索也可能漏行。2.19.0 修复了这条搜索路径，索引中的数据本身完好，无需重建。新版还把范围条件和 IN 列表交给索引处理，以免先取近邻再做过滤，最后剩下的记录少于请求的条数。",
+      "url": "https://api.pgxn.org/src/pg_turbovec/pg_turbovec-2.19.0/CHANGELOG.md",
+      "author": "Greg Burd",
+      "source": "PGXN",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "向量检索",
+        "IVF",
+        "过滤"
+      ],
+      "position": 2
+    },
+    {
+      "tier": 1,
+      "title": "Aurora 用物化视图把一亿笔支付汇总成商户风险表",
+      "summary": "每次支付授权都联查一整年的交易记录，代价太高。AWS 在反欺诈示例中用 Aurora PostgreSQL 外部表读取 S3 Tables 上的 Iceberg 数据，按商户汇总支付与拒付记录，只保留至少有 1000 笔支付的商户。示例中的一亿笔历史支付最终汇成 120 行物化视图。授权时只需按商户编号查询拒付率。商户编号上的唯一索引也让后台可以并发刷新视图，读请求无需等待刷新结束。",
+      "url": "https://aws.amazon.com/blogs/database/query-apache-iceberg-and-parquet-data-from-amazon-aurora-postgresql/",
+      "author": "Ranjan Burman、Chandra Pathivada、Praneeth Kavuri",
+      "source": "AWS Database Blog",
+      "source_date": "2026-12-31",
+      "image": "https://d2908q01vomqb2.cloudfront.net/887309d048beef83ad3eabf2a79a64a389ab1c9f/2026/12/30/DBBLOG-5975-2-1.png",
+      "domain": "pg",
+      "tags": [
+        "Aurora",
+        "PostgreSQL",
+        "Iceberg",
+        "物化视图"
+      ],
+      "position": 3
+    },
+    {
+      "tier": 1,
+      "title": "Dragonfly 2.2.3 修复三项安全问题",
+      "summary": "Dragonfly 2.2.3 修复了三项安全问题，其中一项在客户端通过身份验证前就可能触发。旧版把含换行符的内容写进错误消息时，客户端可能把一条错误解析成多条回复。新版会把换行符替换为空格，也限制了三条随机取样命令的参数范围，防止服务耗尽内存或崩溃。递归路径同时匹配外层和内层 JSON 值时，写入与清空操作现在只修改最外层匹配项，避免访问已经释放的内存。",
+      "url": "https://github.com/dragonflydb/dragonfly/releases/tag/v2.2.3",
+      "author": "DragonflyDB",
+      "source": "Dragonfly 发布说明",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Dragonfly",
+        "安全",
+        "JSON"
+      ],
+      "position": 4
+    },
+    {
+      "tier": 1,
+      "title": "delta-rs 2.0 按需加载表状态，调整 Rust 接口",
+      "summary": "一张 Delta 表可能包含大量数据文件，即使查询只读其中一小部分，准备表状态也要花时间。delta-rs 的 Rust 库在 2.0 中改为按需加载表状态，扫描、文件合并和 MERGE 可以只回放所需文件的记录。启用列映射的表也能在写入或合并时调整表结构。升级应用时，开发者需要把 DeltaTable 的 snapshot 方法换成 state。Rust 工具链的最低版本从 1.95 提高到 1.100。",
+      "url": "https://github.com/delta-io/delta-rs/releases/tag/rust-v2.0.0",
+      "author": "Delta Lake",
+      "source": "delta-rs 发布说明",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "Delta",
+        "Lake",
+        "Rust",
+        "数据湖"
+      ],
+      "position": 5
+    },
+    {
+      "tier": 1,
+      "title": "Seaweed Block 修复 Pod 退出时误删卷内文件的问题",
+      "summary": "Kubernetes 结束 Pod 时，Seaweed Block 的 CSI 节点插件会卸载卷，再清理挂载目录。如果卷重复挂载，或刚卸载就被重新挂载，清理动作就可能删掉卷内文件，所有副本也会随之丢失数据。1.3.1 改为只删除空目录，失败时交给 kubelet 重试。该版本只改了节点插件。项目仍提醒，若 kubelet 的根目录不是默认的 /var/lib/kubelet，Pod 可能在没有挂载卷的情况下启动。",
+      "url": "https://github.com/seaweedfs/seaweedfs/releases/tag/seaweed-block%2Fv1.3.1",
+      "author": "SeaweedFS",
+      "source": "SeaweedFS 发布说明",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kubernetes",
+        "CSI",
+        "数据完整性"
+      ],
+      "position": 6
+    },
+    {
+      "tier": 2,
+      "title": "PostgreSQL 的 R2DBC 驱动修复查询结果错位",
+      "summary": "旧版使用扩展查询协议时，一条语句报错可能让下一条查询收到上一次的结果，1.1.4 还修复了取消语句时的缓冲区泄漏。",
+      "url": "https://github.com/pgjdbc/r2dbc-postgresql/releases/tag/v1.1.4.RELEASE",
+      "author": "",
+      "source": "PostgreSQL R2DBC",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "R2DBC",
+        "驱动"
+      ],
+      "position": 7
+    },
+    {
+      "tier": 2,
+      "title": "pg_tre 4.6.8 不再把旧索引误判为损坏",
+      "summary": "自 4.1.0 起，规划器可能把 1.6 至 2.x 版索引中的附加数据当作损坏迹象，导致含罕见三元组的查询在规划阶段就报错。",
+      "url": "https://api.pgxn.org/src/pg_tre/pg_tre-4.6.8/CHANGELOG.md",
+      "author": "",
+      "source": "PGXN",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "正则表达式",
+        "索引"
+      ],
+      "position": 8
+    },
+    {
+      "tier": 2,
+      "title": "pg_pinecone 建索引时可按会话限制内存",
+      "summary": "0.16.0 构建原生索引时会遵守会话设置的 maintenance_work_mem 上限，预计超出预算时会把行数据暂存到文件。",
+      "url": "https://api.pgxn.org/src/pg_pinecone/pg_pinecone-0.16.0/CHANGELOG.md",
+      "author": "",
+      "source": "PGXN",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "向量索引",
+        "内存"
+      ],
+      "position": 9
+    },
+    {
+      "tier": 2,
+      "title": "Neon 开始测试按分支联查 PostgreSQL 和连接池日志",
+      "summary": "同一次查询可以对照 PostgreSQL、PgBouncer 和函数日志，追踪请求从应用到数据库的报错过程。",
+      "url": "https://neon.com/blog/debug-your-neon-backend-with-your-agent",
+      "author": "",
+      "source": "Neon",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "可观测性",
+        "PgBouncer"
+      ],
+      "position": 10
+    },
+    {
+      "tier": 2,
+      "title": "GreptimeDB 测试版修复滚动重启时可能丢失写入的问题",
+      "summary": "1.4.0-beta.3 在分区暂不可用时返回 HTTP 503，便于客户端重试，重发版可通过提交号前缀 f22555f4 识别。",
+      "url": "https://github.com/GreptimeTeam/greptimedb/releases/tag/v1.4.0-beta.3",
+      "author": "",
+      "source": "GreptimeDB",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "时序数据库",
+        "重试"
+      ],
+      "position": 11
+    },
+    {
+      "tier": 2,
+      "title": "Litestream 重置本地状态后可从副本位置续传",
+      "summary": "0.5.22 在下次同步前重新核对副本进度，联系不上副本就报错，等后续同步再试。",
+      "url": "https://github.com/benbjohnson/litestream/releases/tag/v0.5.22",
+      "author": "",
+      "source": "Litestream",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "SQLite",
+        "复制"
+      ],
+      "position": 12
+    },
+    {
+      "tier": 2,
+      "title": "ClickHouse 的 Go 驱动收紧断线重试条件",
+      "summary": "2.53.0 只有在请求尚未发出任何字节时才让 database/sql 重试，避免连接中断后重复执行写入。",
+      "url": "https://github.com/ClickHouse/clickhouse-go/releases/tag/v2.53.0",
+      "author": "",
+      "source": "ClickHouse",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "驱动",
+        "写入"
+      ],
+      "position": 13
+    },
+    {
+      "tier": 2,
+      "title": "Milvus Backup 支持在恢复中途保存进度",
+      "summary": "0.6.4 可在提交导入任务、执行 DDL 等关键步骤同步保存进度，进程重启后可据此恢复，默认关闭。",
+      "url": "https://github.com/zilliztech/milvus-backup/releases/tag/v0.6.4",
+      "author": "",
+      "source": "Milvus",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "备份",
+        "恢复"
+      ],
+      "position": 14
+    },
+    {
+      "tier": 2,
+      "title": "MongoDB 的 Node.js 驱动 8.0 提高运行时门槛",
+      "summary": "新版要求 Node.js 至少为 22.24.0，团队建议先在最新的 7.x 驱动上替换已弃用的接口。",
+      "url": "https://github.com/mongodb/node-mongodb-native/releases/tag/v8.0.0",
+      "author": "",
+      "source": "MongoDB",
+      "source_date": "2026-12-21",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "MongoDB",
+        "Node.js"
+      ],
+      "position": 15
+    },
+    {
+      "tier": 2,
+      "title": "OpenObserve 1.3 要求所有节点一同升级",
+      "summary": "混用两个版本时，搜索和部分写入可能失败，启动新版后若要退回 1.2，必须恢复升级前的元数据库备份。",
+      "url": "https://github.com/openobserve/openobserve/releases/tag/v1.3.0",
+      "author": "",
+      "source": "OpenObserve",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "升级",
+        "可观测性"
+      ],
+      "position": 16
+    },
+    {
+      "tier": 3,
+      "title": "pg_kazsearch 2.5 可还原省略变音符号的拉丁字母输入",
+      "summary": "",
+      "url": "https://api.pgxn.org/src/pg_kazsearch/pg_kazsearch-2.5.0/CHANGELOG.md",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "全文检索",
+        "哈萨克语"
+      ],
+      "position": 17
+    },
+    {
+      "tier": 3,
+      "title": "pg_slow_cause 0.2 可逐节点比较两份执行计划",
+      "summary": "",
+      "url": "https://api.pgxn.org/src/pg_slow_cause/pg_slow_cause-0.2.0/CHANGELOG.md",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "查询优化",
+        "执行计划"
+      ],
+      "position": 18
+    },
+    {
+      "tier": 3,
+      "title": "pg_limit_runway 默认采样满一天才预测何时触及上限",
+      "summary": "",
+      "url": "https://api.pgxn.org/src/pg_limit_runway/pg_limit_runway-0.9.0/CHANGELOG.md",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "容量规划"
+      ],
+      "position": 19
+    },
+    {
+      "tier": 3,
+      "title": "pg_config_risk 0.2 固定函数搜索路径，避免误用同名对象",
+      "summary": "",
+      "url": "https://api.pgxn.org/src/pg_config_risk/pg_config_risk-0.2.0/CHANGELOG.md",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "安全",
+        "扩展"
+      ],
+      "position": 20
+    },
+    {
+      "tier": 3,
+      "title": "pgRouting 4.1 可指定环路搜索的起点和深度范围",
+      "summary": "",
+      "url": "https://github.com/pgRouting/pgrouting/releases/tag/v4.1.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-23",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "路径规划"
+      ],
+      "position": 21
+    },
+    {
+      "tier": 3,
+      "title": "PGEXT 1.12 收录图片元数据扩展 image_metadata",
+      "summary": "",
+      "url": "https://github.com/pgsty/pgext/releases/tag/v1.12.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-26",
+      "image": "",
+      "domain": "pg",
+      "tags": [
+        "扩展目录"
+      ],
+      "position": 22
+    },
+    {
+      "tier": 3,
+      "title": "Lance 17 测试版合并写入时可按稳定行标识做索引连接",
+      "summary": "",
+      "url": "https://github.com/lance-format/lance/releases/tag/v17.0.0-beta.8",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-30",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "索引",
+        "数据湖"
+      ],
+      "position": 23
+    },
+    {
+      "tier": 3,
+      "title": "LanceDB 测试版修复嵌入式读取冷启动时漏恢复日志分片的问题",
+      "summary": "",
+      "url": "https://github.com/lancedb/lancedb/releases/tag/v0.43.0-beta.18",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "嵌入式数据库",
+        "恢复"
+      ],
+      "position": 24
+    },
+    {
+      "tier": 3,
+      "title": "Dolt 2.9.1 修复虚拟列排在存储列前导致合并失败的问题",
+      "summary": "",
+      "url": "https://github.com/dolthub/dolt/releases/tag/v2.9.1",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-24",
+      "image": "",
+      "domain": "db",
+      "tags": [
+        "版本控制",
+        "虚拟列"
+      ],
+      "position": 25
+    },
+    {
+      "tier": 3,
+      "title": "Basin SQL 可按网段过滤日志并统一 IPv6 地址写法",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-31-ip-address-and-hash-functions/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-31",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "SQL",
+        "日志"
+      ],
+      "position": 26
+    },
+    {
+      "tier": 3,
+      "title": "Cloudflare 规则可读出回源时协商的 TLS 密钥交换组",
+      "summary": "",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-tls-origin-key-exchange-group/",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-22",
+      "image": "",
+      "domain": "cloud",
+      "tags": [
+        "TLS",
+        "回源"
+      ],
+      "position": 27
+    },
+    {
+      "tier": 3,
+      "title": "Rook 1.21.5 修复跨命名空间修改存储桶通知的权限漏洞",
+      "summary": "",
+      "url": "https://github.com/rook/rook/releases/tag/v1.21.5",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-18",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Kubernetes",
+        "对象存储"
+      ],
+      "position": 28
+    },
+    {
+      "tier": 3,
+      "title": "Grafana Mimir 3.2.8 在写入前校验原生直方图结构",
+      "summary": "",
+      "url": "https://github.com/grafana/mimir/releases/tag/mimir-3.2.8",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-29",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "监控",
+        "直方图"
+      ],
+      "position": 29
+    },
+    {
+      "tier": 3,
+      "title": "Gitea 29 可用 REST 接口查询仓库的 Webhook 投递历史",
+      "summary": "",
+      "url": "https://github.com/go-gitea/gitea/releases/tag/v29.0.0",
+      "author": "",
+      "source": "",
+      "source_date": "2026-12-28",
+      "image": "",
+      "domain": "infra",
+      "tags": [
+        "Git",
+        "Webhook"
+      ],
+      "position": 30
+    }
+  ]
+}
